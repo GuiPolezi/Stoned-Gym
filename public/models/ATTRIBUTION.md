@@ -14,7 +14,7 @@ https://creativecommons.org/licenses/by-sa/4.0/
 
 ## Modificações feitas pelo Stoned Gym
 
-Seleção de 82 estruturas musculares e tendíneas (por lado), conversão de FBX para glTF,
+Seleção de 108 estruturas musculares e tendíneas (por lado), conversão de FBX para glTF,
 mudança de escala (cm → m), reposicionamento, simplificação da malha (meshoptimizer),
 quantização e compressão meshopt, remoção de normais/UVs, nomes de nós e metadados
 (grupo muscular, nome em português, camada, eixo principal). Gerado por `scripts/build-anatomy.mjs`.

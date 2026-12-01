@@ -23,7 +23,7 @@ const MODE_KEY = 'sg:body3d-mode' // preferência do dispositivo, como o tema
 function savedMode() {
   try { return localStorage.getItem(MODE_KEY) === 'anatomy' ? 'anatomy' : 'xray' } catch { return 'xray' }
 }
-const HEAD = 0.18 // o modelo vai até a base do crânio; a cabeça é só um contorno (topo = top + HEAD)
+const HEAD = 0.01 // folga acima do crânio no enquadramento (o modelo inclui a cabeça e o rosto)
 const PROC_SPAN = 1.79 // do chão ao topo da cabeça no corpo procedural
 
 // brilho por estado. No modelo anatômico vários músculos se sobrepõem (mistura aditiva),
@@ -72,15 +72,6 @@ function applyAll(body, status, duration = 0.9) {
 
 function killTweens(mats) {
   for (const m of mats) gsap.killTweensOf([m.uniforms.uColor.value, m.uniforms.uIntensity, m.uniforms.uBase])
-}
-
-/** Contorno da cabeça sobre o modelo anatômico (que não inclui músculos da cabeça). */
-function ghostHead(top, z) {
-  const mat = xray('#7fdcff', { power: 2.4, base: 0.0, intensity: 0.34 })
-  const head = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), mat)
-  head.position.set(0, top + 0.07, z)
-  head.scale.set(0.078, 0.108, 0.095)
-  return { head, mat }
 }
 
 /**
@@ -296,9 +287,6 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       },
     }).then((a) => {
       if (ac.signal.aborted) { disposeAnatomy(a.root); return }
-      const zc = new THREE.Box3().setFromObject(a.root).getCenter(new THREE.Vector3()).z
-      const { head, mat: headMat } = ghostHead(a.top, zc)
-      a.root.add(head)
       Object.assign(body, {
         root: a.root, groups: a.groups, pickables: a.pickables, meshes: a.meshes, tone: 'anatomy',
         fleshGroups: a.fleshGroups, fleshMats: a.fleshMats, fleshRoot: a.fleshRoot,
@@ -313,7 +301,7 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       anim.restore = gsap.delayedCall(0.9, () => {
         if (!ac.signal.aborted && modeRef.current === 'anatomy') modes.set('anatomy')
       })
-      animMats = [...proc.allMats, ...a.mats, headMat]
+      animMats = [...proc.allMats, ...a.mats]
       // procedural some, anatômico cresce no lugar
       killTweens(proc.allMats)
       for (const m of proc.allMats) gsap.to(m.uniforms.uIntensity, { value: 0, duration: 0.5 })
@@ -321,7 +309,7 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
         if (ac.signal.aborted) return
         scene.remove(proc.root)
         disposeTree(proc.root)
-        animMats = [...a.mats, headMat]
+        animMats = [...a.mats]
       })
       a.root.scale.setScalar(0.001)
       gsap.to(a.root.scale, { x: 1, y: 1, z: 1, duration: 1.2, ease: 'expo.out', delay: 0.2 })

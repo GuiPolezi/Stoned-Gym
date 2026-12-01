@@ -1,6 +1,6 @@
 {
  "source": "LluisV/Z-Anatomy@4ef7d59",
- "height": 1.5503,
+ "height": 1.6824,
  "nodes": {
   "glutes.gluteus_medius.R": {
    "muscle": "glutes",
@@ -640,6 +640,446 @@
     -0.0787
    ]
   },
+  "tendon.epicranial_aponeurosis.R": {
+   "muscle": "tendon",
+   "part": "Aponeurose epicraniana",
+   "side": "R",
+   "layer": "tendon",
+   "axis": [
+    0.0445,
+    0.3461,
+    0.9371
+   ]
+  },
+  "neutral.frontalis.L": {
+   "muscle": "neutral",
+   "part": "Frontal",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.385,
+    0.8071,
+    -0.4476
+   ]
+  },
+  "neutral.occipitalis.L": {
+   "muscle": "neutral",
+   "part": "Occipital",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.7235,
+    0.1169,
+    -0.6804
+   ]
+  },
+  "neutral.occipitalis.R": {
+   "muscle": "neutral",
+   "part": "Occipital",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.7235,
+    0.1169,
+    -0.6804
+   ]
+  },
+  "neutral.frontalis.R": {
+   "muscle": "neutral",
+   "part": "Frontal",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.385,
+    0.8071,
+    -0.4476
+   ]
+  },
+  "tendon.epicranial_aponeurosis.L": {
+   "muscle": "tendon",
+   "part": "Aponeurose epicraniana",
+   "side": "L",
+   "layer": "tendon",
+   "axis": [
+    -0.0445,
+    0.3461,
+    0.9371
+   ]
+  },
+  "neutral.corrugator_supercilii.R": {
+   "muscle": "neutral",
+   "part": "Corrugador do supercílio",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.8264,
+    0.5629,
+    0.0109
+   ]
+  },
+  "neutral.orbital_part_of_orbicularis_oculi.R": {
+   "muscle": "neutral",
+   "part": "Orbicular do olho (parte orbital)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.8132,
+    0.4172,
+    0.4057
+   ]
+  },
+  "neutral.procerus.L": {
+   "muscle": "neutral",
+   "part": "Prócero",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.3423,
+    0.9393,
+    -0.0252
+   ]
+  },
+  "neutral.palpebral_part_of_orbicularis_oculi.R": {
+   "muscle": "neutral",
+   "part": "Orbicular do olho (parte palpebral)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.971,
+    0.0131,
+    -0.2388
+   ]
+  },
+  "neutral.zygomaticus_major.R": {
+   "muscle": "neutral",
+   "part": "Zigomático maior",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.4994,
+    0.801,
+    -0.3301
+   ]
+  },
+  "neutral.palpebral_part_of_orbicularis_oculi.L": {
+   "muscle": "neutral",
+   "part": "Orbicular do olho (parte palpebral)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.971,
+    0.0131,
+    -0.2388
+   ]
+  },
+  "neutral.nasalis.L": {
+   "muscle": "neutral",
+   "part": "Nasal",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.2849,
+    0.9558,
+    0.0724
+   ]
+  },
+  "neutral.zygomaticus_major.L": {
+   "muscle": "neutral",
+   "part": "Zigomático maior",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.4994,
+    0.801,
+    -0.3301
+   ]
+  },
+  "neutral.zygomaticus_minor.R": {
+   "muscle": "neutral",
+   "part": "Zigomático menor",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.7485,
+    0.5066,
+    -0.4279
+   ]
+  },
+  "neutral.levator_labii_superioris.R": {
+   "muscle": "neutral",
+   "part": "Levantador do lábio superior",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.6183,
+    0.6736,
+    -0.405
+   ]
+  },
+  "neutral.depressor_anguli_oris.L": {
+   "muscle": "neutral",
+   "part": "Abaixador do ângulo da boca",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.4822,
+    0.8552,
+    -0.19
+   ]
+  },
+  "neutral.orbicularis_oris.R": {
+   "muscle": "neutral",
+   "part": "Orbicular da boca",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.2908,
+    0.9549,
+    -0.0597
+   ]
+  },
+  "neutral.risorius.L": {
+   "muscle": "neutral",
+   "part": "Risório",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.4991,
+    0.2052,
+    0.8419
+   ]
+  },
+  "neutral.zygomaticus_minor.L": {
+   "muscle": "neutral",
+   "part": "Zigomático menor",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.7485,
+    0.5066,
+    -0.4279
+   ]
+  },
+  "neutral.mentalis.R": {
+   "muscle": "neutral",
+   "part": "Mentual",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.613,
+    0.7382,
+    -0.2817
+   ]
+  },
+  "neutral.orbital_part_of_orbicularis_oculi.L": {
+   "muscle": "neutral",
+   "part": "Orbicular do olho (parte orbital)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.8132,
+    0.4172,
+    0.4057
+   ]
+  },
+  "neutral.corrugator_supercilii.L": {
+   "muscle": "neutral",
+   "part": "Corrugador do supercílio",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.8264,
+    0.5629,
+    0.0109
+   ]
+  },
+  "neutral.depressor_anguli_oris.R": {
+   "muscle": "neutral",
+   "part": "Abaixador do ângulo da boca",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.4822,
+    0.8552,
+    -0.19
+   ]
+  },
+  "neutral.depressor_labii_inferioris.L": {
+   "muscle": "neutral",
+   "part": "Abaixador do lábio inferior",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.757,
+    0.2143,
+    -0.6173
+   ]
+  },
+  "neutral.orbicularis_oris.L": {
+   "muscle": "neutral",
+   "part": "Orbicular da boca",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.2916,
+    0.9547,
+    -0.0602
+   ]
+  },
+  "neutral.mentalis.L": {
+   "muscle": "neutral",
+   "part": "Mentual",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.613,
+    0.7382,
+    -0.2817
+   ]
+  },
+  "neutral.levator_anguli_oris.L": {
+   "muscle": "neutral",
+   "part": "Levantador do ângulo da boca",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.1814,
+    0.9808,
+    -0.0714
+   ]
+  },
+  "neutral.levator_labii_superioris.L": {
+   "muscle": "neutral",
+   "part": "Levantador do lábio superior",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.6183,
+    0.6736,
+    -0.405
+   ]
+  },
+  "neutral.nasalis.R": {
+   "muscle": "neutral",
+   "part": "Nasal",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.2849,
+    0.9558,
+    0.0724
+   ]
+  },
+  "neutral.procerus.R": {
+   "muscle": "neutral",
+   "part": "Prócero",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.3423,
+    0.9393,
+    -0.0252
+   ]
+  },
+  "neutral.levator_anguli_oris.R": {
+   "muscle": "neutral",
+   "part": "Levantador do ângulo da boca",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.199,
+    0.9784,
+    -0.055
+   ]
+  },
+  "neutral.depressor_labii_inferioris.R": {
+   "muscle": "neutral",
+   "part": "Abaixador do lábio inferior",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.757,
+    0.2143,
+    -0.6173
+   ]
+  },
+  "neutral.risorius.R": {
+   "muscle": "neutral",
+   "part": "Risório",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.4991,
+    0.2052,
+    0.8419
+   ]
+  },
+  "neutral.temporalis.L": {
+   "muscle": "neutral",
+   "part": "Temporal",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.2756,
+    0.6509,
+    -0.7073
+   ]
+  },
+  "neutral.superficial_part_of_masseter.L": {
+   "muscle": "neutral",
+   "part": "Masseter (parte superficial)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.349,
+    0.9346,
+    0.0692
+   ]
+  },
+  "neutral.deep_part_of_masseter.R": {
+   "muscle": "neutral",
+   "part": "Masseter (parte profunda)",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.3325,
+    0.9193,
+    -0.2106
+   ]
+  },
+  "neutral.deep_part_of_masseter.L": {
+   "muscle": "neutral",
+   "part": "Masseter (parte profunda)",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.3325,
+    0.9193,
+    -0.2106
+   ]
+  },
+  "neutral.superficial_part_of_masseter.R": {
+   "muscle": "neutral",
+   "part": "Masseter (parte superficial)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.349,
+    0.9346,
+    0.0692
+   ]
+  },
+  "neutral.temporalis.R": {
+   "muscle": "neutral",
+   "part": "Temporal",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.2756,
+    0.6509,
+    -0.7073
+   ]
+  },
   "lowerback.iliocostalis_thoracis.R": {
    "muscle": "lowerback",
    "part": "Iliocostal do tórax",
@@ -770,6 +1210,28 @@
     0.0086,
     0.9991,
     0.0405
+   ]
+  },
+  "neutral.splenius_capitis.R": {
+   "muscle": "neutral",
+   "part": "Esplênio da cabeça",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.2316,
+    0.905,
+    0.3567
+   ]
+  },
+  "neutral.splenius_capitis.L": {
+   "muscle": "neutral",
+   "part": "Esplênio da cabeça",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.2316,
+    0.905,
+    0.3567
    ]
   },
   "lats.latissimus_dorsi.R": {
@@ -1661,6 +2123,116 @@
     0.1898,
     0.8847,
     -0.4258
+   ]
+  },
+  "neutral.mylohyoid.L": {
+   "muscle": "neutral",
+   "part": "Milo-hióideo",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.4503,
+    0.3284,
+    -0.8303
+   ]
+  },
+  "neutral.anterior_belly_of_digastric.L": {
+   "muscle": "neutral",
+   "part": "Digástrico (ventre anterior)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.1696,
+    0.083,
+    -0.982
+   ]
+  },
+  "neutral.posterior_belly_of_digastric.R": {
+   "muscle": "neutral",
+   "part": "Digástrico (ventre posterior)",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.4733,
+    0.675,
+    -0.566
+   ]
+  },
+  "neutral.posterior_belly_of_digastric.L": {
+   "muscle": "neutral",
+   "part": "Digástrico (ventre posterior)",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.4733,
+    0.675,
+    -0.566
+   ]
+  },
+  "neutral.anterior_belly_of_digastric.R": {
+   "muscle": "neutral",
+   "part": "Digástrico (ventre anterior)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.1696,
+    0.083,
+    -0.982
+   ]
+  },
+  "neutral.mylohyoid.R": {
+   "muscle": "neutral",
+   "part": "Milo-hióideo",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.4503,
+    0.3284,
+    -0.8303
+   ]
+  },
+  "neutral.sternohyoid.L": {
+   "muscle": "neutral",
+   "part": "Esterno-hióideo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.045,
+    0.9988,
+    0.0217
+   ]
+  },
+  "neutral.sternohyoid.R": {
+   "muscle": "neutral",
+   "part": "Esterno-hióideo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.045,
+    0.9988,
+    0.0217
+   ]
+  },
+  "neutral.omohyoid.L": {
+   "muscle": "neutral",
+   "part": "Omo-hióideo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.614,
+    0.5657,
+    0.5505
+   ]
+  },
+  "neutral.omohyoid.R": {
+   "muscle": "neutral",
+   "part": "Omo-hióideo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.614,
+    0.5657,
+    0.5505
    ]
   },
   "neutral.sternocleidomastoid.R": {

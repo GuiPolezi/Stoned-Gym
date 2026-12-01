@@ -37,6 +37,41 @@ const TARGET_TRIS = 280_000
 const MIN_TRIS = 300 // piso por malha (músculos pequenos não "derretem")
 const SIMPLIFY_ERROR = 0.02 // erro máximo relativo ao tamanho da malha
 
+const HEAD_MAP = {
+  // cabeça e pescoço (etapa 5): formam o rosto; fora dos grupos de treino. Ficam de fora o
+  // platisma (lâmina sobre o pescoço e o alto do peito, "roubaria" o hover do peitoral), a fáscia
+  // massetérica (cobre o masseter) e estruturas internas minúsculas.
+  'Frontalis muscle': ['neutral', 'Frontal', 'sup'],
+  'Occipitalis muscle': ['neutral', 'Occipital', 'sup'],
+  'Temporalis muscle': ['neutral', 'Temporal', 'sup'],
+  'Superficial part of masseter': ['neutral', 'Masseter (parte superficial)', 'sup'],
+  'Deep part of masseter': ['neutral', 'Masseter (parte profunda)', 'deep'],
+  'Orbital part of orbicularis oculi': ['neutral', 'Orbicular do olho (parte orbital)', 'sup'],
+  'Palpebral part of orbicularis oculi': ['neutral', 'Orbicular do olho (parte palpebral)', 'sup'],
+  'Corrugator supercilii': ['neutral', 'Corrugador do supercílio', 'deep'],
+  'Procerus muscle': ['neutral', 'Prócero', 'sup'],
+  'Nasalis muscle': ['neutral', 'Nasal', 'sup'],
+  'Levator labii superioris': ['neutral', 'Levantador do lábio superior', 'sup'],
+  'Levator anguli oris': ['neutral', 'Levantador do ângulo da boca', 'deep'],
+  'Zygomaticus major muscle': ['neutral', 'Zigomático maior', 'sup'],
+  'Zygomaticus minor muscle': ['neutral', 'Zigomático menor', 'sup'],
+  'Risorius muscle': ['neutral', 'Risório', 'sup'],
+  'Orbicularis oris muscle': ['neutral', 'Orbicular da boca', 'sup'],
+  'Depressor anguli oris': ['neutral', 'Abaixador do ângulo da boca', 'sup'],
+  'Depressor labii inferioris': ['neutral', 'Abaixador do lábio inferior', 'sup'],
+  'Mentalis muscle': ['neutral', 'Mentual', 'sup'],
+  'Splenius capitis muscle': ['neutral', 'Esplênio da cabeça', 'deep'],
+  'Anterior belly of digastric muscle': ['neutral', 'Digástrico (ventre anterior)', 'sup'],
+  'Posterior belly of digastric muscle': ['neutral', 'Digástrico (ventre posterior)', 'deep'],
+  'Mylohyoid muscle': ['neutral', 'Milo-hióideo', 'deep'],
+  'Sternohyoid muscle': ['neutral', 'Esterno-hióideo', 'sup'],
+  'Omohyoid muscle': ['neutral', 'Omo-hióideo', 'sup'],
+  'Epicranial aponeurosis': ['tendon', 'Aponeurose epicraniana', 'tendon'],
+}
+// a face tem músculos pequenos e cheios de detalhe: orçamento de triângulos maior
+const HEAD_PARTS = new Set(Object.keys(HEAD_MAP))
+const HEAD_BUDGET = 3
+
 /*
  * Mapa: nome no FBX (sem o sufixo l/r) → [grupo, nome PT-BR, camada].
  * Grupos = chaves de src/lib/muscles.js; 'neutral' = sem grupo de treino; 'tendon' = tendões/aponeuroses.
@@ -134,6 +169,8 @@ const MAP = {
   'Sartorius muscle': ['neutral', 'Sartório', 'sup'],
   'Psoas major': ['neutral', 'Psoas maior', 'deep'],
   'Iliacus muscle': ['neutral', 'Ilíaco', 'deep'],
+
+  ...HEAD_MAP,
 
   'Calcaneal tendon': ['tendon', 'Tendão do calcâneo', 'tendon'],
   'Iliotibial tract': ['tendon', 'Trato iliotibial', 'tendon'],
@@ -273,6 +310,30 @@ function trimAponeuroses(parts) {
   return removed
 }
 
+/**
+ * O lado esquerdo do Z-Anatomy é o direito espelhado: ao assar a matriz no FBXLoader, os
+ * triângulos ficam virados para dentro (volume com sinal negativo). Desfaz trocando 2 vértices,
+ * o que também evita que o dedup junte os índices dos dois lados num só.
+ */
+function fixWinding(parts) {
+  let flipped = 0
+  for (const p of parts) {
+    if (!p.idx) p.idx = Uint32Array.from({ length: p.pos.length / 3 }, (_, i) => i)
+    let vol = 0
+    for (let t = 0; t < p.idx.length; t += 3) {
+      const a = p.idx[t] * 3, b = p.idx[t + 1] * 3, c = p.idx[t + 2] * 3
+      const [ax, ay, az] = [p.pos[a], p.pos[a + 1], p.pos[a + 2]]
+      const [bx, by, bz] = [p.pos[b], p.pos[b + 1], p.pos[b + 2]]
+      const [cx, cy, cz] = [p.pos[c], p.pos[c + 1], p.pos[c + 2]]
+      vol += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)
+    }
+    if (vol >= 0) continue
+    for (let t = 0; t < p.idx.length; t += 3) { const k = p.idx[t + 1]; p.idx[t + 1] = p.idx[t + 2]; p.idx[t + 2] = k }
+    flipped++
+  }
+  return flipped
+}
+
 function area(pos, idx) {
   let a = 0
   const n = idx ? idx.length : pos.length / 3
@@ -313,16 +374,19 @@ async function main() {
   const { height, flipped } = normalize(parts)
   console.log(`Malhas selecionadas: ${parts.length} · altura ${height.toFixed(3)} m · girado 180°: ${flipped}`)
   console.log(`Aponeuroses sobre o reto abdominal: ${trimAponeuroses(parts).toLocaleString('pt-BR')} triângulos removidos`)
+  console.log(`Sentido dos triângulos corrigido (lado espelhado): ${fixWinding(parts)} malhas`)
 
   const doc = new Document()
   doc.createBuffer()
   const scene = doc.createScene('anatomy')
   const map = {}
   const used = new Set()
+  const heads = new Set() // nomes das malhas da cabeça (orçamento maior)
   for (const p of parts) {
     let name = `${p.group}.${slug(p.base.replace(/ muscle$/, ''))}.${p.side}`
     while (used.has(name)) name += '_'
     used.add(name)
+    if (HEAD_PARTS.has(p.base)) heads.add(name)
     const prim = doc.createPrimitive()
       .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(p.pos))
     if (p.idx) prim.setIndices(doc.createAccessor().setType('SCALAR').setArray(p.idx))
@@ -337,16 +401,19 @@ async function main() {
 
   // orçamento proporcional à área: densidade de triângulos uniforme no corpo inteiro
   await MeshoptSimplifier.ready
-  const prims = doc.getRoot().listMeshes().map((m) => m.listPrimitives()[0])
-  const info = prims.map((prim) => {
+  const meshes = doc.getRoot().listMeshes()
+  const prims = meshes.map((m) => m.listPrimitives()[0])
+  const info = meshes.map((m, i) => {
+    const prim = prims[i]
     const pos = prim.getAttribute('POSITION').getArray()
     const idx = prim.getIndices().getArray()
-    return { prim, tris: idx.length / 3, area: area(pos, idx) }
+    return { prim, tris: idx.length / 3, area: area(pos, idx), head: heads.has(m.getName()) }
   })
   const totalArea = info.reduce((a, x) => a + x.area, 0)
   const before = info.reduce((a, x) => a + x.tris, 0)
   for (const x of info) {
-    const budget = Math.max(MIN_TRIS, (TARGET_TRIS * x.area) / totalArea)
+    const k = x.head ? HEAD_BUDGET : 1
+    const budget = Math.max(MIN_TRIS * k, (TARGET_TRIS * x.area * k) / totalArea)
     const ratio = Math.min(1, budget / x.tris)
     if (ratio < 1) simplifyPrimitive(x.prim, { simplifier: MeshoptSimplifier, ratio, error: SIMPLIFY_ERROR })
   }

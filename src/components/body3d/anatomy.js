@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from 'three-mesh-bvh'
 import { xray, perpOf } from './xray'
+import { buildEyes } from './eyes'
 
 // BVH: raycast do hover em ~280 mil triângulos sem travar o ponteiro
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree
@@ -105,7 +106,7 @@ function fixTopology(meshes) {
 /**
  * Carrega o corpo anatômico (músculos individuais do Z-Anatomy) nos dois modos:
  * raio-x (ShaderMaterial aditivo) e anatômico (MeshPhysicalMaterial), com a mesma geometria.
- * Retorna { root, xrayRoot, fleshRoot, meshes, groups, fleshGroups, pickables, mats, fleshMats, top }.
+ * Retorna { root, xrayRoot, fleshRoot, meshes, groups, fleshGroups, pickables, mats, fleshMats, fleshExtra, top }.
  */
 export async function loadAnatomy({ signal, onProgress } = {}) {
   const buf = await download(MODEL_URL, { signal, onProgress })
@@ -155,10 +156,21 @@ export async function loadAnatomy({ signal, onProgress } = {}) {
     }
   })
   const box = new THREE.Box3().setFromObject(xrayRoot)
+  // olhos nas órbitas do rosto (não selecionáveis; seguem a camada superficial)
+  const eyes = buildEyes(meshes)
+  const fleshExtra = eyes?.fleshMats || [] // materiais realistas fora do estado muscular (só o corte da varredura)
+  if (eyes) {
+    for (const e of eyes.xray) { xrayRoot.add(e); fleshRoot.add(e.userData.twin) }
+    mats.push(...eyes.mats)
+  }
   const root = new THREE.Group()
   root.add(xrayRoot, fleshRoot)
   fleshRoot.visible = false
-  return { root, xrayRoot, fleshRoot, meshes, groups, fleshGroups, pickables, mats, fleshMats, top: box.max.y }
+  return {
+    root, xrayRoot, fleshRoot, groups, fleshGroups, pickables, mats, fleshMats, fleshExtra,
+    meshes: eyes ? [...meshes, ...eyes.xray] : meshes, // camadas: músculos + olhos
+    top: box.max.y,
+  }
 }
 
 /** Libera geometria, BVH e materiais do modelo. */

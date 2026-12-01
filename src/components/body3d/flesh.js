@@ -107,10 +107,10 @@ const BLOOM = {
  * novo, abaixo o antigo. O material realista corta com um plano de clipping; o raio-x com uClip.
  */
 export function createModeSwitch({ renderer, scene, bloom, lighting, anatomy, span, onChange }) {
-  const { xrayRoot, fleshRoot, mats: xrayMats, fleshMats } = anatomy
+  const { xrayRoot, fleshRoot, mats: xrayMats, fleshMats, fleshExtra = [] } = anatomy
   renderer.localClippingEnabled = true
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 10) // y > -10: não corta nada
-  for (const m of fleshMats) m.clippingPlanes = [plane]
+  for (const m of [...fleshMats, ...fleshExtra]) m.clippingPlanes = [plane] // fleshExtra = olhos
 
   const ringMat = new THREE.MeshBasicMaterial({ color: '#6ee7ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.36, 96), ringMat)
