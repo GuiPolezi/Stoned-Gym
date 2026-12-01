@@ -46,9 +46,11 @@ npm run dev       # servidor de desenvolvimento (Vite)
 npm run build     # gera dist/index.html — UM arquivo autocontido (vite-plugin-singlefile)
 npm run preview
 npm run lint      # oxlint
+npm run build:anatomy  # regenera public/models/anatomy.glb a partir do Z-Anatomy (raramente necessário)
 ```
 
 O build em **arquivo único** existe porque o app foi publicado como *artifact* do Claude (página hospedada em claude.ai). Se o projeto passar a ser hospedado normalmente (Vercel, Netlify, etc.), o `viteSingleFile()` em `vite.config.js` pode ser removido.
+A exceção é o modelo 3D: `public/models/anatomy.glb` (~1,1 MB) é copiado para `dist/models/` e baixado pela URL relativa `models/anatomy.glb` — publique a pasta `dist/` inteira, não só o `index.html`.
 
 Fontes são self-hosted via `@fontsource` (subset `latin-*`): **Unbounded** (display), **Manrope** (texto), **JetBrains Mono** (números/rótulos técnicos).
 
@@ -67,10 +69,20 @@ src/
 │   ├── calc.js              # todas as fórmulas fisiológicas + formatação (pace, duração, números pt-BR)
 │   ├── muscles.js           # 15 grupos musculares, detecção por nome do exercício (regex), horas de recuperação
 │   ├── model.js             # modelo de dados, seed inicial, resolução de plano por data, logs, estado muscular, sequência
-│   └── storage.js           # localStorage + sync em nuvem (db do artifact) + IndexedDB (vídeos) + hash de senha
+│   ├── storage.js           # localStorage + sync em nuvem (db do artifact) + IndexedDB (vídeos) + hash de senha
+│   ├── theme.js             # tema claro/escuro (useTheme, toggleTheme, initTheme)
+│   └── anatomyMap.json      # gerado pelo build:anatomy (nome no FBX → grupo/nome PT-BR/camada); só referência
 ├── components/
 │   ├── ui.jsx               # Icon, Modal, Counter, Stat, Bars, Field, Toggle, useReveal, ask/notify, inArtifact
-│   ├── Body3D.jsx           # corpo humano 3D raio-x (Three.js + shader + bloom)
+│   ├── Body3D.jsx           # corpo humano 3D (raio-x / anatômico): cena, câmera, HUD, card, legenda — carregado com lazy()
+│   ├── body3d/
+│   │   ├── anatomy.js       # baixa e monta o .glb (BVH, material raio-x + gêmeo realista por mesh)
+│   │   ├── procedural.js    # corpo procedural antigo: placeholder enquanto o .glb baixa e fallback se falhar
+│   │   ├── xray.js          # ShaderMaterial raio-x (fresnel, varredura, pulso, fibras, uClip)
+│   │   ├── flesh.js         # modo Anatômico: luz/environment, cor por estado, varredura da troca de modo
+│   │   ├── picking.js       # hover, clique/toque sem arrastar, camadas visíveis, alvos do contorno
+│   │   ├── heat.js          # mapa de calor por séries da semana (cor + gradiente CSS)
+│   │   └── MuscleCard.jsx   # card do músculo selecionado (estado + exercícios do plano)
 │   ├── Calendar.jsx         # calendário mensal com coluna de semanas S1–S5
 │   ├── DayPanel.jsx         # DayActions (cards "treino/corrida do dia" + concluir), DayModal, RunDoneForm
 │   ├── Planner.jsx          # editor genérico de blocos semanais — usado por musculação (area="gym") e corrida (area="run")
@@ -179,21 +191,22 @@ Conceitos-chave:
 ### 5.6 Grupos musculares (`lib/muscles.js`)
 Chaves: `chest, shoulders, biceps, triceps, forearms, abs, obliques, traps, lats, lowerback, glutes, quads, hamstrings, adductors, calves` (rótulos em PT-BR em `MUSCLES`).
 `detectMuscles(nome)` aplica uma lista de regex (`RULES`) em português/inglês — ex.: "agach|leg press|extensora" → quadríceps + glúteos. O formulário de exercício detecta automaticamente até o usuário mexer manualmente nos chips.
-**Ao adicionar um grupo muscular novo**: atualize `MUSCLES`, as regex, os meshes em `Body3D.jsx` (`buildBody`) e as elipses de `FRONT/BACK` em `Exercise.jsx` (`MuscleThumb`).
+**Ao adicionar um grupo muscular novo**: atualize `MUSCLES`, as regex, o `MAP` em `scripts/build-anatomy.mjs` (e rode `npm run build:anatomy`), os meshes de `body3d/procedural.js` (`buildBody`) e as elipses de `FRONT/BACK` em `Exercise.jsx` (`MuscleThumb`).
 
 ---
 
 ## 6. Componentes principais
 
-### Body3D (`components/Body3D.jsx`)
-- Corpo **procedural** (sem modelo .glb): torso em `LatheGeometry` a partir de um perfil spline (achatado em z), membros com `CylinderGeometry` cônicos entre pontos de articulação (`J.L / J.R`: ombro S, cotovelo E, punho W, quadril H, joelho K, tornozelo A), cabeça/mãos/pés como esferas escaladas.
-- **Esqueleto**: crânio, coluna (esferas), costelas (`TorusGeometry` parciais), pelve, ossos longos.
-- **Músculos**: elipsoides posicionados na superfície; cada grupo compartilha um `ShaderMaterial`, então mudar a cor/intensidade de um material atualiza o grupo todo. `mesh.userData.muscle = key` é usado no raycast de hover.
-- **Shader raio-x**: fresnel (`pow(1 - |N·V|, uPower)`) + linha de varredura horizontal (`uScanY`) + pulso (`uPulse`) + hover (`uHover`), `AdditiveBlending`, `depthWrite: false`. Normais com `transpose(inverse(mat3(modelMatrix)))` por causa da escala não uniforme.
-- Pós-processamento: `EffectComposer` → `RenderPass` → `UnrealBloomPass(0.55, 0.35, 0.12)` → `OutputPass`.
-- `OrbitControls` (autoRotate, sem pan), botões Frente/Costas/Lado (animam a câmera com GSAP), plataforma de anéis, grid e partículas.
-- Cores de estado: `fresh #2fa8ff`, `week #ffae3d`, `recovering #ff2d4b` (com pulso). Transições de cor/intensidade com `gsap.to` nos uniforms.
-- O `useEffect` de montagem cria tudo uma vez e faz **dispose completo** no unmount; um segundo `useEffect([status])` só atualiza uniforms. Mantenha essa separação.
+### Body3D (`components/Body3D.jsx` + `components/body3d/`)
+Props: `status` (`muscleStatus`), `exercises` (`exercisesByMuscle`), `onPlan` (abre Treinos), `height`. A Home importa com `lazy()`: Three.js só carrega quando a Home abre.
+- **Modelo**: músculos individuais do **Z-Anatomy** (CC BY-SA 4.0, derivado do BodyParts3D) em `public/models/anatomy.glb` — ~163 meshes, ~280 mil triângulos, quantizado (`KHR_mesh_quantization`) e comprimido com meshopt (`MeshoptDecoder`). Gerado por `scripts/build-anatomy.mjs` (FBX em commit fixo + SHA-256, cache em `scripts/.cache/`, fora do git). Cada nó traz em `extras` → `userData`: `muscle` (chave de `MUSCLES`, `'neutral'` = fora dos grupos, `'tendon'`), `part` (nome PT-BR), `side` (`L`/`R`), `layer` (`sup`/`deep`/`tendon`), `axis` (eixo das fibras). Créditos em `public/models/ATTRIBUTION.md` e no Perfil ("Como calculamos").
+- **Carregamento**: o corpo **procedural** (`procedural.js`) aparece na hora; quando o `.glb` chega (progresso real por `Content-Length`), o procedural some e o anatômico cresce. Se o download falhar, o procedural fica ("modo simplificado"). O fetch é cancelado com `AbortController` no unmount.
+- **Dois modos por mesh**: material raio-x (`xray.js`: fresnel + varredura `uScanY` + pulso + hover + estrias de fibra `uPerp`/`uFiber` + corte `uClip`, `AdditiveBlending`, `depthWrite: false`) e um **gêmeo** `MeshPhysicalMaterial` (carne, tendões marfim) que compartilha a geometria e o BVH (`mesh.userData.twin`). Troca Raio-X ↔ Anatômico com uma linha de varredura (`createModeSwitch` em `flesh.js`: plano de clipping no realista, `uClip` no raio-x; inverte sem salto se clicar no meio). Preferência em `localStorage` `sg:body3d-mode` (por dispositivo). O Anatômico liga `RoomEnvironment` + luz key/rim e tone mapping ACES; o bloom muda por modo.
+- **Estado**: `applyAll` → uniforms do raio-x (`TONE` por corpo, para a mistura aditiva não estourar no bloom) + `userData` dos gêmeos (`week/hot/amount/heat/heatMix`), pintados a cada quadro por `paintFlesh`. **Estado | Volume**: no Volume a cor vem de `heatColor(séries da semana)` (frio → lime na faixa 10–20 → âmbar/vermelho), com legenda em gradiente.
+- **Interação** (`picking.js`): hover com raycast acelerado (`three-mesh-bvh`, `firstHitOnly`) → tooltip; **clique/toque sem arrastar** (< 6 px, < 500 ms, um dedo) fixa o músculo e abre o `MuscleCard` (estado + exercícios do plano; fecha no X, Esc ou clique fora). `OutlinePass` contorna hover/seleção (o gêmeo no Anatômico; desligado ≤860px como o bloom). Toggles de **camadas** (superficial/profundo/tendões) mudam `visible` no raio-x e no gêmeo e tiram do raycast o que sumiu (o `Raycaster` ignora `visible`).
+- **Câmera**: `OrbitControls` (autoRotate, sem pan), Frente/Costas/Lado com GSAP. `frameFor()` enquadra o corpo inteiro (com o contorno da cabeça) na área livre entre o HUD e o rodapé medidos; `ResizeObserver` no canvas, HUD e rodapé — mudança de HUD/legenda que não altera o enquadramento não mexe na câmera (preserva zoom). Também grava `--hud-b`/`--foot-h` para o card.
+- **Desempenho**: render só com o card visível (`IntersectionObserver`) e a aba em primeiro plano; bloom e contorno desligados ≤860px.
+- O `useEffect` de montagem cria tudo uma vez e faz **dispose completo** no unmount (geometrias, BVH, materiais, environment, cada pass do composer — o `EffectComposer` não libera os passes —, `forceContextLoss`); tweens GSAP são mortos. Um segundo `useEffect([status])` só reaplica o estado. Mantenha essa separação. Em DEV, `window.__body3d` (`status(s)`, `memory()`) e `window.__body3dLastMemory` ajudam a testar estados e vazamento de GPU sem mexer nos dados (após o unmount, sobra 1 textura: o DFG_LUT global do three).
 
 ### Planner (`components/Planner.jsx`)
 Genérico com `area="gym"|"run"`: abas de blocos (criar/editar/duplicar/excluir/tornar padrão), faixa "Semanas de <mês>" com `<select>` por semana (grava em `weekAssign`), grade de 7 cards de dia com toggle **Descanso**. Musculação: título editável inline, lista de exercícios (thumb → vídeo, clique no texto → editar, ↑↓, remover). Corrida: card com tipo/distância/pace → modal `RunDayForm`.
@@ -273,6 +286,6 @@ Fontes listadas na página de Perfil (`SOURCES`). Nunca apresente esses números
 - **Sem backend real**: contas e dados vivem no navegador (e na nuvem do Claude quando publicado como artifact). Para multiusuário de verdade: criar API (ex.: Node/Express, Supabase ou Firebase) e trocar a implementação de `lib/storage.js` mantendo a mesma interface (`getAccounts`, `saveAccounts`, `loadData`, `saveData`, `session`, `putMedia/getMedia`, `hashPassword`). Autenticação deve ir para o servidor.
 - **Vídeos enviados** ficam só no IndexedDB do dispositivo → num backend, mover para storage de arquivos (S3/Supabase Storage).
 - **Sem registro de cargas/pesos por exercício** — progressão de força ainda não é medida. Bom próximo passo: logar carga × reps por série e calcular 1RM estimado (Epley/Brzycki) e volume-carga.
-- **Corpo 3D procedural** — pode ser trocado por um modelo anatômico `.glb` com meshes nomeados por músculo, mantendo `userData.muscle` e o mesmo shader.
-- Sem testes automatizados; bundle único de ~1,4 MB (Three.js + fontes inline) — considerar code-splitting do `Body3D` ao sair do modo arquivo único.
+- **Corpo 3D**: o modelo não tem pele, esqueleto nem músculos da cabeça (a cabeça é um contorno). O estado ainda é por **grupo** (15 chaves), não por parte do músculo (ex.: deltoide anterior × posterior) — um próximo passo seria registrar sub-regiões por exercício.
+- Sem testes automatizados; bundle único de ~1,6 MB (Three.js + fontes inline) — com o `Body3D` em `lazy()`, ao sair do modo arquivo único o Three.js já vira um chunk separado.
 - Exportar backup: fora do Claude baixa um `.json`; dentro do artifact copia para a área de transferência (downloads são bloqueados no sandbox).
