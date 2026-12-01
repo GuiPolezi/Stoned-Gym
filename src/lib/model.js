@@ -89,6 +89,8 @@ const DEFAULT_DIET = defaultDiet()
 
 /** Número >= 0 ou null (vazio / inválido). */
 export const numOrNull = (v) => (v === '' || v == null || !isFinite(+v) ? null : Math.max(0, +v))
+/** Gramas de macro: >= 0 com uma casa decimal (assim a soma dos itens exibidos bate com o total). */
+export const gramsOrNull = (v) => { const n = numOrNull(v); return n == null ? null : Math.round(n * 10) / 10 }
 const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v)
 const str = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '')
 
@@ -107,9 +109,9 @@ function normalizeFoods(list) {
     name: str(f.name),
     qty: str(f.qty),
     kcal: numOrNull(f.kcal),
-    protein: numOrNull(f.protein),
-    carbs: numOrNull(f.carbs),
-    fat: numOrNull(f.fat),
+    protein: gramsOrNull(f.protein),
+    carbs: gramsOrNull(f.carbs),
+    fat: gramsOrNull(f.fat),
   }))
 }
 

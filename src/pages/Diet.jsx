@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { useStore } from '../store'
 import { Field, Icon, Modal, Stat, ask, useReveal } from '../components/ui'
 import { calorieTarget, fmt } from '../lib/calc'
-import { dietOf, dietTotals, ensureDiet, foodKcal, macroKcal, mealTotals, mealsByTime, numOrNull } from '../lib/model'
+import { dietOf, dietTotals, ensureDiet, foodKcal, macroKcal, mealTotals, mealsByTime, gramsOrNull, numOrNull } from '../lib/model'
 import { uid } from '../lib/storage'
 
 const MACROS = [
@@ -24,9 +24,9 @@ function FoodForm({ initial, mealName, onSave, onClose }) {
       name: f.name.trim(),
       qty: f.qty.trim(),
       kcal: numOrNull(f.kcal),
-      protein: numOrNull(f.protein),
-      carbs: numOrNull(f.carbs),
-      fat: numOrNull(f.fat),
+      protein: gramsOrNull(f.protein),
+      carbs: gramsOrNull(f.carbs),
+      fat: gramsOrNull(f.fat),
     })
   }
   const num = (k) => <input type="number" min="0" step="any" inputMode="decimal" value={f[k] ?? ''} onChange={set(k)} placeholder="0" />
