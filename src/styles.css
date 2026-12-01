@@ -65,18 +65,18 @@
   --text2: #34404f;
   --label: #34404f;
   --muted: #5b6779;
-  --dim: #667286;
-  --lime: #4c7a00;
-  --cyan: #0479a0;
-  --red: #d81e3c;
-  --amber: #b35c00;
+  --dim: #5c6779;
+  --lime: #477100;
+  --cyan: #046e92;
+  --red: #c71c37;
+  --amber: #9f5200;
   --violet: #6b42d6;
-  --ok: #1d8545;
+  --ok: #1a753d;
   --lime-fill: #c8f53a;
   --cyan-fill: #5fdcf7;
   --violet-fill: #c9b2ff;
   --lime-lo: #35560a;
-  --ink: 48%;
+  --ink: 56%;
   --glass: rgba(255, 255, 255, 0.82);
   --side-bg: rgba(255, 255, 255, 0.78);
   --panel-fade: rgba(255, 255, 255, 0.75);
@@ -417,7 +417,7 @@ main { min-width: 0; }
 .add-ex { margin-top: auto; border: 1px dashed var(--line2); background: transparent; color: var(--muted); border-radius: 12px; padding: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 13px; transition: all 0.2s; }
 .add-ex:hover { color: color-mix(in srgb, var(--c), #000 var(--ink)); border-color: var(--c); }
 .rest-big { flex: 1; display: grid; place-items: center; align-content: center; gap: 8px; color: var(--violet); font-weight: 700; font-size: 13px; text-align: center; }
-.run-plan { flex: 1; border: 1px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--cyan) 10%, var(--bg2)), var(--bg2)); border-radius: 14px; padding: 16px; display: grid; gap: 6px; text-align: left; align-content: start; position: relative; transition: border-color 0.2s; }
+.run-plan { flex: 1; border: 1px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--cyan-fill) 10%, var(--bg2)), var(--bg2)); border-radius: 14px; padding: 16px; display: grid; gap: 6px; text-align: left; align-content: start; position: relative; transition: border-color 0.2s; }
 .run-plan:hover { border-color: var(--cyan); }
 .run-type { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--cyan); }
 .run-km b { font-family: var(--display); font-size: 36px; font-weight: 700; }
@@ -483,6 +483,7 @@ main { min-width: 0; }
 :root[data-theme="light"] .chart-card,
 :root[data-theme="light"] .week-badge { box-shadow: 0 1px 2px rgba(15, 22, 32, 0.04), 0 8px 24px -16px rgba(15, 22, 32, 0.18); }
 :root[data-theme="light"] .btn.primary { box-shadow: 0 8px 24px -12px rgba(76, 122, 0, 0.55); }
+:root[data-theme="light"] .btn.primary:hover { box-shadow: 0 10px 30px -10px rgba(76, 122, 0, 0.7); }
 :root[data-theme="light"] .btn.cyan { box-shadow: 0 8px 24px -12px rgba(4, 121, 160, 0.5); }
 :root[data-theme="light"] .runner-halo { fill: rgba(76, 122, 0, 0.22); }
 
