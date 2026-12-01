@@ -259,7 +259,41 @@ main { min-width: 0; }
 .body3d-hud .seg { background: rgba(5, 7, 11, 0.7); backdrop-filter: blur(6px); }
 .hud-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .body3d-hud .seg button:disabled { opacity: 0.45; cursor: default; }
-.body3d-legend { position: absolute; left: 14px; bottom: 14px; z-index: 2; display: grid; gap: 6px; font-size: 12px; color: #b9c6d6; background: rgba(5, 7, 11, 0.65); backdrop-filter: blur(6px); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); }
+/* rodapé do corpo 3D: legenda à esquerda, ferramentas (Estado/Volume + camadas) à direita */
+.body3d { container-type: inline-size; }
+.body3d-foot { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; flex-wrap: wrap; pointer-events: none; }
+.body3d-foot > * { pointer-events: auto; }
+.body3d-tools { display: grid; gap: 6px; justify-items: end; margin-left: auto; }
+.body3d-tools .seg { background: rgba(5, 7, 11, 0.7); backdrop-filter: blur(6px); }
+.layer-chips { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: rgba(5, 7, 11, 0.7); backdrop-filter: blur(6px); border: 1px solid var(--line2); }
+.layer-chips button { border: 1px solid transparent; background: transparent; color: var(--dim); font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 9px; transition: all 0.2s; }
+.layer-chips button.on { color: var(--cyan); border-color: rgba(110, 231, 255, 0.35); background: rgba(110, 231, 255, 0.08); }
+.body3d-legend.heat { min-width: 200px; }
+.body3d-legend .heat-bar { display: block; width: 100%; height: 8px; border-radius: 4px; box-shadow: none; }
+.heat-scale { position: relative; height: 14px; font-family: var(--mono); font-size: 10px; color: var(--dim); }
+.heat-scale em { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; }
+.heat-scale em:first-child { transform: none; }
+.body3d-tip .tip-hint { font-size: 11px; margin-top: 2px; }
+/* card do músculo selecionado: à direita, entre o HUD e o rodapé (limites medidos no Body3D) */
+.body3d-card { position: absolute; z-index: 4; right: 14px; top: var(--hud-b, 64px); width: 280px; max-height: calc(100% - var(--hud-b, 64px) - var(--foot-h, 70px)); overflow: auto; display: grid; gap: 6px; align-content: start; padding: 14px 14px 12px; font-size: 12px; color: #d6e0ec; background: rgba(8, 11, 16, 0.94); border: 1px solid var(--line2); border-radius: 14px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55); }
+.body3d-card .card-x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; background: transparent; color: var(--dim); border-color: transparent; }
+.body3d-card .card-title { font-family: var(--display); font-size: 14px; padding-right: 30px; }
+.body3d-card .dim { color: var(--dim); }
+.body3d-card .red { color: var(--red); }
+.body3d-card .amber { color: var(--amber); }
+.body3d-card .card-status { display: grid; gap: 2px; }
+.body3d-card .eyebrow { margin-top: 6px; }
+.card-ex { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.card-ex li { display: grid; gap: 1px; padding: 6px 8px; border-radius: 9px; background: rgba(255, 255, 255, 0.04); }
+.card-ex li span { font-weight: 600; }
+.card-ex li em { font-style: normal; font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
+.body3d-card .linkish { justify-self: start; margin-top: 4px; font-size: 12px; }
+@container (max-width: 519px) {
+  /* card estreito: o card do músculo vira uma folha embaixo, por cima da legenda */
+  .body3d-card { left: 10px; right: 10px; width: auto; top: auto; bottom: 10px; max-height: min(62%, calc(100% - var(--hud-b, 64px) - 10px)); }
+  .body3d-tools { grid-auto-flow: column; align-items: center; justify-items: start; }
+}
+.body3d-legend { display: grid; gap: 6px; font-size: 12px; color: #b9c6d6; background: rgba(5, 7, 11, 0.65); backdrop-filter: blur(6px); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); }
 .body3d-legend span { display: flex; align-items: center; gap: 8px; }
 .body3d-legend i { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
 .body3d-tip { position: absolute; z-index: 3; pointer-events: none; background: rgba(8, 11, 16, 0.92); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 12px; display: grid; gap: 3px; font-size: 12px; min-width: 170px; max-width: min(260px, calc(100% - 28px)); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }

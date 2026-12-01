@@ -5,12 +5,16 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
+import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass.js'
 import gsap from 'gsap'
 import { MUSCLES } from '../lib/muscles'
 import { xray } from './body3d/xray'
 import { buildBody } from './body3d/procedural'
 import { loadAnatomy, disposeAnatomy } from './body3d/anatomy'
 import { setupLighting, applyFleshStatus, paintFlesh, createModeSwitch } from './body3d/flesh'
+import { createPicking } from './body3d/picking'
+import { heatColor, HEAT_CSS, heatPos } from './body3d/heat'
+import MuscleCard, { StatusLines } from './body3d/MuscleCard'
 
 const COLORS = { fresh: '#2fa8ff', week: '#ffae3d', recovering: '#ff2d4b' }
 const FLESH_DOT = '#b84e44' // "pronto" no modo Anatômico = cor natural do músculo
@@ -29,21 +33,33 @@ const TONE = {
   anatomy: { fresh: 0.6, week: 0.75, hot: [0.42, 0.3], base: [0.06, 0.1] },
 }
 
-/** Pinta cada grupo muscular conforme o estado (recuperando / semana / pronto). */
+/** Alvo de cor/brilho de um grupo: estado (recuperando / semana / pronto) ou volume da semana. */
+function lookFor(tone, st, paint) {
+  if (paint === 'volume') {
+    const sets = st?.weekSets || 0
+    return { color: heatColor(sets), intensity: sets ? tone.week : tone.fresh * 0.8, base: tone.base[sets ? 1 : 0], pulse: 0 }
+  }
+  const level = st?.level || 'fresh'
+  return {
+    color: new THREE.Color(COLORS[level]),
+    intensity: level === 'recovering' ? tone.hot[0] + st.amount * tone.hot[1] : tone[level],
+    base: tone.base[level === 'fresh' ? 0 : 1],
+    pulse: level === 'recovering' ? 1 : 0,
+  }
+}
+
+/** Pinta cada grupo muscular do raio-x conforme body.paint ('state' | 'volume'). */
 function applyStatus(body, status, duration = 0.9) {
   const tone = TONE[body.tone]
   for (const key of Object.keys(MUSCLES)) {
-    const st = status[key]
-    const level = st?.level || 'fresh'
-    const target = new THREE.Color(COLORS[level])
-    const intensity = level === 'recovering' ? tone.hot[0] + st.amount * tone.hot[1] : tone[level]
+    const { color, intensity, base, pulse } = lookFor(tone, status[key], body.paint)
     for (const mat of body.groups[key] || []) {
       const u = mat.uniforms
       const k = mat.userData.k ?? 1 // camadas profundas brilham menos
-      gsap.to(u.uColor.value, { r: target.r, g: target.g, b: target.b, duration })
-      gsap.to(u.uIntensity, { value: intensity * k, duration })
-      gsap.to(u.uBase, { value: level === 'fresh' ? tone.base[0] : tone.base[1], duration })
-      u.uPulse.value = level === 'recovering' ? 1 : 0
+      gsap.to(u.uColor.value, { r: color.r, g: color.g, b: color.b, duration, overwrite: 'auto' })
+      gsap.to(u.uIntensity, { value: intensity * k, duration, overwrite: 'auto' })
+      gsap.to(u.uBase, { value: base, duration, overwrite: 'auto' })
+      u.uPulse.value = pulse
     }
   }
 }
@@ -51,7 +67,7 @@ function applyStatus(body, status, duration = 0.9) {
 /** Estado nos dois modos: uniforms do raio-x e números do material realista. */
 function applyAll(body, status, duration = 0.9) {
   applyStatus(body, status, duration)
-  if (body.fleshGroups) applyFleshStatus(body.fleshGroups, status, duration)
+  if (body.fleshGroups) applyFleshStatus(body.fleshGroups, status, duration, body.paint)
 }
 
 function killTweens(mats) {
@@ -83,8 +99,10 @@ function disposeTree(root) {
 }
 
 const NO_STATUS = {} // constante: um {} novo a cada render reaplicaria o estado sem motivo
+const LAYERS = [['sup', 'Superf.', 'Músculos superficiais'], ['deep', 'Prof.', 'Músculos profundos'], ['tendon', 'Tendões', 'Tendões e aponeuroses']]
+const ALL_LAYERS = { sup: true, deep: true, tendon: true }
 
-export default function Body3D({ status = NO_STATUS, height = 520 }) {
+export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPlan, height = 520 }) {
   const wrap = useRef(null)
   const api = useRef(null)
   const statusRef = useRef(status)
@@ -96,6 +114,10 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
   if (modeRef.current === null) modeRef.current = savedMode()
   const [mode, setMode] = useState('xray')
   const tipRef = useRef(null)
+  const [sel, setSel] = useState(null) // músculo fixado pelo clique/toque
+  const [paint, setPaint] = useState('state') // 'state' = recuperação · 'volume' = mapa de calor
+  const [layers, setLayers] = useState(ALL_LAYERS)
+  const layersRef = useRef(ALL_LAYERS) // o modelo anatômico chega depois e aplica as camadas atuais
 
   // reposiciona o tooltip com o tamanho real (texto do plano pode deixá-lo mais alto) antes de pintar
   useLayoutEffect(() => {
@@ -134,6 +156,7 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       groups: Object.fromEntries(Object.entries(proc.muscleMats).map(([k, m]) => [k, [m]])),
       pickables: proc.muscleMeshes,
       tone: 'proc',
+      paint: 'state',
     }
     let animMats = proc.allMats // recebem uTime/uScanY a cada quadro
     applyAll(body, statusRef.current, 0)
@@ -168,6 +191,12 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
     composer.addPass(new RenderPass(scene, camera))
     const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.55, 0.35, 0.12)
     composer.addPass(bloom)
+    // contorno do músculo sob o ponteiro / selecionado (só renderiza quando há alvo)
+    const outline = new OutlinePass(new THREE.Vector2(512, 512), scene, camera)
+    Object.assign(outline, { edgeStrength: 3.2, edgeGlow: 0, edgeThickness: 1, enabled: false })
+    outline.visibleEdgeColor.set('#d8fbff')
+    outline.hiddenEdgeColor.set('#3f8fb0')
+    composer.addPass(outline)
     composer.addPass(new OutputPass())
     // no celular o bloom pesa demais: desliga em telas estreitas
     const narrow = window.matchMedia('(max-width: 860px)')
@@ -179,12 +208,12 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
     // recalculado quando o card muda de tamanho ou o HUD quebra em duas linhas
     let span = PROC_SPAN
     const hudEl = el.parentElement.querySelector('.body3d-hud')
-    const legendEl = el.parentElement.querySelector('.body3d-legend')
+    const footEl = el.parentElement.querySelector('.body3d-foot')
     const frameFor = () => {
       const w = el.clientWidth, h = el.clientHeight
       const top = hudEl ? hudEl.offsetTop + hudEl.offsetHeight + 10 : 60
-      // em card estreito a legenda ocupa a largura das pernas: o corpo fica acima dela
-      const bottom = legendEl && w < 520 ? h - legendEl.offsetTop + 8 : 12
+      // em card estreito a legenda e as ferramentas ocupam a largura das pernas: o corpo fica acima
+      const bottom = footEl && w < 520 ? h - footEl.offsetTop + 8 : 12
       const avail = Math.max(0.35, (h - top - bottom) / h)
       const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
       const halfV = (span / 2) / avail * 1.02
@@ -216,49 +245,34 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       camera.position.y = f.y
       controls.maxDistance = Math.max(5, f.r * 1.4)
     }
+    const card = el.parentElement
+    let size = ''
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight
       if (!w || !h) return
+      const sized = size !== `${w}x${h}`
+      size = `${w}x${h}`
       renderer.setSize(w, h)
       composer.setSize(w, h)
       camera.aspect = w / h
       camera.updateProjectionMatrix()
+      // limites do card do músculo: abaixo do HUD e acima da legenda/ferramentas
+      card.style.setProperty('--hud-b', `${hudEl ? hudEl.offsetTop + hudEl.offsetHeight + 8 : 60}px`)
+      card.style.setProperty('--foot-h', `${footEl ? h - footEl.offsetTop + 8 : 60}px`)
       if (anim.turn) for (const t of gsap.getTweensOf(anim.turn)) t.progress(1) // giro usa o raio antigo
       const f = frameFor()
-      if (anim.cam && gsap.isTweening(anim.cam)) animateFrame(f, 0.6) // no meio da troca: só muda o destino
+      // no meio da troca, ou se só o HUD/legenda mudou (card do mesmo tamanho): desliza até o destino
+      if ((anim.cam && gsap.isTweening(anim.cam)) || !sized) animateFrame(f, 0.6)
       else applyFrame(f)
     }
     const ro = new ResizeObserver(resize)
     ro.observe(el)
     if (hudEl) ro.observe(hudEl) // HUD muda de altura ao quebrar linha ou trocar o rótulo do modo
+    if (footEl) ro.observe(footEl) // a legenda troca no mapa de calor; as ferramentas chegam com o modelo
     resize()
 
-    // hover: destaca o músculo sob o ponteiro (BVH no modelo anatômico)
-    const ray = new THREE.Raycaster()
-    ray.firstHitOnly = true
-    const mouse = new THREE.Vector2()
-    let hovered = null
-    const setHovered = (mesh) => {
-      const mark = (m, v) => {
-        m.material.uniforms.uHover.value = v
-        if (m.userData.twin) m.userData.twin.material.userData.hover = v // gêmeo do modo Anatômico
-      }
-      if (hovered) mark(hovered, 0)
-      hovered = mesh
-      if (mesh) mark(mesh, 1)
-    }
-    const onMove = (e) => {
-      const r = renderer.domElement.getBoundingClientRect()
-      mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
-      ray.setFromCamera(mouse, camera)
-      const mesh = ray.intersectObjects(body.pickables, false)[0]?.object || null
-      if (mesh !== hovered) setHovered(mesh)
-      const u = mesh?.userData
-      setHover(mesh ? { key: u.muscle, part: u.part, side: u.side, x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height } : null)
-    }
-    const onLeave = () => { setHovered(null); setHover(null) }
-    renderer.domElement.addEventListener('pointermove', onMove)
-    renderer.domElement.addEventListener('pointerleave', onLeave)
+    // hover (tooltip) e clique/toque sem arrastar (card fixo) sobre os músculos
+    const picking = createPicking({ dom: renderer.domElement, camera, body, onHover: setHover, onSelect: setSel })
 
     // entrada
     proc.root.scale.setScalar(0.001)
@@ -278,12 +292,12 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       const zc = new THREE.Box3().setFromObject(a.root).getCenter(new THREE.Vector3()).z
       const { head, mat: headMat } = ghostHead(a.top, zc)
       a.root.add(head)
-      setHovered(null)
-      setHover(null)
       Object.assign(body, {
-        root: a.root, groups: a.groups, pickables: a.pickables, tone: 'anatomy',
+        root: a.root, groups: a.groups, pickables: a.pickables, meshes: a.meshes, tone: 'anatomy',
         fleshGroups: a.fleshGroups, fleshMats: a.fleshMats, fleshRoot: a.fleshRoot,
       })
+      picking.reset()
+      picking.setLayers(layersRef.current)
       applyAll(body, statusRef.current, 0)
       scene.add(a.root)
       modes = createModeSwitch({ renderer, scene, bloom, lighting, anatomy: a, span: a.top + HEAD, onChange: setMode })
@@ -324,6 +338,8 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       const scanY = ((t * 0.28) % 1) * 1.95
       for (const m of animMats) { m.uniforms.uTime.value = t; m.uniforms.uScanY.value = scanY }
       if (body.fleshRoot?.visible) paintFlesh(body.fleshMats, t)
+      outline.selectedObjects = picking.targets(modes?.mode === 'anatomy')
+      outline.enabled = outline.selectedObjects.length > 0
       particles.rotation.y = t * 0.03
       controls.update()
       composer.render()
@@ -339,7 +355,13 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
     document.addEventListener('visibilitychange', syncLoop)
     syncLoop()
 
-    api.current = { controls, body, anim, setMode: (to) => modes?.set(to) }
+    api.current = {
+      controls, body, anim,
+      setMode: (to) => modes?.set(to),
+      select: picking.select,
+      setLayers: picking.setLayers,
+      setPaint: (p) => { body.paint = p; applyAll(body, statusRef.current, 0.6) },
+    }
     // só em desenvolvimento: testar estados e vazamento de GPU pelo console, sem mexer nos dados
     if (import.meta.env.DEV) {
       window.__body3d = { status: (s) => applyAll(body, s, 0), memory: () => ({ ...renderer.info.memory }), body }
@@ -352,8 +374,7 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       ro.disconnect()
       document.removeEventListener('visibilitychange', syncLoop)
       narrow.removeEventListener('change', syncBloom)
-      renderer.domElement.removeEventListener('pointermove', onMove)
-      renderer.domElement.removeEventListener('pointerleave', onLeave)
+      picking.dispose()
       anim.restore?.kill()
       gsap.killTweensOf([controls.target, camera.position, proc.root.scale, body.root.scale, anim.cam, anim.turn].filter(Boolean))
       scene.traverse((o) => {
@@ -361,7 +382,7 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
         o.geometry?.disposeBoundsTree?.()
       })
       killTweens(proc.allMats)
-      if (body.fleshMats) gsap.killTweensOf(body.fleshMats.map((m) => m.userData))
+      if (body.fleshMats) gsap.killTweensOf(body.fleshMats.flatMap((m) => [m.userData, m.userData.heat]))
       modes?.dispose()
       lighting.dispose()
       controls.dispose()
@@ -389,6 +410,27 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
     try { localStorage.setItem(MODE_KEY, to) } catch { /* modo privado: só não lembra */ }
     api.current.setMode(to)
   }
+
+  const changePaint = (p) => {
+    setPaint(p)
+    api.current?.setPaint(p)
+  }
+  const toggleLayer = (k) => {
+    const next = { ...layers, [k]: !layers[k] }
+    if (!next.sup && !next.deep) return // sem músculos não sobra nada para tocar
+    layersRef.current = next
+    setLayers(next)
+    api.current?.setLayers(next)
+  }
+  const closeSel = () => api.current?.select(null)
+
+  // Esc fecha o card do músculo
+  useEffect(() => {
+    if (!sel) return
+    const onKey = (e) => { if (e.key === 'Escape') api.current?.select(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [sel])
 
   const turn = (to) => {
     const a = api.current
@@ -448,20 +490,45 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
           <button className={view === 'spin' ? 'on' : ''} onClick={spin} title="Girar">⟲</button>
         </div>
       </div>
-      <div className="body3d-legend">
-        <span><i style={{ background: COLORS.recovering }} />Recuperando — descanse</span>
-        <span><i style={{ background: COLORS.week }} />Treinado nesta semana</span>
-        <span><i style={{ background: mode === 'anatomy' && load.state === 'ready' ? FLESH_DOT : COLORS.fresh }} />Pronto para treinar</span>
+      <div className="body3d-foot">
+        {paint === 'volume' ? (
+          <div className="body3d-legend heat">
+            <span>Séries nesta semana · faixa 10–20</span>
+            <i className="heat-bar" style={{ background: HEAT_CSS }} />
+            <span className="heat-scale">
+              {[0, 10, 20, 30].map((n) => <em key={n} style={{ left: heatPos(n) }}>{n === 30 ? '30+' : n}</em>)}
+            </span>
+          </div>
+        ) : (
+          <div className="body3d-legend">
+            <span><i style={{ background: COLORS.recovering }} />Recuperando — descanse</span>
+            <span><i style={{ background: COLORS.week }} />Treinado nesta semana</span>
+            <span><i style={{ background: mode === 'anatomy' && load.state === 'ready' ? FLESH_DOT : COLORS.fresh }} />Pronto para treinar</span>
+          </div>
+        )}
+        <div className="body3d-tools">
+          <div className="seg small" role="group" aria-label="Colorir por">
+            {[['state', 'Estado'], ['volume', 'Volume']].map(([k, l]) => (
+              <button key={k} className={paint === k ? 'on' : ''} onClick={() => changePaint(k)}>{l}</button>
+            ))}
+          </div>
+          {load.state === 'ready' && (
+            <div className="layer-chips" role="group" aria-label="Camadas">
+              {LAYERS.map(([k, l, t]) => (
+                <button key={k} className={layers[k] ? 'on' : ''} aria-pressed={layers[k]} title={t} onClick={() => toggleLayer(k)}>{l}</button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-      {hover && (
+      {sel && <MuscleCard info={sel} st={status[sel.key]} exercises={exercises[sel.key]} onClose={closeSel} onPlan={onPlan} />}
+      {hover && hover.id !== sel?.id && (
         <div className="body3d-tip" ref={tipRef} style={tipPos(hover)}>
           <b>{hover.part || group?.label}</b>
           {hover.part && <span className="dim">{group ? group.label : 'Fora dos grupos de treino'}{side && ` · ${side}`}</span>}
-          {group && !st && <span>Pronto para treinar</span>}
-          {st?.level === 'recovering' && <span className="red">Recuperando · ~{Math.max(1, st.left)}h restantes</span>}
-          {st?.level === 'week' && <span className="amber">Treinado nesta semana · recuperado</span>}
-          {st?.weekSets > 0 && <span>{st.weekSets} séries nesta semana</span>}
+          <StatusLines group={group} st={st} />
           {st?.src && st.level === 'recovering' && <span className="dim">{st.src}</span>}
+          {!sel && <span className="dim tip-hint">Clique para ver detalhes</span>}
         </div>
       )}
     </div>

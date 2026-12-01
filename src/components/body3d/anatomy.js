@@ -57,15 +57,16 @@ function fleshMaterial(i, tendon) {
     clearcoat: tendon ? 0.25 : 0.12,
     clearcoatRoughness: 0.4,
   })
-  // estado (atualizado pelo Body3D a cada quadro): week/hot de 0 a 1, amount, hover
-  mat.userData = { base, week: 0, hot: 0, amount: 0, hover: 0 }
+  // estado (atualizado pelo Body3D a cada quadro): week/hot de 0 a 1, amount, hover;
+  // heat/heatMix = cor e peso do mapa de calor por volume
+  mat.userData = { base, week: 0, hot: 0, amount: 0, hover: 0, heat: new THREE.Color(), heatMix: 0 }
   return mat
 }
 
 /**
  * Carrega o corpo anatômico (músculos individuais do Z-Anatomy) nos dois modos:
  * raio-x (ShaderMaterial aditivo) e anatômico (MeshPhysicalMaterial), com a mesma geometria.
- * Retorna { root, xrayRoot, fleshRoot, groups, fleshGroups, pickables, mats, fleshMats, top }.
+ * Retorna { root, xrayRoot, fleshRoot, meshes, groups, fleshGroups, pickables, mats, fleshMats, top }.
  */
 export async function loadAnatomy({ signal, onProgress } = {}) {
   const buf = await download(MODEL_URL, { signal, onProgress })
@@ -116,7 +117,7 @@ export async function loadAnatomy({ signal, onProgress } = {}) {
   const root = new THREE.Group()
   root.add(xrayRoot, fleshRoot)
   fleshRoot.visible = false
-  return { root, xrayRoot, fleshRoot, groups, fleshGroups, pickables, mats, fleshMats, top: box.max.y }
+  return { root, xrayRoot, fleshRoot, meshes, groups, fleshGroups, pickables, mats, fleshMats, top: box.max.y }
 }
 
 /** Libera geometria, BVH e materiais do modelo. */

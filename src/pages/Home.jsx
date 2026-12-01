@@ -5,7 +5,7 @@ import { DayActions, DayModal } from '../components/DayPanel'
 import { Stat, useReveal } from '../components/ui'
 import { gymMonth, runMonth } from '../components/Stats'
 import { DAYS, MONTHS, dow, today, weekOfMonth } from '../lib/dates'
-import { blockFor, muscleStatus, streak } from '../lib/model'
+import { blockFor, exercisesByMuscle, muscleStatus, streak } from '../lib/model'
 import { MUSCLES } from '../lib/muscles'
 import { hrMax, tdee, vo2Uth, vo2Cooper } from '../lib/calc'
 
@@ -18,6 +18,7 @@ export default function Home({ go }) {
   const [day, setDay] = useState(null)
   const [month, setMonth] = useState({ y: t.getFullYear(), m: t.getMonth() })
   const status = useMemo(() => muscleStatus(data), [data])
+  const exercises = useMemo(() => exercisesByMuscle(data), [data])
   const gm = useMemo(() => gymMonth(data, t.getFullYear(), t.getMonth()), [data]) // eslint-disable-line
   const rm = useMemo(() => runMonth(data, t.getFullYear(), t.getMonth()), [data]) // eslint-disable-line
   const ref = useReveal([])
@@ -46,7 +47,7 @@ export default function Home({ go }) {
       <section className="home-hero">
         <div className="hero-body reveal">
           <Suspense fallback={<div className="body3d" style={{ height: 560 }} />}>
-            <Body3D status={status} height={560} />
+            <Body3D status={status} exercises={exercises} onPlan={() => go('gym')} height={560} />
           </Suspense>
         </div>
         <div className="hero-side">

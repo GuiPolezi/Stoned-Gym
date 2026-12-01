@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import gsap from 'gsap'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { MUSCLES } from '../../lib/muscles'
+import { heatColor } from './heat'
 
 /* Modo Anatômico: iluminação, estados no MeshPhysicalMaterial e a varredura da troca de modo. */
 
@@ -40,33 +41,51 @@ export function setupLighting(scene, renderer) {
   }
 }
 
-/** Grava o estado de cada grupo nos materiais realistas; a cor é aplicada em paintFlesh. */
-export function applyFleshStatus(fleshGroups, status, duration = 0.9) {
+/**
+ * Grava o estado de cada grupo nos materiais realistas; a cor é aplicada em paintFlesh.
+ * paint = 'volume' troca o estado pelo mapa de calor das séries da semana.
+ */
+export function applyFleshStatus(fleshGroups, status, duration = 0.9, paint = 'state') {
+  const vol = paint === 'volume'
+  const heat = new THREE.Color()
   for (const key of Object.keys(MUSCLES)) {
     const st = status[key]
     const level = st?.level || 'fresh'
+    const sets = st?.weekSets || 0
+    heatColor(sets, heat)
     for (const mat of fleshGroups[key] || []) {
       const u = mat.userData
       u.amount = st?.amount || 0
       // GSAP só nos números de userData (sem recriar material); paintFlesh aplica a cada quadro
-      gsap.to(u, { week: level === 'week' ? 1 : 0, hot: level === 'recovering' ? 1 : 0, duration })
+      gsap.to(u, {
+        week: !vol && level === 'week' ? 1 : 0,
+        hot: !vol && level === 'recovering' ? 1 : 0,
+        heatMix: vol ? (sets ? 1 : 0.4) : 0, // sem séries: só um leve tom frio sobre a carne
+        duration, overwrite: 'auto',
+      })
+      gsap.to(u.heat, { r: heat.r, g: heat.g, b: heat.b, duration, overwrite: 'auto' })
     }
   }
 }
 
 /**
  * Cor de cada músculo a partir do estado: pronto = carne natural; semana = leve tom âmbar;
- * recuperando = emissivo vermelho pulsando por cima. Hover clareia a cor.
+ * recuperando = emissivo vermelho pulsando por cima; volume = carne tingida pelo mapa de calor.
+ * Hover/seleção clareia a cor.
  */
 export function paintFlesh(mats, t) {
   const pulse = 1 + 0.45 * Math.sin(t * 3.2)
   for (const m of mats) {
     const u = m.userData
     tmp.copy(u.base).lerp(AMBER, 0.28 * u.week)
+    if (u.heatMix > 0.001) tmp.lerp(u.heat, 0.85 * Math.min(1, u.heatMix))
     m.color.copy(tmp).multiplyScalar(1 + 0.35 * u.hover)
     if (u.hot > 0.001) {
       m.emissive.copy(RED)
       m.emissiveIntensity = u.hot * (0.35 + u.amount * 0.5) * pulse
+    } else if (u.heatMix > 0.001) {
+      m.emissive.copy(u.heat)
+      m.emissiveIntensity = 0.12 * u.heatMix
     } else if (u.week > 0.001) {
       m.emissive.copy(AMBER)
       m.emissiveIntensity = 0.06 * u.week
