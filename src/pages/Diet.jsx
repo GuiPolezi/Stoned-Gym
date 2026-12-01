@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { useStore } from '../store'
 import { Field, Icon, Modal, Stat, ask, useReveal } from '../components/ui'
 import { calorieTarget, fmt } from '../lib/calc'
-import { dietOf, dietTotals, ensureDiet, foodKcal, macroKcal, mealTotals, mealsByTime } from '../lib/model'
+import { dietOf, dietTotals, ensureDiet, foodKcal, macroKcal, mealTotals, mealsByTime, numOrNull } from '../lib/model'
 import { uid } from '../lib/storage'
 
 const MACROS = [
@@ -11,9 +11,6 @@ const MACROS = [
   ['carbs', 'Carboidratos', 'var(--lime)', 4],
   ['fat', 'Gorduras', 'var(--violet)', 9],
 ]
-
-/** Número >= 0 ou null (campo vazio). */
-const numOrNull = (v) => (v === '' || v == null || !isFinite(+v) ? null : Math.max(0, +v))
 
 function FoodForm({ initial, mealName, onSave, onClose }) {
   const [f, setF] = useState(() => ({ name: '', qty: '', kcal: '', protein: '', carbs: '', fat: '', ...initial }))

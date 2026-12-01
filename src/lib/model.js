@@ -87,12 +87,55 @@ export const defaultDiet = () => ({
 })
 const DEFAULT_DIET = defaultDiet()
 
-/** Dieta para exibição (contas criadas antes da área de dieta não têm `data.diet`). */
-export const dietOf = (data) => data.diet || DEFAULT_DIET
+/** Número >= 0 ou null (vazio / inválido). */
+export const numOrNull = (v) => (v === '' || v == null || !isFinite(+v) ? null : Math.max(0, +v))
+const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v)
+const str = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '')
 
-/** Garante `d.diet` no rascunho do update() e o retorna. */
+// id vazio ou repetido vira `prefixo + posição` (determinístico: igual na leitura e na escrita)
+function uniqId(seen, id, fallback) {
+  let v = id && !seen.has(id) ? id : fallback
+  while (seen.has(v)) v += '_'
+  seen.add(v)
+  return v
+}
+
+function normalizeFoods(list) {
+  const seen = new Set()
+  return (Array.isArray(list) ? list : []).filter(isObj).map((f, j) => ({
+    id: uniqId(seen, str(f.id), '_f' + j),
+    name: str(f.name),
+    qty: str(f.qty),
+    kcal: numOrNull(f.kcal),
+    protein: numOrNull(f.protein),
+    carbs: numOrNull(f.carbs),
+    fat: numOrNull(f.fat),
+  }))
+}
+
+/**
+ * Normaliza uma dieta vinda de fora (backup editado à mão, nuvem): garante arrays,
+ * textos e números válidos. IDs ausentes viram derivados da posição, iguais na
+ * leitura (dietOf) e na escrita (ensureDiet). Retorna null se não for um objeto.
+ */
+export function normalizeDiet(raw) {
+  if (!isObj(raw)) return null
+  const seen = new Set()
+  const meals = (Array.isArray(raw.meals) ? raw.meals : []).filter(isObj).map((m, i) => ({
+    id: uniqId(seen, str(m.id), '_m' + i),
+    name: str(m.name),
+    time: str(m.time),
+    foods: normalizeFoods(m.foods),
+  }))
+  return { meals, notes: str(raw.notes) }
+}
+
+/** Dieta para exibição (contas criadas antes da área de dieta não têm `data.diet`). */
+export const dietOf = (data) => normalizeDiet(data.diet) || DEFAULT_DIET
+
+/** Garante `d.diet` normalizado no rascunho do update() e o retorna. */
 export function ensureDiet(d) {
-  if (!d.diet) d.diet = defaultDiet()
+  d.diet = normalizeDiet(d.diet) || defaultDiet()
   return d.diet
 }
 
