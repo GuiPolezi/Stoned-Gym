@@ -13,12 +13,15 @@ void main(){
 
 // uPerp: direção perpendicular às fibras (eixo principal do músculo, calculado no pipeline).
 // As estrias somem quando ficam mais finas que um pixel (fwidth), para não gerar moiré.
+// uClip = (y, lado): na troca de modo, esconde o que está acima (lado -1) ou abaixo (+1) da
+// linha de varredura; lado 0 = sem corte.
 const FRAG = /* glsl */ `
 uniform vec3 uColor; uniform float uPower; uniform float uBase; uniform float uIntensity;
 uniform float uTime; uniform float uScanY; uniform float uPulse; uniform float uHover;
-uniform vec3 uPerp; uniform float uFiber;
+uniform vec3 uPerp; uniform float uFiber; uniform vec2 uClip;
 varying vec3 vN; varying vec3 vV; varying vec3 vW;
 void main(){
+  if (uClip.y * (vW.y - uClip.x) < 0.0) discard;
   float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), uPower);
   float scan = smoothstep(0.05, 0.0, abs(vW.y - uScanY)) * 0.55;
   float pulse = 1.0 + uPulse * 0.45 * sin(uTime * 3.2);
@@ -50,6 +53,7 @@ export function xray(color, { power = 2.2, base = 0.03, intensity = 0.6, pulse =
       uHover: { value: 0 },
       uPerp: { value: new THREE.Vector3(...perp) },
       uFiber: { value: fiber },
+      uClip: { value: new THREE.Vector2(0, 0) },
     },
   })
 }

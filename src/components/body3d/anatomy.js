@@ -42,9 +42,30 @@ const LOOK = {
   tendon: { color: '#eaf6ff', power: 1.5, base: 0.05, intensity: 0.3, fiber: 0 },
 }
 
+// modo Anatômico: carne entre #a8423a e #c45a4a (variação por músculo), tendões em marfim
+const FLESH = [new THREE.Color('#a8423a'), new THREE.Color('#c45a4a')]
+const IVORY = new THREE.Color('#e8dcc4')
+
+function fleshMaterial(i, tendon) {
+  const base = tendon ? IVORY.clone() : FLESH[0].clone().lerp(FLESH[1], ((i * 0.618034) % 1))
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: base,
+    roughness: tendon ? 0.42 : 0.55,
+    sheen: tendon ? 0.15 : 0.25,
+    sheenRoughness: 0.6,
+    sheenColor: tendon ? new THREE.Color('#fff6e6') : new THREE.Color('#e07a6a'),
+    clearcoat: tendon ? 0.25 : 0.12,
+    clearcoatRoughness: 0.4,
+  })
+  // estado (atualizado pelo Body3D a cada quadro): week/hot de 0 a 1, amount, hover
+  mat.userData = { base, week: 0, hot: 0, amount: 0, hover: 0 }
+  return mat
+}
+
 /**
- * Carrega o corpo anatômico (músculos individuais do Z-Anatomy) já pronto para o raio-x.
- * Retorna { root, groups: { grupo: [ShaderMaterial] }, pickables: Mesh[], mats, top }.
+ * Carrega o corpo anatômico (músculos individuais do Z-Anatomy) nos dois modos:
+ * raio-x (ShaderMaterial aditivo) e anatômico (MeshPhysicalMaterial), com a mesma geometria.
+ * Retorna { root, xrayRoot, fleshRoot, groups, fleshGroups, pickables, mats, fleshMats, top }.
  */
 export async function loadAnatomy({ signal, onProgress } = {}) {
   const buf = await download(MODEL_URL, { signal, onProgress })
@@ -53,12 +74,16 @@ export async function loadAnatomy({ signal, onProgress } = {}) {
   const gltf = await loader.parseAsync(buf, '')
   signal?.throwIfAborted()
 
-  const root = gltf.scene
+  const xrayRoot = gltf.scene
+  const fleshRoot = new THREE.Group()
   const groups = {}
+  const fleshGroups = {}
   const pickables = []
   const mats = []
-  root.traverse((o) => {
-    if (!o.isMesh) return
+  const fleshMats = []
+  const meshes = []
+  xrayRoot.traverse((o) => { if (o.isMesh) meshes.push(o) })
+  meshes.forEach((o, i) => {
     const ex = o.userData // extras do nó: { muscle, part, side, layer, axis }
     const kind = ex.muscle === 'neutral' || ex.muscle === 'tendon' ? ex.muscle : ex.layer
     const look = LOOK[kind] || LOOK.sup
@@ -71,11 +96,27 @@ export async function loadAnatomy({ signal, onProgress } = {}) {
     o.renderOrder = ex.layer === 'deep' ? 0 : 1
     o.userData = { muscle: ex.muscle, part: ex.part, side: ex.side, layer: ex.layer }
     mats.push(mat)
+    // gêmeo realista: mesma geometria (e BVH), mesmo transform local
+    const flesh = fleshMaterial(i, ex.muscle === 'tendon')
+    const twin = new THREE.Mesh(o.geometry, flesh)
+    twin.position.copy(o.position)
+    twin.quaternion.copy(o.quaternion)
+    twin.scale.copy(o.scale)
+    twin.userData = { ...o.userData } // cópia: evita referência circular (o.userData.twin)
+    o.userData.twin = twin
+    fleshRoot.add(twin)
+    fleshMats.push(flesh)
     if (ex.muscle !== 'tendon') pickables.push(o)
-    if (ex.muscle !== 'neutral' && ex.muscle !== 'tendon') (groups[ex.muscle] ||= []).push(mat)
+    if (ex.muscle !== 'neutral' && ex.muscle !== 'tendon') {
+      ;(groups[ex.muscle] ||= []).push(mat)
+      ;(fleshGroups[ex.muscle] ||= []).push(flesh)
+    }
   })
-  const box = new THREE.Box3().setFromObject(root)
-  return { root, groups, pickables, mats, top: box.max.y }
+  const box = new THREE.Box3().setFromObject(xrayRoot)
+  const root = new THREE.Group()
+  root.add(xrayRoot, fleshRoot)
+  fleshRoot.visible = false
+  return { root, xrayRoot, fleshRoot, groups, fleshGroups, pickables, mats, fleshMats, top: box.max.y }
 }
 
 /** Libera geometria, BVH e materiais do modelo. */

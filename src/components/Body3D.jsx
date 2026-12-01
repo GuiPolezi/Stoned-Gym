@@ -10,8 +10,15 @@ import { MUSCLES } from '../lib/muscles'
 import { xray } from './body3d/xray'
 import { buildBody } from './body3d/procedural'
 import { loadAnatomy, disposeAnatomy } from './body3d/anatomy'
+import { setupLighting, applyFleshStatus, paintFlesh, createModeSwitch } from './body3d/flesh'
 
 const COLORS = { fresh: '#2fa8ff', week: '#ffae3d', recovering: '#ff2d4b' }
+const FLESH_DOT = '#b84e44' // "pronto" no modo Anatômico = cor natural do músculo
+const MODE_KEY = 'sg:body3d-mode' // preferência do dispositivo, como o tema
+
+function savedMode() {
+  try { return localStorage.getItem(MODE_KEY) === 'anatomy' ? 'anatomy' : 'xray' } catch { return 'xray' }
+}
 const HEAD = 0.18 // o modelo vai até a base do crânio; a cabeça é só um contorno (topo = top + HEAD)
 const PROC_SPAN = 1.79 // do chão ao topo da cabeça no corpo procedural
 
@@ -39,6 +46,12 @@ function applyStatus(body, status, duration = 0.9) {
       u.uPulse.value = level === 'recovering' ? 1 : 0
     }
   }
+}
+
+/** Estado nos dois modos: uniforms do raio-x e números do material realista. */
+function applyAll(body, status, duration = 0.9) {
+  applyStatus(body, status, duration)
+  if (body.fleshGroups) applyFleshStatus(body.fleshGroups, status, duration)
 }
 
 function killTweens(mats) {
@@ -78,6 +91,8 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
   const [hover, setHover] = useState(null)
   const [view, setView] = useState('front')
   const [load, setLoad] = useState({ state: 'loading', pct: 0 })
+  const [mode, setMode] = useState(savedMode)
+  const modeRef = useRef(mode)
   const tipRef = useRef(null)
 
   // reposiciona o tooltip com o tamanho real (texto do plano pode deixá-lo mais alto) antes de pintar
@@ -119,7 +134,10 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       tone: 'proc',
     }
     let animMats = proc.allMats // recebem uTime/uScanY a cada quadro
-    applyStatus(body, statusRef.current, 0)
+    applyAll(body, statusRef.current, 0)
+    const lighting = setupLighting(scene, renderer)
+    lighting.set(false)
+    let modes = null // troca Raio-X ↔ Anatômico, criada quando o modelo chega
 
     // plataforma
     const ringMat = xray('#7fdcff', { power: 0.5, base: 0.2, intensity: 0.25 })
@@ -210,7 +228,7 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
     }
     const ro = new ResizeObserver(resize)
     ro.observe(el)
-    if (hudEl) ro.observe(hudEl) // HUD muda de altura ao quebrar linha (ex.: "modo simplificado")
+    if (hudEl) ro.observe(hudEl) // HUD muda de altura ao quebrar linha ou trocar o rótulo do modo
     resize()
 
     // hover: destaca o músculo sob o ponteiro (BVH no modelo anatômico)
@@ -219,9 +237,13 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
     const mouse = new THREE.Vector2()
     let hovered = null
     const setHovered = (mesh) => {
-      if (hovered) hovered.material.uniforms.uHover.value = 0
+      const mark = (m, v) => {
+        m.material.uniforms.uHover.value = v
+        if (m.userData.twin) m.userData.twin.material.userData.hover = v // gêmeo do modo Anatômico
+      }
+      if (hovered) mark(hovered, 0)
       hovered = mesh
-      if (mesh) mesh.material.uniforms.uHover.value = 1
+      if (mesh) mark(mesh, 1)
     }
     const onMove = (e) => {
       const r = renderer.domElement.getBoundingClientRect()
@@ -256,9 +278,14 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       a.root.add(head)
       setHovered(null)
       setHover(null)
-      Object.assign(body, { root: a.root, groups: a.groups, pickables: a.pickables, tone: 'anatomy' })
-      applyStatus(body, statusRef.current, 0)
+      Object.assign(body, {
+        root: a.root, groups: a.groups, pickables: a.pickables, tone: 'anatomy',
+        fleshGroups: a.fleshGroups, fleshMats: a.fleshMats, fleshRoot: a.fleshRoot,
+      })
+      applyAll(body, statusRef.current, 0)
       scene.add(a.root)
+      modes = createModeSwitch({ renderer, scene, bloom, lighting, anatomy: a, span: a.top + HEAD })
+      if (modeRef.current === 'anatomy') gsap.delayedCall(0.9, () => { if (!ac.signal.aborted) modes.set('anatomy') })
       animMats = [...proc.allMats, ...a.mats, headMat]
       // procedural some, anatômico cresce no lugar
       killTweens(proc.allMats)
@@ -290,6 +317,7 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       const t = (performance.now() - t0) / 1000
       const scanY = ((t * 0.28) % 1) * 1.95
       for (const m of animMats) { m.uniforms.uTime.value = t; m.uniforms.uScanY.value = scanY }
+      if (body.fleshRoot?.visible) paintFlesh(body.fleshMats, t)
       particles.rotation.y = t * 0.03
       controls.update()
       composer.render()
@@ -305,10 +333,10 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
     document.addEventListener('visibilitychange', syncLoop)
     syncLoop()
 
-    api.current = { controls, body, anim }
+    api.current = { controls, body, anim, setMode: (to) => modes?.set(to) }
     // só em desenvolvimento: testar estados e vazamento de GPU pelo console, sem mexer nos dados
     if (import.meta.env.DEV) {
-      window.__body3d = { status: (s) => applyStatus(body, s, 0), memory: () => ({ ...renderer.info.memory }), body }
+      window.__body3d = { status: (s) => applyAll(body, s, 0), memory: () => ({ ...renderer.info.memory }), body }
     }
     return () => {
       ac.abort()
@@ -326,6 +354,9 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
         o.geometry?.disposeBoundsTree?.()
       })
       killTweens(proc.allMats)
+      if (body.fleshMats) gsap.killTweensOf(body.fleshMats.map((m) => m.userData))
+      modes?.dispose()
+      lighting.dispose()
       controls.dispose()
       disposeTree(scene)
       disposeTree(proc.root) // pode já ter saído da cena
@@ -342,8 +373,16 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
   // aplica estados musculares
   useEffect(() => {
     statusRef.current = status // o modelo anatômico chega depois e lê o estado mais recente
-    if (api.current) applyStatus(api.current.body, status)
+    if (api.current) applyAll(api.current.body, status)
   }, [status])
+
+  const changeMode = (to) => {
+    if (!api.current || load.state !== 'ready' || to === mode) return
+    setMode(to)
+    modeRef.current = to
+    try { localStorage.setItem(MODE_KEY, to) } catch { /* modo privado: só não lembra */ }
+    api.current.setMode(to)
+  }
 
   const turn = (to) => {
     const a = api.current
@@ -382,11 +421,20 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
     <div className="body3d" style={{ height }}>
       <div ref={wrap} className="body3d-canvas" />
       <div className="body3d-hud">
-        <span className="hud-tag">
-          SCAN · RAIO-X
-          {load.state === 'loading' && <em> · anatomia {load.pct}%</em>}
-          {load.state === 'error' && <em title="Não foi possível carregar o modelo anatômico"> · modo simplificado</em>}
-        </span>
+        <div className="hud-left">
+          <span className="hud-tag">
+            {mode === 'anatomy' && load.state === 'ready' ? 'ANATÔMICO' : 'SCAN · RAIO-X'}
+            {load.state === 'loading' && <em> · anatomia {load.pct}%</em>}
+            {load.state === 'error' && <em title="Não foi possível carregar o modelo anatômico"> · modo simplificado</em>}
+          </span>
+          {load.state !== 'error' && (
+            <div className="seg mode-seg" title={load.state === 'ready' ? '' : 'Disponível quando o modelo carregar'}>
+              {[['xray', 'Raio-X'], ['anatomy', 'Anatômico']].map(([k, l]) => (
+                <button key={k} className={mode === k ? 'on' : ''} disabled={load.state !== 'ready'} onClick={() => changeMode(k)}>{l}</button>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="seg">
           {[['front', 'Frente'], ['back', 'Costas'], ['side', 'Lado']].map(([k, l]) => (
             <button key={k} className={view === k ? 'on' : ''} onClick={() => turn(k)}>{l}</button>
@@ -397,7 +445,7 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       <div className="body3d-legend">
         <span><i style={{ background: COLORS.recovering }} />Recuperando — descanse</span>
         <span><i style={{ background: COLORS.week }} />Treinado nesta semana</span>
-        <span><i style={{ background: COLORS.fresh }} />Pronto para treinar</span>
+        <span><i style={{ background: mode === 'anatomy' && load.state === 'ready' ? FLESH_DOT : COLORS.fresh }} />Pronto para treinar</span>
       </div>
       {hover && (
         <div className="body3d-tip" ref={tipRef} style={tipPos(hover)}>
