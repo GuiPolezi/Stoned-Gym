@@ -6,6 +6,18 @@ import { DAYS_SHORT } from '../../lib/dates'
 
 const MAX = 6 // exercícios listados antes do "+N"
 
+const dose = ({ sets, reps }) => (sets ? `${sets}×${reps || '?'}` : reps || '')
+
+/** "Seg, Qui · 4×8" quando a dose é a mesma; senão cada dia com a sua ("Seg 5×5 · Qui 4×8"). */
+function when(days) {
+  const doses = days.map(dose)
+  if (doses.every((d) => d === doses[0])) {
+    const names = days.map((d) => DAYS_SHORT[d.day]).join(', ')
+    return doses[0] ? `${names} · ${doses[0]}` : names
+  }
+  return days.map((d, i) => `${DAYS_SHORT[d.day]}${doses[i] ? ` ${doses[i]}` : ''}`).join(' · ')
+}
+
 /** Linha de estado do músculo (mesmo texto do tooltip). */
 export function StatusLines({ group, st }) {
   return (
@@ -51,9 +63,7 @@ export default function MuscleCard({ info, st, exercises = [], onClose, onPlan }
                 <li key={e.name}>
                   <span>{e.name}</span>
                   <em>
-                    {e.current && e.days.length
-                      ? `${e.days.map((d) => DAYS_SHORT[d]).join(', ')}${e.sets ? ` · ${e.sets}×${e.reps}` : e.reps ? ` · ${e.reps}` : ''}`
-                      : `em ${e.blocks.join(', ')}`}
+                    {e.current && e.days.length ? when(e.days) : `em ${e.blocks.join(', ')}`}
                   </em>
                 </li>
               ))}

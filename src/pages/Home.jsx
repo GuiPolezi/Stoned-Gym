@@ -18,7 +18,7 @@ export default function Home({ go }) {
   const [day, setDay] = useState(null)
   const [month, setMonth] = useState({ y: t.getFullYear(), m: t.getMonth() })
   const status = useMemo(() => muscleStatus(data), [data])
-  const exercises = useMemo(() => exercisesByMuscle(data), [data])
+  const exercises = useMemo(() => exercisesByMuscle(data, t), [data, t.getTime()]) // eslint-disable-line -- refaz na virada do dia
   const gm = useMemo(() => gymMonth(data, t.getFullYear(), t.getMonth()), [data]) // eslint-disable-line
   const rm = useMemo(() => runMonth(data, t.getFullYear(), t.getMonth()), [data]) // eslint-disable-line
   const ref = useReveal([])

@@ -179,7 +179,8 @@ export function blockFor(area, date) {
 /**
  * Exercícios dos blocos de musculação agrupados por músculo (para o card do corpo 3D).
  * Nome repetido em vários blocos vira um item só; o bloco da semana de `date` vem primeiro e
- * dá séries/reps e os dias. Retorna { [muscle]: [{ name, sets, reps, days, blocks, current }] }.
+ * dá os dias, cada um com suas séries/reps.
+ * Retorna { [muscle]: [{ name, days: [{ day, sets, reps }], blocks, current }] }.
  */
 export function exercisesByMuscle(data, date = new Date()) {
   const cur = blockFor(data.gym, date)?.id
@@ -194,14 +195,14 @@ export function exercisesByMuscle(data, date = new Date()) {
         for (const m of ex.muscles || []) {
           const list = (out[m] ||= [])
           let e = list.find((x) => x.name.toLowerCase() === name.toLowerCase())
-          if (!e) list.push((e = { name, sets: ex.sets, reps: ex.reps, days: [], blocks: [], current: b.id === cur }))
-          if (b.id === cur && !e.days.includes(i)) e.days.push(i)
+          if (!e) list.push((e = { name, days: [], blocks: [], current: b.id === cur }))
+          if (b.id === cur && !e.days.some((x) => x.day === i)) e.days.push({ day: i, sets: ex.sets, reps: ex.reps })
           if (!e.blocks.includes(b.name)) e.blocks.push(b.name)
         }
       }
     })
   }
-  for (const list of Object.values(out)) for (const e of list) e.days.sort((a, b) => a - b)
+  for (const list of Object.values(out)) for (const e of list) e.days.sort((a, b) => a.day - b.day)
   return out
 }
 

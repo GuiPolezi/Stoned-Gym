@@ -226,8 +226,12 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       camera.position.x *= r / cur
       camera.position.z *= r / cur
     }
+    // último enquadramento pedido: mudança de HUD/legenda que não o altera não mexe na câmera
+    let lastFrame = null
+    const sameFrame = (a, b) => !!a && Math.abs(a.r - b.r) < 1e-3 && Math.abs(a.ty - b.ty) < 1e-3
     // anima até o enquadramento (raio horizontal, não x/z, para não brigar com a auto-rotação)
     const animateFrame = (f, duration) => {
+      lastFrame = f
       if (anim.cam) gsap.killTweensOf(anim.cam)
       gsap.killTweensOf(controls.target)
       controls.maxDistance = Math.max(5, f.r * 1.4) // antes do tween: o OrbitControls corta no máximo
@@ -240,6 +244,7 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       })
     }
     const applyFrame = (f) => {
+      lastFrame = f
       controls.target.y = f.ty
       setCamRadius(f.r)
       camera.position.y = f.y
@@ -259,8 +264,10 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       // limites do card do músculo: abaixo do HUD e acima da legenda/ferramentas
       card.style.setProperty('--hud-b', `${hudEl ? hudEl.offsetTop + hudEl.offsetHeight + 8 : 60}px`)
       card.style.setProperty('--foot-h', `${footEl ? h - footEl.offsetTop + 8 : 60}px`)
-      if (anim.turn) for (const t of gsap.getTweensOf(anim.turn)) t.progress(1) // giro usa o raio antigo
       const f = frameFor()
+      // só o HUD/legenda mudou e o enquadramento é o mesmo: preserva zoom e giro do usuário
+      if (!sized && sameFrame(lastFrame, f)) return
+      if (anim.turn) for (const t of gsap.getTweensOf(anim.turn)) t.progress(1) // giro usa o raio antigo
       // no meio da troca, ou se só o HUD/legenda mudou (card do mesmo tamanho): desliza até o destino
       if ((anim.cam && gsap.isTweening(anim.cam)) || !sized) animateFrame(f, 0.6)
       else applyFrame(f)
@@ -339,7 +346,8 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       for (const m of animMats) { m.uniforms.uTime.value = t; m.uniforms.uScanY.value = scanY }
       if (body.fleshRoot?.visible) paintFlesh(body.fleshMats, t)
       outline.selectedObjects = picking.targets(modes?.mode === 'anatomy')
-      outline.enabled = outline.selectedObjects.length > 0
+      // no celular o contorno sai como o bloom (custa 2 renders da cena); o realce do shader fica
+      outline.enabled = !narrow.matches && outline.selectedObjects.length > 0
       particles.rotation.y = t * 0.03
       controls.update()
       composer.render()
