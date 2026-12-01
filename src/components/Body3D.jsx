@@ -12,7 +12,8 @@ import { buildBody } from './body3d/procedural'
 import { loadAnatomy, disposeAnatomy } from './body3d/anatomy'
 
 const COLORS = { fresh: '#2fa8ff', week: '#ffae3d', recovering: '#ff2d4b' }
-const HEAD = 0.19 // o modelo vai até a base do crânio; a cabeça é só um contorno
+const HEAD = 0.18 // o modelo vai até a base do crânio; a cabeça é só um contorno (topo = top + HEAD)
+const PROC_SPAN = 1.79 // do chão ao topo da cabeça no corpo procedural
 
 // brilho por estado. No modelo anatômico vários músculos se sobrepõem (mistura aditiva),
 // então os estados "quentes" precisam de menos intensidade para não estourar no bloom.
@@ -53,6 +54,18 @@ function ghostHead(top, z) {
   return { head, mat }
 }
 
+/**
+ * Tooltip ao lado do ponteiro sem sair do card: à direita se couber, senão à esquerda,
+ * senão encostado na borda. tw/th = tamanho máximo do tooltip (max-width do CSS).
+ */
+function tipPos({ x, y, w, h }) {
+  const tw = Math.min(260, w - 28), th = 130
+  const horiz = x + 14 + tw <= w - 8 ? { left: x + 14 }
+    : x - 14 - tw >= 8 ? { right: w - x + 14 }
+      : { left: Math.max(8, w - tw - 8) }
+  return { ...horiz, ...(y + 10 + th <= h - 8 ? { top: y + 10 } : { bottom: Math.min(h - y + 10, h - th - 8) }) }
+}
+
 function disposeTree(root) {
   root.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.() })
 }
@@ -85,6 +98,8 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
     controls.maxDistance = 5
     controls.autoRotate = true
     controls.autoRotateSpeed = 0.8
+
+    const anim = { cam: null, turn: null } // tweens de câmera, mortos no próximo giro e no unmount
 
     // corpo procedural enquanto o modelo anatômico carrega (e se ele falhar)
     const proc = buildBody()
@@ -132,7 +147,34 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
     syncBloom()
     narrow.addEventListener('change', syncBloom)
 
-    let resized = false
+    // enquadramento: corpo inteiro (com a cabeça) na área livre abaixo do HUD,
+    // recalculado quando o card muda de tamanho ou o HUD quebra em duas linhas
+    let span = PROC_SPAN
+    const hudEl = el.parentElement.querySelector('.body3d-hud')
+    const legendEl = el.parentElement.querySelector('.body3d-legend')
+    const frameFor = () => {
+      const w = el.clientWidth, h = el.clientHeight
+      const top = hudEl ? hudEl.offsetTop + hudEl.offsetHeight + 10 : 60
+      // em card estreito a legenda ocupa a largura das pernas: o corpo fica acima dela
+      const bottom = legendEl && w < 520 ? h - legendEl.offsetTop + 8 : 12
+      const avail = Math.max(0.35, (h - top - bottom) / h)
+      const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+      const halfV = (span / 2) / avail * 1.02
+      const d = Math.max(halfV / tan, 0.38 / (tan * (w / h))) // 0.38 = meia largura com os braços e folga
+      const ty = span / 2 + ((top - bottom) / 2 / h) * 2 * halfV // centro do corpo no meio da área livre
+      return { r: d, ty, y: ty + 0.043 * d }
+    }
+    const setCamRadius = (r) => {
+      const cur = Math.hypot(camera.position.x, camera.position.z) || 1
+      camera.position.x *= r / cur
+      camera.position.z *= r / cur
+    }
+    const applyFrame = (f) => {
+      controls.target.y = f.ty
+      setCamRadius(f.r)
+      camera.position.y = f.y
+      controls.maxDistance = Math.max(5, f.r * 1.4)
+    }
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight
       if (!w || !h) return
@@ -140,11 +182,8 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       composer.setSize(w, h)
       camera.aspect = w / h
       camera.updateProjectionMatrix()
-      if (!resized) {
-        const dist = w / h < 0.8 ? 3.7 : 3.05
-        camera.position.set(0, controls.target.y + 0.13, dist)
-        resized = true
-      }
+      for (const t of gsap.getTweensOf([anim.cam, controls.target].filter(Boolean))) t.progress(1)
+      applyFrame(frameFor())
     }
     const ro = new ResizeObserver(resize)
     ro.observe(el)
@@ -167,7 +206,7 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       const mesh = ray.intersectObjects(body.pickables, false)[0]?.object || null
       if (mesh !== hovered) setHovered(mesh)
       const u = mesh?.userData
-      setHover(mesh ? { key: u.muscle, part: u.part, side: u.side, x: e.clientX - r.left, y: e.clientY - r.top } : null)
+      setHover(mesh ? { key: u.muscle, part: u.part, side: u.side, x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height } : null)
     }
     const onLeave = () => { setHovered(null); setHover(null) }
     renderer.domElement.addEventListener('pointermove', onMove)
@@ -179,7 +218,6 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
 
     // troca o procedural pelo modelo anatômico quando o .glb chegar
     const ac = new AbortController()
-    const anim = { cam: null, turn: null } // tweens de câmera, mortos no próximo giro e no unmount
     let lastPct = -1
     loadAnatomy({
       signal: ac.signal,
@@ -209,20 +247,16 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       })
       a.root.scale.setScalar(0.001)
       gsap.to(a.root.scale, { x: 1, y: 1, z: 1, duration: 1.2, ease: 'expo.out', delay: 0.2 })
-      const ty = (a.top + HEAD) / 2
-      const dy = ty - controls.target.y
-      gsap.to(controls.target, { y: ty, duration: 1, ease: 'power2.inOut' })
-      // afasta um pouco a câmera para a cabeça não ficar sob o HUD
+      // reenquadra para a altura do modelo anatômico
       // (anima o raio horizontal, não x/z, para não brigar com a auto-rotação)
+      span = a.top + HEAD
+      const f = frameFor()
+      controls.maxDistance = Math.max(5, f.r * 1.4) // antes do tween: o OrbitControls corta no máximo
+      gsap.to(controls.target, { y: f.ty, duration: 1, ease: 'power2.inOut' })
       const cam = { r: Math.hypot(camera.position.x, camera.position.z), y: camera.position.y }
       gsap.to(cam, {
-        r: cam.r * 1.1, y: cam.y + dy, duration: 1, ease: 'power2.inOut',
-        onUpdate: () => {
-          const cur = Math.hypot(camera.position.x, camera.position.z) || 1
-          camera.position.x *= cam.r / cur
-          camera.position.z *= cam.r / cur
-          camera.position.y = cam.y
-        },
+        r: f.r, y: f.y, duration: 1, ease: 'power2.inOut',
+        onUpdate: () => { setCamRadius(cam.r); camera.position.y = cam.y },
       })
       anim.cam = cam
       setLoad({ state: 'ready', pct: 100 })
@@ -351,7 +385,7 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
         <span><i style={{ background: COLORS.fresh }} />Pronto para treinar</span>
       </div>
       {hover && (
-        <div className="body3d-tip" style={{ left: hover.x + 14, top: hover.y + 10 }}>
+        <div className="body3d-tip" style={tipPos(hover)}>
           <b>{hover.part || group?.label}</b>
           {hover.part && <span className="dim">{group ? group.label : 'Fora dos grupos de treino'}{side && ` · ${side}`}</span>}
           {group && !st && <span>Pronto para treinar</span>}
