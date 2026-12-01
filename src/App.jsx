@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { StoreProvider, useStore } from './store'
 import Auth from './pages/Auth'
 import Home from './pages/Home'
+import Diet from './pages/Diet'
 import Profile from './pages/Profile'
 import { Gym, Run } from './pages/Training'
 import { Icon, ThemeToggle } from './components/ui'
@@ -12,6 +13,7 @@ const NAV = [
   ['home', 'Início', 'home'],
   ['gym', 'Treinos', 'dumbbell'],
   ['run', 'Corrida', 'run'],
+  ['diet', 'Dieta', 'apple'],
   ['profile', 'Perfil', 'user'],
 ]
 
@@ -64,6 +66,7 @@ function Shell() {
           : page === 'home' ? <Home go={setPage} />
           : page === 'gym' ? <Gym />
           : page === 'run' ? <Run />
+          : page === 'diet' ? <Diet />
           : <Profile />}
       </main>
     </div>

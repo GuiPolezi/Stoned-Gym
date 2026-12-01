@@ -84,6 +84,7 @@ export default function Home({ go }) {
           <h3>Atalhos</h3>
           <button className="quick-btn" onClick={() => go('gym')}><b>Rotina de musculação</b><span>Editar blocos, exercícios e vídeos</span></button>
           <button className="quick-btn cyan" onClick={() => go('run')}><b>Plano de corrida</b><span>Percurso do mês e estatísticas</span></button>
+          <button className="quick-btn amber" onClick={() => go('diet')}><b>Plano alimentar</b><span>Refeições, calorias e macros do dia</span></button>
           <button className="quick-btn violet" onClick={() => go('profile')}><b>Meu perfil</b><span>Medidas que deixam os cálculos mais precisos</span></button>
           {!p.restHR && <p className="hint-box">Dica: informe sua <b>FC de repouso</b> no perfil para estimar o VO₂máx e as zonas de treino.</p>}
         </div>
