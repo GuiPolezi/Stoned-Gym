@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useStore } from '../store'
-import { Icon } from '../components/ui'
+import { Icon, ThemeToggle } from '../components/ui'
 
 export default function Auth() {
   const { login, register } = useStore()
@@ -43,6 +43,7 @@ export default function Auth() {
   const title = 'STONED GYM'
   return (
     <div className="auth" ref={root}>
+      <ThemeToggle className="auth-theme" />
       <div className="orb a" />
       <div className="orb b" />
       <svg className="ring" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" /><circle cx="200" cy="200" r="150" /></svg>

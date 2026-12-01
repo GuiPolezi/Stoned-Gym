@@ -187,7 +187,7 @@ export function RunRoute({ data, y, m }) {
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="route-svg" preserveAspectRatio="xMidYMid meet">
         <defs>
-          <linearGradient id="rg" x1="0" x2="1"><stop offset="0" stopColor="#6ee7ff" /><stop offset="1" stopColor="#d4ff3a" /></linearGradient>
+          <linearGradient id="rg" x1="0" x2="1"><stop offset="0" style={{ stopColor: 'var(--cyan)' }} /><stop offset="1" style={{ stopColor: 'var(--lime)' }} /></linearGradient>
           <filter id="glow"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
         </defs>
         <path d={d} className="route-base" />

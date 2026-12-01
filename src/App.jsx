@@ -5,7 +5,7 @@ import Auth from './pages/Auth'
 import Home from './pages/Home'
 import Profile from './pages/Profile'
 import { Gym, Run } from './pages/Training'
-import { Icon } from './components/ui'
+import { Icon, ThemeToggle } from './components/ui'
 import { onSyncStatus } from './lib/storage'
 
 const NAV = [
@@ -56,7 +56,7 @@ function Shell() {
         </nav>
         <div className="side-foot">
           <div className="me"><i>{(data.profile.name || user)[0]?.toUpperCase()}</i><div><b>{data.profile.name || user}</b><span>@{user}</span></div></div>
-          <SyncBadge />
+          <div className="side-tools"><SyncBadge /><ThemeToggle /></div>
         </div>
       </aside>
       <main ref={main} key={page + String(needsProfile)}>

@@ -66,7 +66,7 @@ export function DayActions({ date, compact }) {
       else d.logs[k].gym = gymLogFrom(d, date, ymd(date) === ymd(new Date()) ? { at: new Date().toISOString() } : {})
       if (!d.logs[k].gym && !d.logs[k].run) delete d.logs[k]
     })
-    if (!log.gym) burst(el, '#d4ff3a')
+    if (!log.gym) burst(el, 'var(--lime)')
   }
   const saveRun = (f) => {
     update((d) => {
@@ -75,7 +75,7 @@ export function DayActions({ date, compact }) {
       if (ymd(date) === ymd(new Date())) d.logs[k].run.at = new Date().toISOString()
     })
     setRunForm(false)
-    burst(document.querySelector(`[data-run-btn="${k}"]`), '#6ee7ff')
+    burst(document.querySelector(`[data-run-btn="${k}"]`), 'var(--cyan)')
   }
   const undoRun = () => update((d) => { delete d.logs[k].run; if (!d.logs[k].gym) delete d.logs[k] })
 

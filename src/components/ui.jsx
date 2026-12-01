@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import gsap from 'gsap'
+import { toggleTheme, useTheme } from '../lib/theme'
 
 const P = {
   home: 'M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -17,6 +18,7 @@ const P = {
   chev: 'M9 6l6 6-6 6',
   chevL: 'M15 6l-6 6 6 6',
   moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
   flame: 'M12 21c-4 0-6.5-2.8-6.5-6.3 0-3.8 3-5.7 4-9.7 2.2 1.5 3.3 3.3 3.5 5.3 1-.7 1.7-1.8 2-3 1.9 1.8 3.5 4.3 3.5 7.4 0 3.5-2.5 6.3-6.5 6.3z',
   bolt: 'M13 3 5 14h6l-1 7 8-11h-6z',
   copy: 'M8 8h11v11H8zM5 16V5h11',
@@ -33,6 +35,23 @@ export function Icon({ name, size = 18, stroke = 1.8, ...rest }) {
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" {...rest}>
       <path d={P[name]} />
     </svg>
+  )
+}
+
+/** Alterna tema claro/escuro. `label` mostra o texto ao lado do ícone. */
+export function ThemeToggle({ label = false, className = '' }) {
+  const theme = useTheme()
+  const icon = useRef(null)
+  const next = theme === 'dark' ? 'claro' : 'escuro'
+  const click = () => {
+    toggleTheme()
+    gsap.fromTo(icon.current, { rotate: -120, scale: 0.4, opacity: 0 }, { rotate: 0, scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(2)' })
+  }
+  return (
+    <button type="button" className={(label ? 'btn ghost sm theme-btn ' : 'icon-btn theme-btn ') + className} onClick={click} aria-label={'Mudar para tema ' + next} title={'Tema ' + next}>
+      <span ref={icon} className="theme-ic"><Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} /></span>
+      {label && <span>Tema {next}</span>}
+    </button>
   )
 }
 

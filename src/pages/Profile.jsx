@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useStore } from '../store'
-import { Field, Icon, Stat, ask, inArtifact, notify, useReveal } from '../components/ui'
+import { Field, Icon, Stat, ThemeToggle, ask, inArtifact, notify, useReveal } from '../components/ui'
 import { ACTIVITY, GOALS, bmi, bmiLabel, bmr, bodyFatNavy, calorieTarget, fmt, hrMax, hrZones, parseDuration, tdee, vdot, vo2Class, vo2Cooper, vo2Uth } from '../lib/calc'
 import { ymd } from '../lib/dates'
 
@@ -82,6 +82,7 @@ export default function Profile({ onboarding, onDone }) {
           <h1>{onboarding ? 'Conte um pouco sobre você' : 'Seus dados'}</h1>
           <p className="muted">Só nome, idade, peso e altura são obrigatórios. Cada campo extra deixa calorias, VO₂máx e zonas de treino mais precisos.</p>
         </div>
+        <ThemeToggle label />
       </header>
 
       <div className="profile-grid">

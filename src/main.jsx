@@ -8,5 +8,8 @@ import '@fontsource/manrope/latin-800.css'
 import '@fontsource/jetbrains-mono/latin-500.css'
 import './styles.css'
 import App from './App'
+import { initTheme } from './lib/theme'
+
+initTheme()
 
 createRoot(document.getElementById('root')).render(<App />)
