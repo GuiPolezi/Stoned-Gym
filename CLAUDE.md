@@ -80,6 +80,7 @@ src/
     ├── Auth.jsx             # login / criar conta (animação GSAP de entrada)
     ├── Home.jsx             # boneco 3D, "Hoje", estado muscular, KPIs, calendário, atalhos
     ├── Training.jsx         # exporta <Gym/> e <Run/>
+    ├── Diet.jsx             # plano alimentar: refeições, alimentos, totais × meta calórica/proteína
     └── Profile.jsx          # perfil/onboarding, números derivados, zonas de FC, histórico de peso, backup
 ```
 
@@ -88,7 +89,7 @@ src/
 ## 5. Arquitetura
 
 ### 5.1 Navegação
-Não há roteador. `Shell` (em `App.jsx`) mantém `page` em `useState` (`'home' | 'gym' | 'run' | 'profile'`). Se o perfil não tem nome/idade/peso/altura, força a tela de **onboarding** (`<Profile onboarding/>`). Ao trocar de usuário, volta para `home`. Desktop: sidebar fixa; ≤860px vira bottom-nav.
+Não há roteador. `Shell` (em `App.jsx`) mantém `page` em `useState` (`'home' | 'gym' | 'run' | 'diet' | 'profile'`). Se o perfil não tem nome/idade/peso/altura, força a tela de **onboarding** (`<Profile onboarding/>`). Ao trocar de usuário, volta para `home`. Desktop: sidebar fixa; ≤860px vira bottom-nav (5 colunas).
 
 ### 5.2 Estado
 - `StoreProvider` (`store.jsx`) guarda `user` (username minúsculo) e `data` (objeto inteiro do usuário).
@@ -150,6 +151,11 @@ Status de sync é emitido por `onSyncStatus` e exibido em `<SyncBadge/>` (`local
       gym?: { blockId, blockName, type, title, muscles, sets: {muscle: n}, totalSets, minutes, met, kcal, at /*ISO*/ },
       run?: { type, distance, minutes, avgHR, kcal, at }
     }
+  },
+  diet?: {                                            // ausente em contas criadas antes da área de dieta
+    meals: [{ id, name, time /*'HH:MM' ou ''*/,
+      foods: [{ id, name, qty /*texto livre*/, kcal /*null = 4P+4C+9G*/, protein, carbs, fat /*g ou null*/ }] }],
+    notes
   }
 }
 ```
@@ -161,7 +167,8 @@ Conceitos-chave:
 - `gymLogFrom` estima a duração como `max(20, totalSeries × 2,6 min)` quando não informada.
 - `muscleStatus(data)` calcula, para cada músculo: `level: 'fresh'|'week'|'recovering'`, `amount` (0–1, intensidade da recuperação pendente), `left` (horas restantes), `weekSets`. Corridas também "cansam" quadríceps, posterior, panturrilhas e glúteos, com recuperação por tipo (`RUN_RECOVERY_H`). Horas de recuperação da musculação por tipo de bloco: `RECOVERY_H` em `muscles.js`.
 - `streak(data)` conta dias seguidos cumprindo o plano; dias sem nada planejado não quebram.
-- `seedData()` cria conta nova já com 4 blocos de musculação (Força, Hipertrofia, Resistência, Regenerativo — mesma divisão, faixas de repetição diferentes) e 2 de corrida (Base aeróbica, Construção).
+- **Dieta**: um plano único (vale para todos os dias). Leia sempre com `dietOf(data)` (devolve o padrão de 4 refeições com IDs fixos se `data.diet` não existe) e escreva com `update((d) => { const dt = ensureDiet(d); … })`. Totais: `mealTotals`, `dietTotals`; `foodKcal` usa o kcal informado ou 4·P + 4·C + 9·G. A página compara com `calorieTarget(profile)` (±5%) e proteína 1,6–2,2 g/kg.
+- `seedData()` cria conta nova já com 4 blocos de musculação (Força, Hipertrofia, Resistência, Regenerativo — mesma divisão, faixas de repetição diferentes) e 2 de corrida (Base aeróbica, Construção), além da dieta padrão (Café da manhã, Almoço, Lanche da tarde, Jantar, sem alimentos).
 
 ### 5.5 Datas (`lib/dates.js`)
 - **Semana começa na segunda.** `dow(d)` retorna 0=segunda … 6=domingo (diferente de `Date.getDay()`).
@@ -240,7 +247,7 @@ Fontes listadas na página de Perfil (`SOURCES`). Nunca apresente esses números
   - `lib/theme.js` (`useTheme`, `toggleTheme`, `initTheme`) aplica `data-theme` no `<html>` e salva em `localStorage` (`sg:theme`, por dispositivo — não vai para `data`). Sem escolha salva, segue `prefers-color-scheme`. Um script inline no `index.html` aplica o tema antes do primeiro paint. Botão `<ThemeToggle/>` (ui.jsx) no rodapé da sidebar, no topo do Perfil e na tela de login.
   - `--lime`/`--cyan`/… são para **texto, traço e barras** (no claro viram tons escuros legíveis); fundos neon de botões/pílulas usam `--lime-fill`/`--cyan-fill`. Cor de bloco (`--c`, vinda do usuário) usada como texto passa por `color-mix(in srgb, var(--c), #000 var(--ink))`.
   - **Não use cores fixas** (`#fff`, `#0a0d13`…) para fundo/texto: crie um token nos dois blocos. `.body3d` e `.video-wrap` redeclaram os tokens escuros ("ilhas escuras"): o raio-x e o player ficam escuros nos dois temas.
-- Convenção de cor: **lime = musculação**, **cyan = corrida**, **violeta = descanso**, **vermelho = precisa descansar**.
+- Convenção de cor: **lime = musculação**, **cyan = corrida**, **violeta = descanso**, **vermelho = precisa descansar**, **âmbar = dieta/calorias** (na dieta, macros: proteína cyan, carboidratos lime, gorduras violeta).
 - Tipografia: títulos em Unbounded, texto em Manrope, números/eyebrows em JetBrains Mono.
 - Animações **sempre com GSAP** (nada de libs de animação React): entrada de páginas (`useReveal` + classe `.reveal`), troca de página no `Shell`, stagger do calendário, modais, contadores, barras, percurso de corrida, câmera do 3D, partículas ao concluir. Use `gsap.context(..., ref)` + `ctx.revert()` em `useLayoutEffect` para limpar.
 - Responsivo: breakpoints 1100px (colunas viram uma) e 860px (bottom-nav, forms em 1 coluna).
