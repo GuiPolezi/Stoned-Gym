@@ -388,7 +388,7 @@ main { min-width: 0; }
 .week-pill.cur { box-shadow: 0 0 0 1px var(--c); }
 .week-pill span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .week-pill select { padding: 7px 30px 7px 10px; font-size: 13px; border-radius: 9px; }
-.plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 14px; }
 .plan-day { --c: var(--lime); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-height: 210px; transition: border-color 0.3s, transform 0.3s; }
 .plan-day:hover { border-color: var(--line2); }
 .plan-day.is-today { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 20px 50px -30px var(--c); }
@@ -400,7 +400,7 @@ main { min-width: 0; }
 .plan-title:focus { box-shadow: none; border-color: var(--c); }
 .plan-muscles { display: flex; flex-wrap: wrap; gap: 4px; }
 .plan-muscles span { font-size: 10.5px; padding: 3px 7px; border-radius: 6px; background: var(--bg2); color: var(--muted); border: 1px solid var(--line); }
-.ex-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.ex-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .ex-item { display: flex; gap: 10px; align-items: center; padding: 6px; border-radius: 12px; background: var(--bg2); border: 1px solid transparent; transition: border-color 0.2s; }
 .ex-item:hover { border-color: var(--line2); }
 .ex-thumb { width: 64px; height: 52px; flex: none; border-radius: 10px; overflow: hidden; border: 1px solid var(--line2); background: var(--thumb-bg); padding: 0; position: relative; }
@@ -528,7 +528,8 @@ main { min-width: 0; }
 
 /* ---------- responsivo ---------- */
 @media (max-width: 1100px) {
-  .home-hero, .home-cal, .profile-grid, .diet-summary { grid-template-columns: 1fr; }
+  /* minmax(0, …): sem isso a coluna cresce até o conteúdo mínimo (calendário) e a página rola para o lado */
+  .home-hero, .home-cal, .profile-grid, .diet-summary { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
   .shell { grid-template-columns: 1fr; }
@@ -541,7 +542,7 @@ main { min-width: 0; }
   .day-actions:not(.compact), .today-strip .day-actions { grid-template-columns: 1fr; }
   .form-grid, .form-grid.three { grid-template-columns: 1fr; }
   .form-grid > * { grid-column: auto !important; }
-  .cal-grid { grid-template-columns: 34px repeat(7, 1fr); gap: 4px; }
+  .cal-grid { grid-template-columns: 34px repeat(7, minmax(0, 1fr)); gap: 4px; }
   .cal-cell { padding: 5px; border-radius: 9px; }
   .cal-n { font-size: 12px; }
   .recov-list li { grid-template-columns: 110px 1fr 40px; }
