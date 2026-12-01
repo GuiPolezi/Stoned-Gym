@@ -7,176 +7,63 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import gsap from 'gsap'
 import { MUSCLES } from '../lib/muscles'
-
-/* ---------- shader raio-x (fresnel + linha de varredura) ---------- */
-const VERT = /* glsl */ `
-varying vec3 vN; varying vec3 vV; varying vec3 vW;
-void main(){
-  vec4 wp = modelMatrix * vec4(position,1.0);
-  vW = wp.xyz;
-  vN = normalize(transpose(inverse(mat3(modelMatrix))) * normal);
-  vV = normalize(cameraPosition - wp.xyz);
-  gl_Position = projectionMatrix * viewMatrix * wp;
-}`
-const FRAG = /* glsl */ `
-uniform vec3 uColor; uniform float uPower; uniform float uBase; uniform float uIntensity;
-uniform float uTime; uniform float uScanY; uniform float uPulse; uniform float uHover;
-varying vec3 vN; varying vec3 vV; varying vec3 vW;
-void main(){
-  float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), uPower);
-  float scan = smoothstep(0.05, 0.0, abs(vW.y - uScanY)) * 0.55;
-  float pulse = 1.0 + uPulse * 0.45 * sin(uTime * 3.2);
-  float a = (f + uBase + scan) * uIntensity * pulse * (1.0 + uHover * 0.8);
-  gl_FragColor = vec4(uColor * a, a);
-}`
-
-function xray(color, { power = 2.2, base = 0.03, intensity = 0.6, pulse = 0 } = {}) {
-  return new THREE.ShaderMaterial({
-    vertexShader: VERT,
-    fragmentShader: FRAG,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.FrontSide,
-    uniforms: {
-      uColor: { value: new THREE.Color(color) },
-      uPower: { value: power },
-      uBase: { value: base },
-      uIntensity: { value: intensity },
-      uTime: { value: 0 },
-      uScanY: { value: 0 },
-      uPulse: { value: pulse },
-      uHover: { value: 0 },
-    },
-  })
-}
-
-const V = (x, y, z = 0) => new THREE.Vector3(x, y, z)
-const UP = V(0, 1, 0)
-
-function limb(a, b, ra, rb, mat, seg = 24) {
-  const dir = new THREE.Vector3().subVectors(b, a)
-  const len = dir.length()
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(rb, ra, len, seg, 1, true), mat)
-  m.position.copy(a).addScaledVector(dir, 0.5)
-  m.quaternion.setFromUnitVectors(UP, dir.clone().normalize())
-  return m
-}
-function blob(pos, scale, mat, alignA, alignB) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), mat)
-  m.position.copy(pos)
-  m.scale.set(...scale)
-  if (alignA && alignB) m.quaternion.setFromUnitVectors(UP, new THREE.Vector3().subVectors(alignB, alignA).normalize())
-  return m
-}
-const lerp = (a, b, t) => a.clone().lerp(b, t)
-
-function buildBody() {
-  const root = new THREE.Group()
-  const shellMat = xray('#7fdcff', { power: 2.4, base: 0.0, intensity: 0.42 })
-  const jointMat = xray('#7fdcff', { power: 3.0, base: 0.0, intensity: 0.22 })
-  const boneMat = xray('#eaf6ff', { power: 1.4, base: 0.1, intensity: 0.36 })
-
-  /* --- pele / contorno --- */
-  const prof = [[0.0, 0.8], [0.15, 0.815], [0.185, 0.9], [0.17, 0.99], [0.145, 1.07], [0.152, 1.15], [0.178, 1.26], [0.2, 1.36], [0.198, 1.425], [0.15, 1.475], [0.06, 1.5], [0.0, 1.505]]
-  const curve = new THREE.SplineCurve(prof.map(([r, y]) => new THREE.Vector2(r, y)))
-  const torso = new THREE.Mesh(new THREE.LatheGeometry(curve.getPoints(48), 56), shellMat)
-  torso.scale.z = 0.62
-  root.add(torso)
-  root.add(limb(V(0, 1.47, -0.01), V(0, 1.58, 0), 0.058, 0.05, shellMat))
-  const head = blob(V(0, 1.665, 0.005), [0.092, 0.118, 0.105], shellMat)
-  root.add(head)
-
-  const J = {}
-  for (const s of [-1, 1]) {
-    const k = s < 0 ? 'R' : 'L'
-    const S = V(s * 0.2, 1.405, 0), E = V(s * 0.33, 1.13, -0.015), W = V(s * 0.44, 0.885, 0.02)
-    const Hd = V(s * 0.475, 0.8, 0.03)
-    const H = V(s * 0.095, 0.865, 0), K = V(s * 0.115, 0.48, 0.012), A = V(s * 0.122, 0.09, -0.01)
-    J[k] = { S, E, W, H, K, A }
-    root.add(limb(S, E, 0.055, 0.042, shellMat), limb(E, W, 0.043, 0.028, shellMat))
-    root.add(limb(H, K, 0.088, 0.054, shellMat), limb(K, A, 0.054, 0.034, shellMat))
-    root.add(blob(S, [0.058, 0.058, 0.058], jointMat), blob(E, [0.043, 0.043, 0.043], jointMat), blob(K, [0.056, 0.056, 0.056], jointMat))
-    root.add(blob(Hd, [0.032, 0.07, 0.018], shellMat, W, Hd))
-    root.add(blob(V(s * 0.124, 0.03, 0.045), [0.045, 0.03, 0.115], shellMat))
-  }
-
-  /* --- esqueleto --- */
-  const skel = new THREE.Group()
-  skel.add(blob(V(0, 1.675, 0), [0.07, 0.085, 0.08], boneMat))
-  skel.add(blob(V(0, 1.6, 0.03), [0.045, 0.03, 0.04], boneMat))
-  for (let i = 0; i < 22; i++) {
-    const y = 0.9 + i * 0.03
-    const z = -0.045 + Math.sin((i / 22) * Math.PI) * 0.012
-    skel.add(blob(V(0, y, z), [0.016, 0.011, 0.016], boneMat))
-  }
-  for (let i = 0; i < 9; i++) {
-    const r = 0.1 + Math.sin(((i + 1) / 10) * Math.PI) * 0.045
-    const rib = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0055, 6, 40, Math.PI * 1.65), boneMat)
-    rib.rotation.x = Math.PI / 2
-    rib.rotation.z = Math.PI / 2 + Math.PI * 0.175
-    rib.scale.set(1, 0.62, 1)
-    rib.position.set(0, 1.38 - i * 0.03, -0.01)
-    skel.add(rib)
-  }
-  skel.add(limb(V(0, 1.4, 0.07), V(0, 1.23, 0.08), 0.012, 0.014, boneMat))
-  const pelvis = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.016, 8, 40), boneMat)
-  pelvis.rotation.x = Math.PI / 2.3
-  pelvis.scale.set(1, 0.7, 1)
-  pelvis.position.set(0, 0.89, 0)
-  skel.add(pelvis)
-  for (const k of ['L', 'R']) {
-    const { S, E, W, H, K, A } = J[k]
-    const s = k === 'L' ? 1 : -1
-    skel.add(limb(V(s * 0.02, 1.44, 0.04), S, 0.008, 0.008, boneMat))
-    skel.add(limb(S, E, 0.013, 0.011, boneMat), limb(E, W, 0.01, 0.009, boneMat))
-    skel.add(limb(H, K, 0.017, 0.014, boneMat), limb(K, A, 0.013, 0.011, boneMat))
-    skel.add(blob(K.clone().add(V(0, 0, 0.035)), [0.022, 0.026, 0.012], boneMat))
-  }
-  root.add(skel)
-
-  /* --- músculos --- */
-  const muscleMats = {}
-  const muscleMeshes = []
-  const add = (key, mesh) => {
-    mesh.userData.muscle = key
-    muscleMeshes.push(mesh)
-    root.add(mesh)
-  }
-  for (const key of Object.keys(MUSCLES)) muscleMats[key] = xray('#2fa8ff', { power: 1.6, base: 0.06, intensity: 0.5 })
-  const M = (k) => muscleMats[k]
-  for (const s of [-1, 1]) {
-    const { S, E, W, H, K, A } = J[s < 0 ? 'R' : 'L']
-    add('chest', blob(V(s * 0.085, 1.325, 0.1), [0.088, 0.07, 0.035], M('chest')))
-    add('shoulders', blob(V(s * 0.215, 1.395, 0.0), [0.066, 0.072, 0.066], M('shoulders')))
-    const ua = lerp(S, E, 0.52)
-    add('biceps', blob(ua.clone().add(V(0, 0, 0.03)), [0.036, 0.095, 0.034], M('biceps'), S, E))
-    add('triceps', blob(ua.clone().add(V(s * 0.005, 0.01, -0.032)), [0.038, 0.1, 0.034], M('triceps'), S, E))
-    add('forearms', blob(lerp(E, W, 0.33), [0.036, 0.1, 0.034], M('forearms'), E, W))
-    add('obliques', blob(V(s * 0.128, 1.06, 0.045), [0.04, 0.1, 0.055], M('obliques')))
-    add('traps', blob(V(s * 0.085, 1.47, -0.045), [0.085, 0.045, 0.045], M('traps')))
-    add('lats', blob(V(s * 0.12, 1.22, -0.075), [0.07, 0.145, 0.04], M('lats')))
-    add('lowerback', blob(V(s * 0.045, 1.0, -0.085), [0.042, 0.09, 0.028], M('lowerback')))
-    add('glutes', blob(V(s * 0.085, 0.855, -0.095), [0.088, 0.088, 0.062], M('glutes')))
-    const th = lerp(H, K, 0.45)
-    add('quads', blob(th.clone().add(V(s * 0.005, 0, 0.04)), [0.066, 0.175, 0.05], M('quads'), H, K))
-    add('hamstrings', blob(th.clone().add(V(0, 0, -0.042)), [0.06, 0.17, 0.045], M('hamstrings'), H, K))
-    add('adductors', blob(lerp(H, K, 0.3).add(V(-s * 0.05, 0, 0.0)), [0.032, 0.12, 0.04], M('adductors'), H, K))
-    add('calves', blob(lerp(K, A, 0.3).add(V(0, 0, -0.035)), [0.046, 0.115, 0.045], M('calves'), K, A))
-  }
-  for (let r = 0; r < 3; r++) for (const s of [-1, 1]) add('abs', blob(V(s * 0.038, 1.15 - r * 0.07, 0.095), [0.034, 0.03, 0.022], M('abs')))
-  add('abs', blob(V(0, 0.93, 0.09), [0.06, 0.04, 0.03], M('abs')))
-
-  return { root, muscleMats, muscleMeshes, allMats: [shellMat, jointMat, boneMat, ...Object.values(muscleMats)] }
-}
+import { xray } from './body3d/xray'
+import { buildBody } from './body3d/procedural'
+import { loadAnatomy, disposeAnatomy } from './body3d/anatomy'
 
 const COLORS = { fresh: '#2fa8ff', week: '#ffae3d', recovering: '#ff2d4b' }
+const HEAD = 0.19 // o modelo vai até a base do crânio; a cabeça é só um contorno
+
+// brilho por estado. No modelo anatômico vários músculos se sobrepõem (mistura aditiva),
+// então os estados "quentes" precisam de menos intensidade para não estourar no bloom.
+const TONE = {
+  proc: { fresh: 0.5, week: 0.85, hot: [0.9, 0.9], base: [0.06, 0.22] },
+  anatomy: { fresh: 0.6, week: 0.75, hot: [0.42, 0.3], base: [0.06, 0.1] },
+}
+
+/** Pinta cada grupo muscular conforme o estado (recuperando / semana / pronto). */
+function applyStatus(body, status, duration = 0.9) {
+  const tone = TONE[body.tone]
+  for (const key of Object.keys(MUSCLES)) {
+    const st = status[key]
+    const level = st?.level || 'fresh'
+    const target = new THREE.Color(COLORS[level])
+    const intensity = level === 'recovering' ? tone.hot[0] + st.amount * tone.hot[1] : tone[level]
+    for (const mat of body.groups[key] || []) {
+      const u = mat.uniforms
+      const k = mat.userData.k ?? 1 // camadas profundas brilham menos
+      gsap.to(u.uColor.value, { r: target.r, g: target.g, b: target.b, duration })
+      gsap.to(u.uIntensity, { value: intensity * k, duration })
+      gsap.to(u.uBase, { value: level === 'fresh' ? tone.base[0] : tone.base[1], duration })
+      u.uPulse.value = level === 'recovering' ? 1 : 0
+    }
+  }
+}
+
+function killTweens(mats) {
+  for (const m of mats) gsap.killTweensOf([m.uniforms.uColor.value, m.uniforms.uIntensity, m.uniforms.uBase])
+}
+
+/** Contorno da cabeça sobre o modelo anatômico (que não inclui músculos da cabeça). */
+function ghostHead(top, z) {
+  const mat = xray('#7fdcff', { power: 2.4, base: 0.0, intensity: 0.34 })
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), mat)
+  head.position.set(0, top + 0.07, z)
+  head.scale.set(0.078, 0.108, 0.095)
+  return { head, mat }
+}
+
+function disposeTree(root) {
+  root.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.() })
+}
 
 export default function Body3D({ status = {}, height = 520 }) {
   const wrap = useRef(null)
   const api = useRef(null)
+  const statusRef = useRef(status)
   const [hover, setHover] = useState(null)
   const [view, setView] = useState('front')
+  const [load, setLoad] = useState({ state: 'loading', pct: 0 })
 
   useEffect(() => {
     const el = wrap.current
@@ -197,8 +84,17 @@ export default function Body3D({ status = {}, height = 520 }) {
     controls.autoRotate = true
     controls.autoRotateSpeed = 0.8
 
-    const { root, muscleMats, muscleMeshes, allMats } = buildBody()
-    scene.add(root)
+    // corpo procedural enquanto o modelo anatômico carrega (e se ele falhar)
+    const proc = buildBody()
+    scene.add(proc.root)
+    const body = {
+      root: proc.root,
+      groups: Object.fromEntries(Object.entries(proc.muscleMats).map(([k, m]) => [k, [m]])),
+      pickables: proc.muscleMeshes,
+      tone: 'proc',
+    }
+    let animMats = proc.allMats // recebem uTime/uScanY a cada quadro
+    applyStatus(body, statusRef.current, 0)
 
     // plataforma
     const ringMat = xray('#7fdcff', { power: 0.5, base: 0.2, intensity: 0.25 })
@@ -228,76 +124,164 @@ export default function Body3D({ status = {}, height = 520 }) {
     const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.55, 0.35, 0.12)
     composer.addPass(bloom)
     composer.addPass(new OutputPass())
+    // no celular o bloom pesa demais: desliga em telas estreitas
+    const narrow = window.matchMedia('(max-width: 860px)')
+    const syncBloom = () => { bloom.enabled = !narrow.matches }
+    syncBloom()
+    narrow.addEventListener('change', syncBloom)
 
+    let resized = false
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight
+      if (!w || !h) return
       renderer.setSize(w, h)
       composer.setSize(w, h)
       camera.aspect = w / h
       camera.updateProjectionMatrix()
       if (!resized) {
         const dist = w / h < 0.8 ? 3.7 : 3.05
-        camera.position.set(0, 1.05, dist)
+        camera.position.set(0, controls.target.y + 0.13, dist)
         resized = true
       }
     }
-    let resized = false
     const ro = new ResizeObserver(resize)
     ro.observe(el)
     resize()
 
-    // hover
+    // hover: destaca o músculo sob o ponteiro (BVH no modelo anatômico)
     const ray = new THREE.Raycaster()
+    ray.firstHitOnly = true
     const mouse = new THREE.Vector2()
     let hovered = null
+    const setHovered = (mesh) => {
+      if (hovered) hovered.material.uniforms.uHover.value = 0
+      hovered = mesh
+      if (mesh) mesh.material.uniforms.uHover.value = 1
+    }
     const onMove = (e) => {
       const r = renderer.domElement.getBoundingClientRect()
       mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
       ray.setFromCamera(mouse, camera)
-      const hit = ray.intersectObjects(muscleMeshes, false)[0]
-      const key = hit?.object.userData.muscle || null
-      if (key !== hovered) {
-        if (hovered) muscleMats[hovered].uniforms.uHover.value = 0
-        hovered = key
-        if (key) muscleMats[key].uniforms.uHover.value = 1
-        setHover(key ? { key, x: e.clientX - r.left, y: e.clientY - r.top } : null)
-      } else if (key) setHover({ key, x: e.clientX - r.left, y: e.clientY - r.top })
+      const mesh = ray.intersectObjects(body.pickables, false)[0]?.object || null
+      if (mesh !== hovered) setHovered(mesh)
+      const u = mesh?.userData
+      setHover(mesh ? { key: u.muscle, part: u.part, side: u.side, x: e.clientX - r.left, y: e.clientY - r.top } : null)
     }
-    const onLeave = () => {
-      if (hovered) muscleMats[hovered].uniforms.uHover.value = 0
-      hovered = null
-      setHover(null)
-    }
+    const onLeave = () => { setHovered(null); setHover(null) }
     renderer.domElement.addEventListener('pointermove', onMove)
     renderer.domElement.addEventListener('pointerleave', onLeave)
 
     // entrada
-    root.scale.setScalar(0.001)
-    gsap.to(root.scale, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'expo.out', delay: 0.15 })
+    proc.root.scale.setScalar(0.001)
+    gsap.to(proc.root.scale, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'expo.out', delay: 0.15 })
 
+    // troca o procedural pelo modelo anatômico quando o .glb chegar
+    const ac = new AbortController()
+    let camTween = null
+    let lastPct = -1
+    loadAnatomy({
+      signal: ac.signal,
+      onProgress: (p) => {
+        const pct = Math.floor(p * 100)
+        if (pct !== lastPct) { lastPct = pct; setLoad({ state: 'loading', pct }) }
+      },
+    }).then((a) => {
+      if (ac.signal.aborted) { disposeAnatomy(a.root); return }
+      const zc = new THREE.Box3().setFromObject(a.root).getCenter(new THREE.Vector3()).z
+      const { head, mat: headMat } = ghostHead(a.top, zc)
+      a.root.add(head)
+      setHovered(null)
+      setHover(null)
+      Object.assign(body, { root: a.root, groups: a.groups, pickables: a.pickables, tone: 'anatomy' })
+      applyStatus(body, statusRef.current, 0)
+      scene.add(a.root)
+      animMats = [...proc.allMats, ...a.mats, headMat]
+      // procedural some, anatômico cresce no lugar
+      killTweens(proc.allMats)
+      for (const m of proc.allMats) gsap.to(m.uniforms.uIntensity, { value: 0, duration: 0.5 })
+      gsap.delayedCall(0.55, () => {
+        if (ac.signal.aborted) return
+        scene.remove(proc.root)
+        disposeTree(proc.root)
+        animMats = [...a.mats, headMat]
+      })
+      a.root.scale.setScalar(0.001)
+      gsap.to(a.root.scale, { x: 1, y: 1, z: 1, duration: 1.2, ease: 'expo.out', delay: 0.2 })
+      const ty = (a.top + HEAD) / 2
+      const dy = ty - controls.target.y
+      gsap.to(controls.target, { y: ty, duration: 1, ease: 'power2.inOut' })
+      // afasta um pouco a câmera para a cabeça não ficar sob o HUD
+      // (anima o raio horizontal, não x/z, para não brigar com a auto-rotação)
+      const cam = { r: Math.hypot(camera.position.x, camera.position.z), y: camera.position.y }
+      gsap.to(cam, {
+        r: cam.r * 1.1, y: cam.y + dy, duration: 1, ease: 'power2.inOut',
+        onUpdate: () => {
+          const cur = Math.hypot(camera.position.x, camera.position.z) || 1
+          camera.position.x *= cam.r / cur
+          camera.position.z *= cam.r / cur
+          camera.position.y = cam.y
+        },
+      })
+      camTween = cam
+      setLoad({ state: 'ready', pct: 100 })
+    }).catch((err) => {
+      if (ac.signal.aborted) return
+      console.warn('[Body3D] modelo anatômico indisponível, usando o procedural:', err)
+      setLoad({ state: 'error', pct: 0 })
+    })
+
+    // render só com o card visível e a aba em primeiro plano
     const t0 = performance.now()
-    let raf
+    let raf = 0
+    let onScreen = true
     const tick = () => {
       const t = (performance.now() - t0) / 1000
       const scanY = ((t * 0.28) % 1) * 1.95
-      for (const m of allMats) { m.uniforms.uTime.value = t; m.uniforms.uScanY.value = scanY }
+      for (const m of animMats) { m.uniforms.uTime.value = t; m.uniforms.uScanY.value = scanY }
       particles.rotation.y = t * 0.03
       controls.update()
       composer.render()
       raf = requestAnimationFrame(tick)
     }
-    tick()
+    const syncLoop = () => {
+      const run = onScreen && !document.hidden
+      if (run && !raf) raf = requestAnimationFrame(tick)
+      if (!run && raf) { cancelAnimationFrame(raf); raf = 0 }
+    }
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; syncLoop() })
+    io.observe(el)
+    document.addEventListener('visibilitychange', syncLoop)
+    syncLoop()
 
-    api.current = { muscleMats, controls, root }
+    api.current = { controls, body }
+    // só em desenvolvimento: testar estados e vazamento de GPU pelo console, sem mexer nos dados
+    if (import.meta.env.DEV) {
+      window.__body3d = { status: (s) => applyStatus(body, s, 0), memory: () => ({ ...renderer.info.memory }), body }
+    }
     return () => {
+      ac.abort()
       cancelAnimationFrame(raf)
+      raf = 0
+      io.disconnect()
       ro.disconnect()
+      document.removeEventListener('visibilitychange', syncLoop)
+      narrow.removeEventListener('change', syncBloom)
       renderer.domElement.removeEventListener('pointermove', onMove)
       renderer.domElement.removeEventListener('pointerleave', onLeave)
+      gsap.killTweensOf([controls.target, camera.position, proc.root.scale, body.root.scale, camTween].filter(Boolean))
+      scene.traverse((o) => {
+        if (o.material?.uniforms) killTweens([o.material])
+        o.geometry?.disposeBoundsTree?.()
+      })
+      killTweens(proc.allMats)
       controls.dispose()
-      scene.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.() })
-      composer.dispose?.()
+      disposeTree(scene)
+      disposeTree(proc.root) // pode já ter saído da cena
+      for (const pass of composer.passes) pass.dispose?.() // o composer não libera os passes (bloom = 11 render targets)
+      composer.dispose()
+      if (import.meta.env.DEV) { window.__body3dLastMemory = { ...renderer.info.memory }; delete window.__body3d }
       renderer.dispose()
+      renderer.forceContextLoss()
       el.removeChild(renderer.domElement)
       api.current = null
     }
@@ -305,17 +289,8 @@ export default function Body3D({ status = {}, height = 520 }) {
 
   // aplica estados musculares
   useEffect(() => {
-    if (!api.current) return
-    for (const [key, mat] of Object.entries(api.current.muscleMats)) {
-      const st = status[key]
-      const level = st?.level || 'fresh'
-      const target = new THREE.Color(COLORS[level])
-      gsap.to(mat.uniforms.uColor.value, { r: target.r, g: target.g, b: target.b, duration: 0.9 })
-      const intensity = level === 'recovering' ? 0.9 + st.amount * 0.9 : level === 'week' ? 0.85 : 0.5
-      gsap.to(mat.uniforms.uIntensity, { value: intensity, duration: 0.9 })
-      gsap.to(mat.uniforms.uBase, { value: level === 'fresh' ? 0.06 : 0.22, duration: 0.9 })
-      mat.uniforms.uPulse.value = level === 'recovering' ? 1 : 0
-    }
+    statusRef.current = status // o modelo anatômico chega depois e lê o estado mais recente
+    if (api.current) applyStatus(api.current.body, status)
   }, [status])
 
   const turn = (to) => {
@@ -324,7 +299,7 @@ export default function Body3D({ status = {}, height = 520 }) {
     setView(to)
     a.controls.autoRotate = false
     const c = a.controls.object
-    const dist = c.position.distanceTo(a.controls.target)
+    const dist = Math.hypot(c.position.x - a.controls.target.x, c.position.z - a.controls.target.z)
     const fromAng = Math.atan2(c.position.x - a.controls.target.x, c.position.z - a.controls.target.z)
     let toAng = to === 'front' ? 0 : to === 'back' ? Math.PI : to === 'side' ? Math.PI / 2 : fromAng
     if (toAng - fromAng > Math.PI) toAng -= Math.PI * 2
@@ -345,11 +320,17 @@ export default function Body3D({ status = {}, height = 520 }) {
   }
 
   const st = hover ? status[hover.key] : null
+  const group = hover && MUSCLES[hover.key]
+  const side = hover?.side === 'L' ? 'esquerdo' : hover?.side === 'R' ? 'direito' : ''
   return (
     <div className="body3d" style={{ height }}>
       <div ref={wrap} className="body3d-canvas" />
       <div className="body3d-hud">
-        <span className="hud-tag">SCAN · RAIO-X</span>
+        <span className="hud-tag">
+          SCAN · RAIO-X
+          {load.state === 'loading' && <em> · anatomia {load.pct}%</em>}
+          {load.state === 'error' && <em title="Não foi possível carregar o modelo anatômico"> · modo simplificado</em>}
+        </span>
         <div className="seg">
           {[['front', 'Frente'], ['back', 'Costas'], ['side', 'Lado']].map(([k, l]) => (
             <button key={k} className={view === k ? 'on' : ''} onClick={() => turn(k)}>{l}</button>
@@ -364,8 +345,9 @@ export default function Body3D({ status = {}, height = 520 }) {
       </div>
       {hover && (
         <div className="body3d-tip" style={{ left: hover.x + 14, top: hover.y + 10 }}>
-          <b>{MUSCLES[hover.key].label}</b>
-          {!st && <span>Pronto para treinar</span>}
+          <b>{hover.part || group?.label}</b>
+          {hover.part && <span className="dim">{group ? group.label : 'Fora dos grupos de treino'}{side && ` · ${side}`}</span>}
+          {group && !st && <span>Pronto para treinar</span>}
           {st?.level === 'recovering' && <span className="red">Recuperando · ~{Math.max(1, st.left)}h restantes</span>}
           {st?.level === 'week' && <span className="amber">Treinado nesta semana · recuperado</span>}
           {st?.weekSets > 0 && <span>{st.weekSets} séries nesta semana</span>}

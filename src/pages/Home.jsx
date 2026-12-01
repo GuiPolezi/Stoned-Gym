@@ -1,6 +1,5 @@
-import { useMemo, useState } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { useStore } from '../store'
-import Body3D from '../components/Body3D'
 import Calendar from '../components/Calendar'
 import { DayActions, DayModal } from '../components/DayPanel'
 import { Stat, useReveal } from '../components/ui'
@@ -9,6 +8,9 @@ import { DAYS, MONTHS, dow, today, weekOfMonth } from '../lib/dates'
 import { blockFor, muscleStatus, streak } from '../lib/model'
 import { MUSCLES } from '../lib/muscles'
 import { hrMax, tdee, vo2Uth, vo2Cooper } from '../lib/calc'
+
+// Three.js + modelo anatômico só carregam quando a Home abre
+const Body3D = lazy(() => import('../components/Body3D'))
 
 export default function Home({ go }) {
   const { data } = useStore()
@@ -43,7 +45,9 @@ export default function Home({ go }) {
 
       <section className="home-hero">
         <div className="hero-body reveal">
-          <Body3D status={status} height={560} />
+          <Suspense fallback={<div className="body3d" style={{ height: 560 }} />}>
+            <Body3D status={status} height={560} />
+          </Suspense>
         </div>
         <div className="hero-side">
           <div className="panel reveal">
