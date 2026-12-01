@@ -164,6 +164,16 @@ export default function Profile({ onboarding, onDone }) {
             <h3>Como calculamos</h3>
             <ul className="sources">{SOURCES.map(([l, u]) => <li key={u}><a href={u} target="_blank" rel="noreferrer">{l} ↗</a></li>)}</ul>
             <p className="muted tiny">Todos os valores são estimativas para acompanhamento — não substituem avaliação médica ou teste ergoespirométrico.</p>
+            {/* atribuição exigida pela CC BY-SA 4.0 (detalhes em public/models/ATTRIBUTION.md) */}
+            <p className="muted tiny credits">
+              Corpo 3D: modelo derivado do{' '}
+              <a href="https://github.com/LluisV/Z-Anatomy" target="_blank" rel="noreferrer">Z-Anatomy ↗</a>{' '}
+              (Gauthier Kervyn, Marcin Zielinski, Lluís Vinent), baseado no{' '}
+              <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noreferrer">BodyParts3D ↗</a>{' '}
+              © The Database Center for Life Science. Licença{' '}
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0 ↗</a>.
+              Modificado: seleção dos músculos, simplificação da malha e conversão para glTF.
+            </p>
           </div>
           {!onboarding && (
             <div className="panel reveal">
