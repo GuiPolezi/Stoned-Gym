@@ -1,0 +1,1799 @@
+{
+ "source": "LluisV/Z-Anatomy@4ef7d59",
+ "height": 1.5503,
+ "nodes": {
+  "glutes.gluteus_medius.R": {
+   "muscle": "glutes",
+   "part": "Glúteo médio",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.226,
+    0.9693,
+    0.0968
+   ]
+  },
+  "glutes.tensor_fasciae_latae.L": {
+   "muscle": "glutes",
+   "part": "Tensor da fáscia lata",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.1267,
+    0.9901,
+    0.0597
+   ]
+  },
+  "tendon.iliotibial_tract.L": {
+   "muscle": "tendon",
+   "part": "Trato iliotibial",
+   "side": "L",
+   "layer": "tendon",
+   "axis": [
+    0.0546,
+    0.9985,
+    -0.0022
+   ]
+  },
+  "glutes.gluteus_medius.L": {
+   "muscle": "glutes",
+   "part": "Glúteo médio",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.226,
+    0.9693,
+    0.0968
+   ]
+  },
+  "glutes.gluteus_maximus.L": {
+   "muscle": "glutes",
+   "part": "Glúteo máximo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.2961,
+    0.9242,
+    -0.2413
+   ]
+  },
+  "glutes.gluteus_minimus.L": {
+   "muscle": "glutes",
+   "part": "Glúteo mínimo",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.3563,
+    0.9331,
+    0.0482
+   ]
+  },
+  "glutes.tensor_fasciae_latae.R": {
+   "muscle": "glutes",
+   "part": "Tensor da fáscia lata",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.1267,
+    0.9901,
+    0.0597
+   ]
+  },
+  "tendon.iliotibial_tract.R": {
+   "muscle": "tendon",
+   "part": "Trato iliotibial",
+   "side": "R",
+   "layer": "tendon",
+   "axis": [
+    -0.0546,
+    0.9985,
+    -0.0022
+   ]
+  },
+  "glutes.gluteus_maximus.R": {
+   "muscle": "glutes",
+   "part": "Glúteo máximo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.2961,
+    0.9242,
+    -0.2413
+   ]
+  },
+  "glutes.gluteus_minimus.R": {
+   "muscle": "glutes",
+   "part": "Glúteo mínimo",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.3563,
+    0.9331,
+    0.0482
+   ]
+  },
+  "neutral.extensor_digitorum_longus.R": {
+   "muscle": "neutral",
+   "part": "Extensor longo dos dedos",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.0525,
+    0.9984,
+    0.0211
+   ]
+  },
+  "neutral.tibialis_anterior.L": {
+   "muscle": "neutral",
+   "part": "Tibial anterior",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.133,
+    0.9885,
+    -0.0726
+   ]
+  },
+  "neutral.tibialis_anterior.R": {
+   "muscle": "neutral",
+   "part": "Tibial anterior",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.133,
+    0.9885,
+    -0.0726
+   ]
+  },
+  "neutral.extensor_digitorum_longus.L": {
+   "muscle": "neutral",
+   "part": "Extensor longo dos dedos",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.0525,
+    0.9984,
+    0.0211
+   ]
+  },
+  "adductors.adductor_brevis.R": {
+   "muscle": "adductors",
+   "part": "Adutor curto",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.4101,
+    0.8807,
+    0.2372
+   ]
+  },
+  "adductors.adductor_longus.L": {
+   "muscle": "adductors",
+   "part": "Adutor longo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.2428,
+    0.9513,
+    0.1898
+   ]
+  },
+  "adductors.adductor_brevis.L": {
+   "muscle": "adductors",
+   "part": "Adutor curto",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.4101,
+    0.8807,
+    0.2372
+   ]
+  },
+  "adductors.gracilis.L": {
+   "muscle": "adductors",
+   "part": "Grácil",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.0599,
+    0.9894,
+    0.1325
+   ]
+  },
+  "adductors.pectineus.L": {
+   "muscle": "adductors",
+   "part": "Pectíneo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.4603,
+    0.8242,
+    0.3299
+   ]
+  },
+  "adductors.adductor_magnus.L": {
+   "muscle": "adductors",
+   "part": "Adutor magno",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.0079,
+    0.9998,
+    0.0204
+   ]
+  },
+  "adductors.gracilis.R": {
+   "muscle": "adductors",
+   "part": "Grácil",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.0599,
+    0.9894,
+    0.1325
+   ]
+  },
+  "adductors.adductor_longus.R": {
+   "muscle": "adductors",
+   "part": "Adutor longo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.2428,
+    0.9513,
+    0.1898
+   ]
+  },
+  "adductors.pectineus.R": {
+   "muscle": "adductors",
+   "part": "Pectíneo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.4603,
+    0.8242,
+    0.3299
+   ]
+  },
+  "adductors.adductor_magnus.R": {
+   "muscle": "adductors",
+   "part": "Adutor magno",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.0079,
+    0.9998,
+    0.0204
+   ]
+  },
+  "hamstrings.short_head_of_biceps_femoris.L": {
+   "muscle": "hamstrings",
+   "part": "Bíceps femoral (cabeça curta)",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.0875,
+    0.9901,
+    0.1099
+   ]
+  },
+  "hamstrings.semitendinosus.R": {
+   "muscle": "hamstrings",
+   "part": "Semitendinoso",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.0054,
+    0.9999,
+    -0.0123
+   ]
+  },
+  "hamstrings.short_head_of_biceps_femoris.R": {
+   "muscle": "hamstrings",
+   "part": "Bíceps femoral (cabeça curta)",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.0875,
+    0.9901,
+    0.1099
+   ]
+  },
+  "hamstrings.semimembranosus.R": {
+   "muscle": "hamstrings",
+   "part": "Semimembranoso",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.0175,
+    0.9998,
+    0.0138
+   ]
+  },
+  "hamstrings.long_head_of_biceps_femoris.L": {
+   "muscle": "hamstrings",
+   "part": "Bíceps femoral (cabeça longa)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.1261,
+    0.992,
+    0.01
+   ]
+  },
+  "hamstrings.semitendinosus.L": {
+   "muscle": "hamstrings",
+   "part": "Semitendinoso",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.0054,
+    0.9999,
+    -0.0123
+   ]
+  },
+  "hamstrings.semimembranosus.L": {
+   "muscle": "hamstrings",
+   "part": "Semimembranoso",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.0175,
+    0.9998,
+    0.0138
+   ]
+  },
+  "hamstrings.long_head_of_biceps_femoris.R": {
+   "muscle": "hamstrings",
+   "part": "Bíceps femoral (cabeça longa)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.1261,
+    0.992,
+    0.01
+   ]
+  },
+  "calves.lateral_head_of_gastrocnemius.L": {
+   "muscle": "calves",
+   "part": "Gastrocnêmio (cabeça lateral)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.0025,
+    0.9885,
+    0.151
+   ]
+  },
+  "calves.soleus.L": {
+   "muscle": "calves",
+   "part": "Sóleo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.0871,
+    0.9928,
+    0.0826
+   ]
+  },
+  "calves.lateral_head_of_gastrocnemius.R": {
+   "muscle": "calves",
+   "part": "Gastrocnêmio (cabeça lateral)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.0025,
+    0.9885,
+    0.151
+   ]
+  },
+  "calves.medial_head_of_gastrocnemius.L": {
+   "muscle": "calves",
+   "part": "Gastrocnêmio (cabeça medial)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.0091,
+    0.9916,
+    0.1288
+   ]
+  },
+  "tendon.calcaneal_tendon.R": {
+   "muscle": "tendon",
+   "part": "Tendão do calcâneo",
+   "side": "R",
+   "layer": "tendon",
+   "axis": [
+    -0.0794,
+    0.9958,
+    0.0447
+   ]
+  },
+  "calves.medial_head_of_gastrocnemius.R": {
+   "muscle": "calves",
+   "part": "Gastrocnêmio (cabeça medial)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.0091,
+    0.9916,
+    0.1288
+   ]
+  },
+  "calves.soleus.R": {
+   "muscle": "calves",
+   "part": "Sóleo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.0871,
+    0.9928,
+    0.0826
+   ]
+  },
+  "tendon.calcaneal_tendon.L": {
+   "muscle": "tendon",
+   "part": "Tendão do calcâneo",
+   "side": "L",
+   "layer": "tendon",
+   "axis": [
+    0.0794,
+    0.9958,
+    0.0447
+   ]
+  },
+  "quads.vastus_medialis.L": {
+   "muscle": "quads",
+   "part": "Vasto medial",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.0897,
+    0.9937,
+    0.0672
+   ]
+  },
+  "quads.vastus_lateralis.R": {
+   "muscle": "quads",
+   "part": "Vasto lateral",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.0885,
+    0.996,
+    -0.0149
+   ]
+  },
+  "tendon.medial_patellar_retinaculum.R": {
+   "muscle": "tendon",
+   "part": "Retináculo patelar medial",
+   "side": "R",
+   "layer": "tendon",
+   "axis": [
+    0.5778,
+    0.0957,
+    -0.8105
+   ]
+  },
+  "tendon.lateral_patellar_retinaculum.L": {
+   "muscle": "tendon",
+   "part": "Retináculo patelar lateral",
+   "side": "L",
+   "layer": "tendon",
+   "axis": [
+    0.2183,
+    0.3066,
+    -0.9264
+   ]
+  },
+  "tendon.lateral_patellar_retinaculum.R": {
+   "muscle": "tendon",
+   "part": "Retináculo patelar lateral",
+   "side": "R",
+   "layer": "tendon",
+   "axis": [
+    -0.2183,
+    0.3066,
+    -0.9264
+   ]
+  },
+  "quads.vastus_medialis.R": {
+   "muscle": "quads",
+   "part": "Vasto medial",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.0897,
+    0.9937,
+    0.0672
+   ]
+  },
+  "neutral.sartorius.R": {
+   "muscle": "neutral",
+   "part": "Sartório",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.1319,
+    0.9831,
+    0.127
+   ]
+  },
+  "quads.rectus_femoris.R": {
+   "muscle": "quads",
+   "part": "Reto femoral",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.0667,
+    0.9977,
+    0.013
+   ]
+  },
+  "quads.vastus_intermedius.L": {
+   "muscle": "quads",
+   "part": "Vasto intermédio",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.0881,
+    0.996,
+    0.0165
+   ]
+  },
+  "neutral.sartorius.L": {
+   "muscle": "neutral",
+   "part": "Sartório",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.1319,
+    0.9831,
+    0.127
+   ]
+  },
+  "quads.vastus_intermedius.R": {
+   "muscle": "quads",
+   "part": "Vasto intermédio",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.0881,
+    0.996,
+    0.0165
+   ]
+  },
+  "tendon.medial_patellar_retinaculum.L": {
+   "muscle": "tendon",
+   "part": "Retináculo patelar medial",
+   "side": "L",
+   "layer": "tendon",
+   "axis": [
+    -0.5778,
+    0.0957,
+    -0.8105
+   ]
+  },
+  "quads.rectus_femoris.L": {
+   "muscle": "quads",
+   "part": "Reto femoral",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.0667,
+    0.9977,
+    0.013
+   ]
+  },
+  "quads.vastus_lateralis.L": {
+   "muscle": "quads",
+   "part": "Vasto lateral",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.0885,
+    0.996,
+    -0.0149
+   ]
+  },
+  "neutral.psoas_major.R": {
+   "muscle": "neutral",
+   "part": "Psoas maior",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.1928,
+    0.98,
+    -0.0493
+   ]
+  },
+  "neutral.psoas_major.L": {
+   "muscle": "neutral",
+   "part": "Psoas maior",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.1928,
+    0.98,
+    -0.0493
+   ]
+  },
+  "neutral.iliacus.L": {
+   "muscle": "neutral",
+   "part": "Ilíaco",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.0423,
+    0.996,
+    -0.0787
+   ]
+  },
+  "neutral.iliacus.R": {
+   "muscle": "neutral",
+   "part": "Ilíaco",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.0423,
+    0.996,
+    -0.0787
+   ]
+  },
+  "lowerback.iliocostalis_thoracis.R": {
+   "muscle": "lowerback",
+   "part": "Iliocostal do tórax",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.0514,
+    0.9955,
+    0.0797
+   ]
+  },
+  "lowerback.iliocostalis_lumborum.R": {
+   "muscle": "lowerback",
+   "part": "Iliocostal do lombo",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.2093,
+    0.9773,
+    -0.0337
+   ]
+  },
+  "lowerback.iliocostalis_thoracis.L": {
+   "muscle": "lowerback",
+   "part": "Iliocostal do tórax",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.0514,
+    0.9955,
+    0.0797
+   ]
+  },
+  "lowerback.iliocostalis_lumborum.L": {
+   "muscle": "lowerback",
+   "part": "Iliocostal do lombo",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.2093,
+    0.9773,
+    -0.0337
+   ]
+  },
+  "lowerback.spinalis_thoracis.L": {
+   "muscle": "lowerback",
+   "part": "Espinhal do tórax",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.0015,
+    0.9933,
+    -0.1155
+   ]
+  },
+  "lowerback.spinalis_thoracis.R": {
+   "muscle": "lowerback",
+   "part": "Espinhal do tórax",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.0015,
+    0.9933,
+    -0.1155
+   ]
+  },
+  "lowerback.longissimus_thoracis.R": {
+   "muscle": "lowerback",
+   "part": "Longuíssimo do tórax",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.0885,
+    0.9956,
+    -0.0322
+   ]
+  },
+  "lowerback.longissimus_thoracis.L": {
+   "muscle": "lowerback",
+   "part": "Longuíssimo do tórax",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.0885,
+    0.9956,
+    -0.0322
+   ]
+  },
+  "lowerback.multifidus_thoracis.R": {
+   "muscle": "lowerback",
+   "part": "Multífido (torácico)",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.0086,
+    0.9991,
+    0.0405
+   ]
+  },
+  "lowerback.multifidus_lumborum.R": {
+   "muscle": "lowerback",
+   "part": "Multífido (lombar)",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.0928,
+    0.9879,
+    -0.1246
+   ]
+  },
+  "lowerback.multifidus_lumborum.L": {
+   "muscle": "lowerback",
+   "part": "Multífido (lombar)",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.0928,
+    0.9879,
+    -0.1246
+   ]
+  },
+  "lowerback.multifidus_thoracis.L": {
+   "muscle": "lowerback",
+   "part": "Multífido (torácico)",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.0086,
+    0.9991,
+    0.0405
+   ]
+  },
+  "lats.latissimus_dorsi.R": {
+   "muscle": "lats",
+   "part": "Latíssimo do dorso",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.3997,
+    0.9144,
+    0.0646
+   ]
+  },
+  "lats.rhomboid_minor.R": {
+   "muscle": "lats",
+   "part": "Romboide menor",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.5824,
+    0.7909,
+    0.1878
+   ]
+  },
+  "lats.rhomboid_minor.L": {
+   "muscle": "lats",
+   "part": "Romboide menor",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.5824,
+    0.7909,
+    0.1878
+   ]
+  },
+  "traps.transverse_part_of_trapezius.R": {
+   "muscle": "traps",
+   "part": "Trapézio (parte transversa)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.9669,
+    0.0223,
+    0.2541
+   ]
+  },
+  "traps.ascending_part_of_trapezius.R": {
+   "muscle": "traps",
+   "part": "Trapézio (parte ascendente)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.5234,
+    0.8316,
+    -0.1855
+   ]
+  },
+  "traps.ascending_part_of_trapezius.L": {
+   "muscle": "traps",
+   "part": "Trapézio (parte ascendente)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.5234,
+    0.8316,
+    -0.1855
+   ]
+  },
+  "traps.transverse_part_of_trapezius.L": {
+   "muscle": "traps",
+   "part": "Trapézio (parte transversa)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.9669,
+    0.0223,
+    0.2541
+   ]
+  },
+  "traps.descending_part_of_trapezius.R": {
+   "muscle": "traps",
+   "part": "Trapézio (parte descendente)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.2795,
+    0.9601,
+    0.0079
+   ]
+  },
+  "traps.descending_part_of_trapezius.L": {
+   "muscle": "traps",
+   "part": "Trapézio (parte descendente)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.2795,
+    0.9601,
+    0.0079
+   ]
+  },
+  "lats.latissimus_dorsi.L": {
+   "muscle": "lats",
+   "part": "Latíssimo do dorso",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.3997,
+    0.9144,
+    0.0646
+   ]
+  },
+  "lats.rhomboid_major.R": {
+   "muscle": "lats",
+   "part": "Romboide maior",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.4601,
+    0.8797,
+    0.1199
+   ]
+  },
+  "lats.rhomboid_major.L": {
+   "muscle": "lats",
+   "part": "Romboide maior",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.4601,
+    0.8797,
+    0.1199
+   ]
+  },
+  "biceps.brachialis.R": {
+   "muscle": "biceps",
+   "part": "Braquial",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.0713,
+    0.9971,
+    -0.0251
+   ]
+  },
+  "biceps.brachialis.L": {
+   "muscle": "biceps",
+   "part": "Braquial",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.0713,
+    0.9971,
+    -0.0251
+   ]
+  },
+  "biceps.short_head_of_biceps_brachii.R": {
+   "muscle": "biceps",
+   "part": "Bíceps braquial (cabeça curta)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.2153,
+    0.9764,
+    0.0192
+   ]
+  },
+  "biceps.long_head_of_biceps_brachii.R": {
+   "muscle": "biceps",
+   "part": "Bíceps braquial (cabeça longa)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.1801,
+    0.9836,
+    0.0126
+   ]
+  },
+  "biceps.long_head_of_biceps_brachii.L": {
+   "muscle": "biceps",
+   "part": "Bíceps braquial (cabeça longa)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.1801,
+    0.9836,
+    0.0126
+   ]
+  },
+  "biceps.short_head_of_biceps_brachii.L": {
+   "muscle": "biceps",
+   "part": "Bíceps braquial (cabeça curta)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.2153,
+    0.9764,
+    0.0192
+   ]
+  },
+  "biceps.coracobrachialis.L": {
+   "muscle": "biceps",
+   "part": "Coracobraquial",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.3356,
+    0.9244,
+    0.1813
+   ]
+  },
+  "biceps.coracobrachialis.R": {
+   "muscle": "biceps",
+   "part": "Coracobraquial",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.3356,
+    0.9244,
+    0.1813
+   ]
+  },
+  "forearms.humeral_head_of_flexor_carpi_ulnaris.R": {
+   "muscle": "forearms",
+   "part": "Flexor ulnar do carpo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.2356,
+    0.9425,
+    -0.2372
+   ]
+  },
+  "forearms.humero_ulnar_head_of_flexor_digitorum_superficialis.R": {
+   "muscle": "forearms",
+   "part": "Flexor superficial dos dedos",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.2003,
+    0.9526,
+    -0.2292
+   ]
+  },
+  "forearms.superficial_head_of_pronator_teres.L": {
+   "muscle": "forearms",
+   "part": "Pronador redondo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.4799,
+    0.8746,
+    -0.0691
+   ]
+  },
+  "forearms.radial_head_of_flexor_digitorum_superficialis.R": {
+   "muscle": "forearms",
+   "part": "Flexor superficial dos dedos",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.0961,
+    0.9643,
+    -0.2469
+   ]
+  },
+  "forearms.deep_head_of_pronator_teres.L": {
+   "muscle": "forearms",
+   "part": "Pronador redondo",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.5107,
+    0.8535,
+    -0.1035
+   ]
+  },
+  "forearms.palmaris_longus.R": {
+   "muscle": "forearms",
+   "part": "Palmar longo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.2496,
+    0.9498,
+    -0.1885
+   ]
+  },
+  "forearms.humeral_head_of_flexor_carpi_ulnaris.L": {
+   "muscle": "forearms",
+   "part": "Flexor ulnar do carpo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.2356,
+    0.9425,
+    -0.2372
+   ]
+  },
+  "forearms.flexor_carpi_radialis.L": {
+   "muscle": "forearms",
+   "part": "Flexor radial do carpo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.2745,
+    0.9406,
+    -0.1997
+   ]
+  },
+  "forearms.palmaris_longus.L": {
+   "muscle": "forearms",
+   "part": "Palmar longo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.2496,
+    0.9498,
+    -0.1885
+   ]
+  },
+  "forearms.superficial_head_of_pronator_teres.R": {
+   "muscle": "forearms",
+   "part": "Pronador redondo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.4799,
+    0.8746,
+    -0.0691
+   ]
+  },
+  "forearms.ulnar_head_of_flexor_carpi_ulnaris.R": {
+   "muscle": "forearms",
+   "part": "Flexor ulnar do carpo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.1171,
+    0.9541,
+    -0.2757
+   ]
+  },
+  "forearms.flexor_carpi_radialis.R": {
+   "muscle": "forearms",
+   "part": "Flexor radial do carpo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.2745,
+    0.9406,
+    -0.1997
+   ]
+  },
+  "forearms.radial_head_of_flexor_digitorum_superficialis.L": {
+   "muscle": "forearms",
+   "part": "Flexor superficial dos dedos",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.0961,
+    0.9643,
+    -0.2469
+   ]
+  },
+  "forearms.ulnar_head_of_flexor_carpi_ulnaris.L": {
+   "muscle": "forearms",
+   "part": "Flexor ulnar do carpo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.1171,
+    0.9541,
+    -0.2757
+   ]
+  },
+  "forearms.humero_ulnar_head_of_flexor_digitorum_superficialis.L": {
+   "muscle": "forearms",
+   "part": "Flexor superficial dos dedos",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.2003,
+    0.9526,
+    -0.2292
+   ]
+  },
+  "forearms.deep_head_of_pronator_teres.R": {
+   "muscle": "forearms",
+   "part": "Pronador redondo",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.5107,
+    0.8535,
+    -0.1035
+   ]
+  },
+  "triceps.anconeus.L": {
+   "muscle": "triceps",
+   "part": "Ancôneo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.0596,
+    0.986,
+    -0.1558
+   ]
+  },
+  "forearms.extensor_carpi_radialis_brevis.L": {
+   "muscle": "forearms",
+   "part": "Extensor radial curto do carpo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.1232,
+    0.9688,
+    -0.2151
+   ]
+  },
+  "forearms.humeral_head_of_extensor_carpi_ulnaris.L": {
+   "muscle": "forearms",
+   "part": "Extensor ulnar do carpo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.0322,
+    0.9662,
+    -0.2559
+   ]
+  },
+  "triceps.anconeus.R": {
+   "muscle": "triceps",
+   "part": "Ancôneo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.0596,
+    0.986,
+    -0.1558
+   ]
+  },
+  "forearms.extensor_carpi_radialis_longus.L": {
+   "muscle": "forearms",
+   "part": "Extensor radial longo do carpo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.1302,
+    0.9721,
+    -0.1953
+   ]
+  },
+  "forearms.extensor_carpi_radialis_brevis.R": {
+   "muscle": "forearms",
+   "part": "Extensor radial curto do carpo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.1232,
+    0.9688,
+    -0.2151
+   ]
+  },
+  "forearms.ulnar_head_of_extensor_carpi_ulnaris.L": {
+   "muscle": "forearms",
+   "part": "Extensor ulnar do carpo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.0811,
+    0.9634,
+    -0.2556
+   ]
+  },
+  "forearms.brachioradialis.R": {
+   "muscle": "forearms",
+   "part": "Braquiorradial",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.1705,
+    0.9713,
+    -0.166
+   ]
+  },
+  "forearms.extensor_carpi_radialis_longus.R": {
+   "muscle": "forearms",
+   "part": "Extensor radial longo do carpo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.1302,
+    0.9721,
+    -0.1953
+   ]
+  },
+  "forearms.extensor_digitorum.R": {
+   "muscle": "forearms",
+   "part": "Extensor dos dedos",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.0723,
+    0.9534,
+    -0.2929
+   ]
+  },
+  "forearms.extensor_digitorum.L": {
+   "muscle": "forearms",
+   "part": "Extensor dos dedos",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.0723,
+    0.9534,
+    -0.2929
+   ]
+  },
+  "forearms.brachioradialis.L": {
+   "muscle": "forearms",
+   "part": "Braquiorradial",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.1705,
+    0.9713,
+    -0.166
+   ]
+  },
+  "forearms.ulnar_head_of_extensor_carpi_ulnaris.R": {
+   "muscle": "forearms",
+   "part": "Extensor ulnar do carpo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.0811,
+    0.9634,
+    -0.2556
+   ]
+  },
+  "forearms.humeral_head_of_extensor_carpi_ulnaris.R": {
+   "muscle": "forearms",
+   "part": "Extensor ulnar do carpo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.0322,
+    0.9662,
+    -0.2559
+   ]
+  },
+  "lats.teres_minor.L": {
+   "muscle": "lats",
+   "part": "Redondo menor",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.6834,
+    0.5594,
+    0.4691
+   ]
+  },
+  "lats.infraspinatus.L": {
+   "muscle": "lats",
+   "part": "Infraespinal",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.718,
+    0.5006,
+    0.4835
+   ]
+  },
+  "lats.infraspinatus.R": {
+   "muscle": "lats",
+   "part": "Infraespinal",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.718,
+    0.5006,
+    0.4835
+   ]
+  },
+  "lats.teres_minor.R": {
+   "muscle": "lats",
+   "part": "Redondo menor",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.6834,
+    0.5594,
+    0.4691
+   ]
+  },
+  "shoulders.clavicular_part_of_deltoid.R": {
+   "muscle": "shoulders",
+   "part": "Deltoide anterior",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.6754,
+    0.7342,
+    -0.0697
+   ]
+  },
+  "shoulders.scapular_spinal_part_of_deltoid.L": {
+   "muscle": "shoulders",
+   "part": "Deltoide posterior",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.5972,
+    0.7387,
+    -0.3125
+   ]
+  },
+  "shoulders.scapular_spinal_part_of_deltoid.R": {
+   "muscle": "shoulders",
+   "part": "Deltoide posterior",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.5972,
+    0.7387,
+    -0.3125
+   ]
+  },
+  "shoulders.clavicular_part_of_deltoid.L": {
+   "muscle": "shoulders",
+   "part": "Deltoide anterior",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.6754,
+    0.7342,
+    -0.0697
+   ]
+  },
+  "shoulders.acromial_part_of_deltoid.R": {
+   "muscle": "shoulders",
+   "part": "Deltoide lateral",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.3245,
+    0.9382,
+    -0.1205
+   ]
+  },
+  "shoulders.acromial_part_of_deltoid.L": {
+   "muscle": "shoulders",
+   "part": "Deltoide lateral",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.3245,
+    0.9382,
+    -0.1205
+   ]
+  },
+  "lats.teres_major.L": {
+   "muscle": "lats",
+   "part": "Redondo maior",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.5863,
+    0.4973,
+    0.6395
+   ]
+  },
+  "lats.teres_major.R": {
+   "muscle": "lats",
+   "part": "Redondo maior",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.5863,
+    0.4973,
+    0.6395
+   ]
+  },
+  "triceps.medial_head_of_triceps_brachii.L": {
+   "muscle": "triceps",
+   "part": "Tríceps braquial (cabeça medial)",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.1555,
+    0.9861,
+    0.0591
+   ]
+  },
+  "triceps.lateral_head_of_triceps_brachii.L": {
+   "muscle": "triceps",
+   "part": "Tríceps braquial (cabeça lateral)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.1559,
+    0.9868,
+    0.0439
+   ]
+  },
+  "triceps.long_head_of_triceps_brachii.R": {
+   "muscle": "triceps",
+   "part": "Tríceps braquial (cabeça longa)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.2502,
+    0.9674,
+    0.0401
+   ]
+  },
+  "triceps.lateral_head_of_triceps_brachii.R": {
+   "muscle": "triceps",
+   "part": "Tríceps braquial (cabeça lateral)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.1559,
+    0.9868,
+    0.0439
+   ]
+  },
+  "triceps.long_head_of_triceps_brachii.L": {
+   "muscle": "triceps",
+   "part": "Tríceps braquial (cabeça longa)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.2502,
+    0.9674,
+    0.0401
+   ]
+  },
+  "triceps.medial_head_of_triceps_brachii.R": {
+   "muscle": "triceps",
+   "part": "Tríceps braquial (cabeça medial)",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.1555,
+    0.9861,
+    0.0591
+   ]
+  },
+  "tendon.posterior_layer_of_thoracolumbar_fascia.R": {
+   "muscle": "tendon",
+   "part": "Fáscia toracolombar",
+   "side": "R",
+   "layer": "tendon",
+   "axis": [
+    -0.0276,
+    0.9983,
+    -0.0504
+   ]
+  },
+  "tendon.posterior_layer_of_thoracolumbar_fascia.L": {
+   "muscle": "tendon",
+   "part": "Fáscia toracolombar",
+   "side": "L",
+   "layer": "tendon",
+   "axis": [
+    0.0276,
+    0.9983,
+    -0.0504
+   ]
+  },
+  "chest.pectoralis_minor.L": {
+   "muscle": "chest",
+   "part": "Peitoral menor",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.1522,
+    0.8207,
+    -0.5507
+   ]
+  },
+  "obliques.serratus_anterior.L": {
+   "muscle": "obliques",
+   "part": "Serrátil anterior",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.2364,
+    0.9632,
+    -0.1279
+   ]
+  },
+  "chest.clavicular_head_of_pectoralis_major.R": {
+   "muscle": "chest",
+   "part": "Peitoral maior (parte clavicular)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.8478,
+    0.4525,
+    0.2765
+   ]
+  },
+  "chest.sternocostal_head_of_pectoralis_major.R": {
+   "muscle": "chest",
+   "part": "Peitoral maior (parte esternocostal)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.7462,
+    0.3632,
+    -0.558
+   ]
+  },
+  "chest.abdominal_part_of_pectoralis_major.L": {
+   "muscle": "chest",
+   "part": "Peitoral maior (parte abdominal)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.4519,
+    0.6972,
+    -0.5566
+   ]
+  },
+  "chest.clavicular_head_of_pectoralis_major.L": {
+   "muscle": "chest",
+   "part": "Peitoral maior (parte clavicular)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    -0.8478,
+    0.4525,
+    0.2765
+   ]
+  },
+  "chest.sternocostal_head_of_pectoralis_major.L": {
+   "muscle": "chest",
+   "part": "Peitoral maior (parte esternocostal)",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.7462,
+    0.3632,
+    -0.558
+   ]
+  },
+  "chest.abdominal_part_of_pectoralis_major.R": {
+   "muscle": "chest",
+   "part": "Peitoral maior (parte abdominal)",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.4519,
+    0.6972,
+    -0.5566
+   ]
+  },
+  "chest.pectoralis_minor.R": {
+   "muscle": "chest",
+   "part": "Peitoral menor",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.1522,
+    0.8207,
+    -0.5507
+   ]
+  },
+  "obliques.serratus_anterior.R": {
+   "muscle": "obliques",
+   "part": "Serrátil anterior",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    0.2364,
+    0.9632,
+    -0.1279
+   ]
+  },
+  "neutral.sternocleidomastoid.L": {
+   "muscle": "neutral",
+   "part": "Esternocleidomastoideo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.1898,
+    0.8847,
+    -0.4258
+   ]
+  },
+  "neutral.sternocleidomastoid.R": {
+   "muscle": "neutral",
+   "part": "Esternocleidomastoideo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.1898,
+    0.8847,
+    -0.4258
+   ]
+  },
+  "obliques.external_abdominal_oblique.L": {
+   "muscle": "obliques",
+   "part": "Oblíquo externo",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.1463,
+    0.9882,
+    -0.0447
+   ]
+  },
+  "lowerback.quadratus_lumborum.L": {
+   "muscle": "lowerback",
+   "part": "Quadrado lombar",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    -0.0321,
+    0.9984,
+    0.0458
+   ]
+  },
+  "obliques.internal_abdominal_oblique.R": {
+   "muscle": "obliques",
+   "part": "Oblíquo interno",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.0592,
+    0.9372,
+    -0.3436
+   ]
+  },
+  "tendon.linea_alba.C": {
+   "muscle": "tendon",
+   "part": "Linha alba",
+   "side": "C",
+   "layer": "tendon",
+   "axis": [
+    -0.0004,
+    0.9896,
+    0.1436
+   ]
+  },
+  "lowerback.quadratus_lumborum.R": {
+   "muscle": "lowerback",
+   "part": "Quadrado lombar",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    0.0321,
+    0.9984,
+    0.0458
+   ]
+  },
+  "abs.rectus_abdominis.L": {
+   "muscle": "abs",
+   "part": "Reto abdominal",
+   "side": "L",
+   "layer": "sup",
+   "axis": [
+    0.0536,
+    0.9918,
+    0.1162
+   ]
+  },
+  "obliques.internal_abdominal_oblique.L": {
+   "muscle": "obliques",
+   "part": "Oblíquo interno",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.0592,
+    0.9372,
+    -0.3436
+   ]
+  },
+  "abs.transversus_abdominis.R": {
+   "muscle": "abs",
+   "part": "Transverso do abdome",
+   "side": "R",
+   "layer": "deep",
+   "axis": [
+    -0.1052,
+    0.966,
+    -0.2362
+   ]
+  },
+  "abs.rectus_abdominis.R": {
+   "muscle": "abs",
+   "part": "Reto abdominal",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.0536,
+    0.9918,
+    0.1162
+   ]
+  },
+  "abs.transversus_abdominis.L": {
+   "muscle": "abs",
+   "part": "Transverso do abdome",
+   "side": "L",
+   "layer": "deep",
+   "axis": [
+    0.1052,
+    0.966,
+    -0.2362
+   ]
+  },
+  "obliques.external_abdominal_oblique.R": {
+   "muscle": "obliques",
+   "part": "Oblíquo externo",
+   "side": "R",
+   "layer": "sup",
+   "axis": [
+    -0.1463,
+    0.9882,
+    -0.0447
+   ]
+  }
+ }
+}
