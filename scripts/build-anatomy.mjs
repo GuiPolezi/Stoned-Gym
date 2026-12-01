@@ -155,7 +155,10 @@ async function getSource() {
     console.log('Baixando', url)
     const res = await fetch(url)
     if (!res.ok) throw new Error(`Falha no download (${res.status})`)
-    writeFileSync(file, Buffer.from(await res.arrayBuffer()))
+    const data = Buffer.from(await res.arrayBuffer())
+    // só grava no cache se o hash bater (download truncado/alterado não fica no disco)
+    if (sha256(data) !== SRC.sha256) throw new Error(`SHA-256 do download diferente do esperado: ${sha256(data)}`)
+    writeFileSync(file, data)
   }
   const buf = readFileSync(file)
   const got = sha256(buf)
@@ -185,8 +188,14 @@ function collect(THREE, root) {
   root.traverse((o) => {
     if (!o.isMesh) return
     const raw = o.name.trim()
-    const side = /[lr]$/.test(raw) ? raw.at(-1).toUpperCase() : 'C'
-    const base = (side === 'C' ? raw : raw.slice(0, -1)).replace(/^\(|\)$/g, '').replace(/_/g, ' ').trim()
+    const clean = (s) => s.replace(/^\(|\)$/g, '').replace(/_/g, ' ').trim()
+    // o nome sem sufixo vale primeiro (estrutura central, ex.: linha alba); só então tenta o sufixo l/r
+    let base = clean(raw)
+    let side = 'C'
+    if (!MAP[base] && /[lr]$/.test(raw)) {
+      base = clean(raw.slice(0, -1))
+      side = raw.at(-1).toUpperCase()
+    }
     const m = MAP[base]
     if (!m) return
     missing.delete(base)
