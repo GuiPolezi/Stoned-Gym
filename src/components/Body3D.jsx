@@ -57,7 +57,9 @@ function disposeTree(root) {
   root.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.() })
 }
 
-export default function Body3D({ status = {}, height = 520 }) {
+const NO_STATUS = {} // constante: um {} novo a cada render reaplicaria o estado sem motivo
+
+export default function Body3D({ status = NO_STATUS, height = 520 }) {
   const wrap = useRef(null)
   const api = useRef(null)
   const statusRef = useRef(status)
@@ -177,7 +179,7 @@ export default function Body3D({ status = {}, height = 520 }) {
 
     // troca o procedural pelo modelo anatômico quando o .glb chegar
     const ac = new AbortController()
-    let camTween = null
+    const anim = { cam: null, turn: null } // tweens de câmera, mortos no próximo giro e no unmount
     let lastPct = -1
     loadAnatomy({
       signal: ac.signal,
@@ -222,9 +224,10 @@ export default function Body3D({ status = {}, height = 520 }) {
           camera.position.y = cam.y
         },
       })
-      camTween = cam
+      anim.cam = cam
       setLoad({ state: 'ready', pct: 100 })
-    }).catch((err) => {
+    }, (err) => {
+      // só falhas de download/parse caem aqui; um erro na troca acima não vira "modo simplificado"
       if (ac.signal.aborted) return
       console.warn('[Body3D] modelo anatômico indisponível, usando o procedural:', err)
       setLoad({ state: 'error', pct: 0 })
@@ -253,7 +256,7 @@ export default function Body3D({ status = {}, height = 520 }) {
     document.addEventListener('visibilitychange', syncLoop)
     syncLoop()
 
-    api.current = { controls, body }
+    api.current = { controls, body, anim }
     // só em desenvolvimento: testar estados e vazamento de GPU pelo console, sem mexer nos dados
     if (import.meta.env.DEV) {
       window.__body3d = { status: (s) => applyStatus(body, s, 0), memory: () => ({ ...renderer.info.memory }), body }
@@ -268,7 +271,7 @@ export default function Body3D({ status = {}, height = 520 }) {
       narrow.removeEventListener('change', syncBloom)
       renderer.domElement.removeEventListener('pointermove', onMove)
       renderer.domElement.removeEventListener('pointerleave', onLeave)
-      gsap.killTweensOf([controls.target, camera.position, proc.root.scale, body.root.scale, camTween].filter(Boolean))
+      gsap.killTweensOf([controls.target, camera.position, proc.root.scale, body.root.scale, anim.cam, anim.turn].filter(Boolean))
       scene.traverse((o) => {
         if (o.material?.uniforms) killTweens([o.material])
         o.geometry?.disposeBoundsTree?.()
@@ -298,6 +301,9 @@ export default function Body3D({ status = {}, height = 520 }) {
     if (!a) return
     setView(to)
     a.controls.autoRotate = false
+    // a aproximação da carga termina na hora; o giro anterior é cancelado (cliques seguidos não brigam)
+    for (const t of gsap.getTweensOf([a.anim.cam, a.controls.target].filter(Boolean))) t.progress(1)
+    if (a.anim.turn) gsap.killTweensOf(a.anim.turn)
     const c = a.controls.object
     const dist = Math.hypot(c.position.x - a.controls.target.x, c.position.z - a.controls.target.z)
     const fromAng = Math.atan2(c.position.x - a.controls.target.x, c.position.z - a.controls.target.z)
@@ -305,6 +311,7 @@ export default function Body3D({ status = {}, height = 520 }) {
     if (toAng - fromAng > Math.PI) toAng -= Math.PI * 2
     if (fromAng - toAng > Math.PI) toAng += Math.PI * 2
     const o = { a: fromAng }
+    a.anim.turn = o
     gsap.to(o, {
       a: toAng, duration: 1.1, ease: 'power3.inOut',
       onUpdate: () => {
