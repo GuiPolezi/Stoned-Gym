@@ -91,8 +91,10 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
   const [hover, setHover] = useState(null)
   const [view, setView] = useState('front')
   const [load, setLoad] = useState({ state: 'loading', pct: 0 })
-  const [mode, setMode] = useState(savedMode)
-  const modeRef = useRef(mode)
+  // modeRef = escolha do usuário (salva); mode = o que está na tela (rótulo, botões e legenda)
+  const modeRef = useRef(null)
+  if (modeRef.current === null) modeRef.current = savedMode()
+  const [mode, setMode] = useState('xray')
   const tipRef = useRef(null)
 
   // reposiciona o tooltip com o tamanho real (texto do plano pode deixá-lo mais alto) antes de pintar
@@ -122,7 +124,7 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
     controls.autoRotate = true
     controls.autoRotateSpeed = 0.8
 
-    const anim = { cam: null, turn: null } // tweens de câmera, mortos no próximo giro e no unmount
+    const anim = { cam: null, turn: null, restore: null } // tweens de câmera e a restauração do modo, mortos no unmount
 
     // corpo procedural enquanto o modelo anatômico carrega (e se ele falhar)
     const proc = buildBody()
@@ -284,8 +286,12 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       })
       applyAll(body, statusRef.current, 0)
       scene.add(a.root)
-      modes = createModeSwitch({ renderer, scene, bloom, lighting, anatomy: a, span: a.top + HEAD })
-      if (modeRef.current === 'anatomy') gsap.delayedCall(0.9, () => { if (!ac.signal.aborted) modes.set('anatomy') })
+      modes = createModeSwitch({ renderer, scene, bloom, lighting, anatomy: a, span: a.top + HEAD, onChange: setMode })
+      // preferência salva: entra no Anatômico depois da animação de entrada, se o usuário
+      // não tiver escolhido outra coisa nesse meio-tempo
+      anim.restore = gsap.delayedCall(0.9, () => {
+        if (!ac.signal.aborted && modeRef.current === 'anatomy') modes.set('anatomy')
+      })
       animMats = [...proc.allMats, ...a.mats, headMat]
       // procedural some, anatômico cresce no lugar
       killTweens(proc.allMats)
@@ -348,6 +354,7 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       narrow.removeEventListener('change', syncBloom)
       renderer.domElement.removeEventListener('pointermove', onMove)
       renderer.domElement.removeEventListener('pointerleave', onLeave)
+      anim.restore?.kill()
       gsap.killTweensOf([controls.target, camera.position, proc.root.scale, body.root.scale, anim.cam, anim.turn].filter(Boolean))
       scene.traverse((o) => {
         if (o.material?.uniforms) killTweens([o.material])
@@ -377,8 +384,7 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
   }, [status])
 
   const changeMode = (to) => {
-    if (!api.current || load.state !== 'ready' || to === mode) return
-    setMode(to)
+    if (!api.current || load.state !== 'ready') return
     modeRef.current = to
     try { localStorage.setItem(MODE_KEY, to) } catch { /* modo privado: só não lembra */ }
     api.current.setMode(to)

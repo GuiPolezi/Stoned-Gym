@@ -87,7 +87,7 @@ const BLOOM = {
  * Troca Raio-X ↔ Anatômico com uma linha de varredura que desce pelo corpo: acima dela o modo
  * novo, abaixo o antigo. O material realista corta com um plano de clipping; o raio-x com uClip.
  */
-export function createModeSwitch({ renderer, scene, bloom, lighting, anatomy, span }) {
+export function createModeSwitch({ renderer, scene, bloom, lighting, anatomy, span, onChange }) {
   const { xrayRoot, fleshRoot, mats: xrayMats, fleshMats } = anatomy
   renderer.localClippingEnabled = true
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 10) // y > -10: não corta nada
@@ -104,21 +104,29 @@ export function createModeSwitch({ renderer, scene, bloom, lighting, anatomy, sp
   scene.add(sweep)
 
   let mode = 'xray'
+  let orient = null // modo desenhado ACIMA da linha durante a varredura (null = parado)
+  let toned = 'xray' // modo cujo tone mapping/bloom está aplicado
   const s = { cut: 0, glow: 0 }
+  const top = span + 0.06, bottom = -0.04
   const look = (to) => {
+    if (to === toned) return
+    toned = to
     renderer.toneMapping = to === 'anatomy' ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping
     gsap.to(bloom, { ...BLOOM[to], duration: 0.8 })
   }
-  const setCut = (to) => {
-    // modo novo acima da linha, antigo abaixo
-    plane.normal.set(0, to === 'anatomy' ? 1 : -1, 0)
-    plane.constant = to === 'anatomy' ? -s.cut : s.cut
-    for (const m of xrayMats) m.uniforms.uClip.value.set(s.cut, to === 'anatomy' ? -1 : 1)
+  const setCut = () => {
+    plane.normal.set(0, orient === 'anatomy' ? 1 : -1, 0)
+    plane.constant = orient === 'anatomy' ? -s.cut : s.cut
+    for (const m of xrayMats) m.uniforms.uClip.value.set(s.cut, orient === 'anatomy' ? -1 : 1)
     sweep.position.y = s.cut
     ringMat.opacity = 0.9 * s.glow
     discMat.opacity = 0.12 * s.glow
+    // tone mapping/bloom seguem o modo que ocupa a maior parte do corpo
+    look(s.cut < span / 2 ? orient : orient === 'anatomy' ? 'xray' : 'anatomy')
   }
   const settle = (to) => {
+    orient = null
+    look(to)
     xrayRoot.visible = to === 'xray'
     fleshRoot.visible = to === 'anatomy'
     plane.normal.set(0, 1, 0)
@@ -130,28 +138,27 @@ export function createModeSwitch({ renderer, scene, bloom, lighting, anatomy, sp
 
   return {
     get mode() { return mode },
-    /** Troca de modo; animate=false aplica na hora (ex.: preferência salva). */
+    /**
+     * Troca de modo; animate=false aplica na hora. Se uma varredura está em andamento, ela não
+     * recomeça do topo: a linha só inverte o sentido a partir de onde está (sem salto de modo).
+     */
     set(to, animate = true) {
       if (to === mode) return
       mode = to
+      onChange?.(to)
       gsap.killTweensOf(s)
       lighting.set(true) // o anatômico aparece já na varredura
       xrayRoot.visible = true
       fleshRoot.visible = true
-      if (!animate) { look(to); settle(to); return }
+      if (!animate) { settle(to); return }
+      if (orient === null) { orient = to; s.cut = top; s.glow = 0 }
       sweep.visible = true
-      s.cut = span + 0.06
-      s.glow = 0
-      let swapped = false
+      setCut()
+      // acima da linha está "orient": descer revela orient; subir devolve o outro modo
+      const target = to === orient ? bottom : top
+      const duration = Math.max(0.3, (1.3 * Math.abs(target - s.cut)) / (top - bottom))
       gsap.to(s, { glow: 1, duration: 0.25 })
-      gsap.to(s, {
-        cut: -0.04, duration: 1.3, ease: 'power2.inOut',
-        onUpdate: () => {
-          setCut(to)
-          if (!swapped && s.cut < span / 2) { swapped = true; look(to) } // tone mapping troca no meio
-        },
-        onComplete: () => settle(to),
-      })
+      gsap.to(s, { cut: target, duration, ease: 'power2.inOut', onUpdate: setCut, onComplete: () => settle(to) })
     },
     dispose() {
       gsap.killTweensOf([s, bloom])
