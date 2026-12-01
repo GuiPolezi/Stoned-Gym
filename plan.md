@@ -60,3 +60,68 @@ O `vite-plugin-singlefile` não embute o `.glb` (buscado com `fetch`). Recomendo
 ## 7. Critérios de aceite
 
 Os do prompt, com dois ajustes propostos: pose anatômica (em vez de "A") e screenshots via Chrome (em vez de Playwright), salvo decisão contrária.
+
+---
+
+# Fase 2 — Rosto e corpo feminino
+
+STATUS: APPROVED (2026-12-01) — direção escolhida pelo usuário: músculos faciais reais do Z-Anatomy; corpo feminino por deformação do modelo atual (com volume de mama).
+
+Pré-requisito já entregue: `000a960` corrige o hover que atravessava músculos (índice compartilhado entre lados + lado esquerdo com triângulos invertidos).
+
+## Etapa 5 — Rosto (Raio-X e Anatômico)
+
+1. **Pipeline** (`scripts/build-anatomy.mjs`, FBX já em cache — nada novo para baixar):
+   - Adicionar ao `MAP` os músculos da cabeça e do pescoço que existem no FBX, todos como grupo `neutral` (não são grupos de treino), com nomes PT-BR:
+     - frontal, occipital, aponeurose epicraniana (`tendon`), temporal;
+     - masseter (partes superficial e profunda);
+     - orbicular do olho (partes orbital e palpebral), corrugador, prócero, nasal;
+     - levantador do lábio superior, levantador do ângulo da boca, zigomáticos maior e menor, risório;
+     - orbicular da boca, abaixador do ângulo da boca, abaixador do lábio inferior, mentual, platisma;
+     - pescoço: esplênio da cabeça, digástrico, milo-hióideo, esterno-hióideo, omo-hióideo.
+   - Orçamento de triângulos maior para a face, para os músculos pequenos não "derreterem".
+   - Desfazer no próprio pipeline o sentido invertido dos triângulos do lado espelhado. Assim o `.glb` sai correto e o `dedup` deixa de juntar os índices dos dois lados. A correção na carga fica como rede de segurança.
+   - Regenerar `anatomy.glb`, `anatomyMap.json` e `ATTRIBUTION.md` (contagem de estruturas).
+   - **Requer rodar `npm run build:anatomy`.** Meu comando Node avulso sobre o FBX foi bloqueado pelo classificador, então você aprova o comando quando eu pedir, ou roda `! npm run build:anatomy`.
+2. **Olhos procedurais** (`anatomy.js`): globo ocular em cada órbita, posicionado pelo centro do orbicular do olho.
+   - Raio-X: esfera com o mesmo shader, em ciano neutro, mais a íris como um anel brilhante.
+   - Anatômico: esclera branca com clearcoat, íris escura e pupila.
+   - Os olhos não são selecionáveis.
+3. **Body3D**: remover o contorno de cabeça (`ghostHead`) e trocar `HEAD` pelo topo real do crânio. O enquadramento passa a usar o topo medido do modelo.
+4. **Camadas e tooltip**: os músculos da face entram nas camadas superficial/profunda e mostram "Fora dos grupos de treino", como os outros neutros.
+
+## Etapa 6 — Corpo feminino (deformação)
+
+1. **`body3d/female.js`**: deformação suave por altura (y), em coordenadas do mundo:
+   - altura × 0,93;
+   - ombros e tórax mais estreitos (x × ~0,88);
+   - cintura mais fina;
+   - pelve e quadril mais largos (x × ~1,08, caindo para 1 no joelho);
+   - pescoço e membros um pouco mais finos.
+   - Transições com `smoothstep`, sem degraus.
+2. **Mama**: volume de tecido (não é músculo) sobre o peitoral maior de cada lado, posicionado pela caixa do peitoral já deformado.
+   - Raio-X: shader neutro.
+   - Anatômico: material de tecido rosado com sheen.
+   - Selecionável como "Mama (tecido mamário)" · fora dos grupos de treino. Entra na camada superficial.
+3. **Aplicação**:
+   - As posições passam a ser Float32 (o Int16 quantizado não comporta a escala).
+   - A posição original é guardada.
+   - Ao trocar o sexo: deformar → normais → reconstruir a BVH. Os gêmeos compartilham a geometria, então os dois modos mudam juntos.
+4. **Dados**: a Home passa `sex={data.profile.sex}` ao `Body3D`. Mudar o sexo no Perfil troca o corpo sem recarregar o `.glb`. O corpo procedural do carregamento continua masculino (dura menos de 1 s).
+5. **Créditos**: o `ATTRIBUTION.md` e o Perfil passam a mencionar a deformação feminina como modificação.
+
+## Verificação (as duas etapas)
+
+- Teste de picking BVH × força bruta (8 ângulos), inclusive na face e no corpo feminino: só os 4 raios conhecidos dos oblíquos podem divergir.
+- Volume com sinal positivo em todas as malhas.
+- Screenshots frente/costas/lado nos dois modos, nos dois sexos, e no celular.
+- Memória da GPU zerada no unmount.
+- Tempo de carga medido antes e depois.
+- Revisor independente com navegador por etapa.
+
+## Riscos
+
+- Músculos faciais finos com o simplificador → piso de triângulos maior por malha da face.
+- A deformação pode criar sobreposição ou vãos onde músculos se encostam (ombro e quadril). Mitigação: fatores moderados, deformação contínua e conferência visual.
+- O `.glb` deve crescer 10–20% (hoje 1,1 MB).
+- Mama como volume simplificado: é uma aproximação, não anatomia glandular.
