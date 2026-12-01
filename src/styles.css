@@ -435,11 +435,11 @@ main { min-width: 0; }
 .meter-head em { font-style: normal; color: var(--muted); }
 .meter-track { height: 10px; background: var(--bg2); border-radius: 6px; position: relative; overflow: hidden; }
 .meter-ref { position: absolute; top: 0; bottom: 0; background: var(--ref-fill); border-left: 1px dashed var(--ref-line); border-right: 1px dashed var(--ref-line); }
-.meter-fill { position: relative; height: 100%; border-radius: 6px; }
+.meter-fill { position: relative; height: 100%; border-radius: 6px; transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
 .meter-status { font-size: 12px; color: var(--muted); }
 .macro { display: grid; gap: 8px; }
 .macro-split { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: var(--bg2); gap: 2px; }
-.macro-split i { display: block; height: 100%; }
+.macro-split i { display: block; height: 100%; transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
 .macro-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text2); }
 .macro-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .macro-legend i { width: 9px; height: 9px; border-radius: 3px; }

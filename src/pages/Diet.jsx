@@ -97,12 +97,13 @@ function Summary({ tot, profile }) {
   const target = calorieTarget(profile)
   const w = +profile.weight
   const macroKcalTot = MACROS.reduce((a, [k, , , kc]) => a + tot[k] * kc, 0)
+  // entrada só ao montar; mudanças de total depois animam a largura via CSS (transition)
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       gsap.from('.meter-fill, .macro-split i', { scaleX: 0, transformOrigin: 'left', duration: 1, ease: 'expo.out', stagger: 0.05 })
     }, ref)
     return () => ctx.revert()
-  }, [tot.kcal, tot.protein, tot.carbs, tot.fat])
+  }, [])
   return (
     <div className="diet-summary" ref={ref}>
       <div className="stats-grid">
