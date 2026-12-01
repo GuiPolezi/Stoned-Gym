@@ -63,6 +63,45 @@ function fleshMaterial(i, tendon) {
   return mat
 }
 
+/** Volume com sinal da malha no espaço do mundo (> 0 = triângulos com a face para fora). */
+function signedVolume(mesh) {
+  const pos = mesh.geometry.attributes.position
+  const idx = mesh.geometry.index
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3()
+  const n = idx ? idx.count : pos.count
+  let vol = 0
+  for (let i = 0; i < n; i += 3) {
+    a.fromBufferAttribute(pos, idx ? idx.getX(i) : i)
+    b.fromBufferAttribute(pos, idx ? idx.getX(i + 1) : i + 1)
+    c.fromBufferAttribute(pos, idx ? idx.getX(i + 2) : i + 2)
+    vol += a.dot(b.cross(c))
+  }
+  return vol * Math.sign(mesh.matrixWorld.determinant())
+}
+
+/**
+ * Deixa cada malha com um índice próprio e com os triângulos virados para fora:
+ * - o lado esquerdo do Z-Anatomy é o direito espelhado com os mesmos índices, então o `dedup`
+ *   do pipeline junta os dois num índice só; o computeBoundsTree reordena o índice no lugar e
+ *   a BVH da malha montada primeiro fica errada (o hover atravessava o peitoral direito);
+ * - o espelhamento inverte o sentido dos triângulos do lado esquerdo (normais para dentro:
+ *   o raycast pulava a face da frente e a luz do modo Anatômico vinha do lado errado).
+ */
+function fixTopology(meshes) {
+  const seen = new Set()
+  for (const o of meshes) {
+    const g = o.geometry
+    if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()])
+    if (seen.has(g.index)) g.setIndex(g.index.clone())
+    seen.add(g.index)
+    if (signedVolume(o) < 0) {
+      const arr = g.index.array
+      for (let i = 0; i < arr.length; i += 3) { const t = arr[i + 1]; arr[i + 1] = arr[i + 2]; arr[i + 2] = t }
+      g.index.needsUpdate = true
+    }
+  }
+}
+
 /**
  * Carrega o corpo anatômico (músculos individuais do Z-Anatomy) nos dois modos:
  * raio-x (ShaderMaterial aditivo) e anatômico (MeshPhysicalMaterial), com a mesma geometria.
@@ -84,6 +123,8 @@ export async function loadAnatomy({ signal, onProgress } = {}) {
   const fleshMats = []
   const meshes = []
   xrayRoot.traverse((o) => { if (o.isMesh) meshes.push(o) })
+  xrayRoot.updateMatrixWorld(true)
+  fixTopology(meshes) // antes das normais e da BVH, que dependem do índice
   meshes.forEach((o, i) => {
     const ex = o.userData // extras do nó: { muscle, part, side, layer, axis }
     const kind = ex.muscle === 'neutral' || ex.muscle === 'tendon' ? ex.muscle : ex.layer
