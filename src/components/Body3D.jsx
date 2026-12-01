@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
@@ -56,10 +56,9 @@ function ghostHead(top, z) {
 
 /**
  * Tooltip ao lado do ponteiro sem sair do card: à direita se couber, senão à esquerda,
- * senão encostado na borda. tw/th = tamanho máximo do tooltip (max-width do CSS).
+ * senão encostado na borda. tw/th = tamanho do tooltip (estimado no 1º render, medido depois).
  */
-function tipPos({ x, y, w, h }) {
-  const tw = Math.min(260, w - 28), th = 130
+function tipPos({ x, y, w, h }, tw = Math.min(260, w - 28), th = 130) {
   const horiz = x + 14 + tw <= w - 8 ? { left: x + 14 }
     : x - 14 - tw >= 8 ? { right: w - x + 14 }
       : { left: Math.max(8, w - tw - 8) }
@@ -79,6 +78,15 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
   const [hover, setHover] = useState(null)
   const [view, setView] = useState('front')
   const [load, setLoad] = useState({ state: 'loading', pct: 0 })
+  const tipRef = useRef(null)
+
+  // reposiciona o tooltip com o tamanho real (texto do plano pode deixá-lo mais alto) antes de pintar
+  useLayoutEffect(() => {
+    const tip = tipRef.current
+    if (!tip || !hover) return
+    const pos = tipPos(hover, tip.offsetWidth, tip.offsetHeight)
+    for (const k of ['left', 'right', 'top', 'bottom']) tip.style[k] = k in pos ? `${pos[k]}px` : ''
+  }, [hover])
 
   useEffect(() => {
     const el = wrap.current
@@ -169,6 +177,19 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       camera.position.x *= r / cur
       camera.position.z *= r / cur
     }
+    // anima até o enquadramento (raio horizontal, não x/z, para não brigar com a auto-rotação)
+    const animateFrame = (f, duration) => {
+      if (anim.cam) gsap.killTweensOf(anim.cam)
+      gsap.killTweensOf(controls.target)
+      controls.maxDistance = Math.max(5, f.r * 1.4) // antes do tween: o OrbitControls corta no máximo
+      gsap.to(controls.target, { y: f.ty, duration, ease: 'power2.inOut' })
+      const cam = { r: Math.hypot(camera.position.x, camera.position.z), y: camera.position.y }
+      anim.cam = cam
+      gsap.to(cam, {
+        r: f.r, y: f.y, duration, ease: 'power2.inOut',
+        onUpdate: () => { setCamRadius(cam.r); camera.position.y = cam.y },
+      })
+    }
     const applyFrame = (f) => {
       controls.target.y = f.ty
       setCamRadius(f.r)
@@ -182,11 +203,14 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       composer.setSize(w, h)
       camera.aspect = w / h
       camera.updateProjectionMatrix()
-      for (const t of gsap.getTweensOf([anim.cam, controls.target].filter(Boolean))) t.progress(1)
-      applyFrame(frameFor())
+      if (anim.turn) for (const t of gsap.getTweensOf(anim.turn)) t.progress(1) // giro usa o raio antigo
+      const f = frameFor()
+      if (anim.cam && gsap.isTweening(anim.cam)) animateFrame(f, 0.6) // no meio da troca: só muda o destino
+      else applyFrame(f)
     }
     const ro = new ResizeObserver(resize)
     ro.observe(el)
+    if (hudEl) ro.observe(hudEl) // HUD muda de altura ao quebrar linha (ex.: "modo simplificado")
     resize()
 
     // hover: destaca o músculo sob o ponteiro (BVH no modelo anatômico)
@@ -248,17 +272,8 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
       a.root.scale.setScalar(0.001)
       gsap.to(a.root.scale, { x: 1, y: 1, z: 1, duration: 1.2, ease: 'expo.out', delay: 0.2 })
       // reenquadra para a altura do modelo anatômico
-      // (anima o raio horizontal, não x/z, para não brigar com a auto-rotação)
       span = a.top + HEAD
-      const f = frameFor()
-      controls.maxDistance = Math.max(5, f.r * 1.4) // antes do tween: o OrbitControls corta no máximo
-      gsap.to(controls.target, { y: f.ty, duration: 1, ease: 'power2.inOut' })
-      const cam = { r: Math.hypot(camera.position.x, camera.position.z), y: camera.position.y }
-      gsap.to(cam, {
-        r: f.r, y: f.y, duration: 1, ease: 'power2.inOut',
-        onUpdate: () => { setCamRadius(cam.r); camera.position.y = cam.y },
-      })
-      anim.cam = cam
+      animateFrame(frameFor(), 1)
       setLoad({ state: 'ready', pct: 100 })
     }, (err) => {
       // só falhas de download/parse caem aqui; um erro na troca acima não vira "modo simplificado"
@@ -385,7 +400,7 @@ export default function Body3D({ status = NO_STATUS, height = 520 }) {
         <span><i style={{ background: COLORS.fresh }} />Pronto para treinar</span>
       </div>
       {hover && (
-        <div className="body3d-tip" style={tipPos(hover)}>
+        <div className="body3d-tip" ref={tipRef} style={tipPos(hover)}>
           <b>{hover.part || group?.label}</b>
           {hover.part && <span className="dim">{group ? group.label : 'Fora dos grupos de treino'}{side && ` · ${side}`}</span>}
           {group && !st && <span>Pronto para treinar</span>}
