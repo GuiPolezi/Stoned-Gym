@@ -67,21 +67,21 @@ function MealForm({ initial, onSave, onClose }) {
 }
 
 /** Barra de progresso com faixa-alvo [lo, hi]. */
-function Meter({ label, value, lo, hi, unit, color }) {
+function Meter({ label, value, lo, hi, unit, color, decimals = 0 }) {
   const has = lo != null && hi != null
   const max = Math.max(1, has ? hi * 1.25 : 0, value)
   const pct = (v) => `${Math.min(100, (v / max) * 100)}%`
   let status = 'Defina peso e medidas no perfil'
   if (has) {
-    if (value < lo) status = `faltam ${fmt(lo - value)} ${unit}`
-    else if (value > hi) status = `${fmt(value - hi)} ${unit} acima`
+    if (value < lo) status = `faltam ${fmt(lo - value, decimals)} ${unit}`
+    else if (value > hi) status = `${fmt(value - hi, decimals)} ${unit} acima`
     else status = 'dentro da meta'
   }
   return (
     <div className="meter">
       <div className="meter-head">
         <span>{label}</span>
-        <b>{fmt(value)}{has && <em> / {lo === hi ? fmt(lo) : `${fmt(lo)}–${fmt(hi)}`}</em>} {unit}</b>
+        <b>{fmt(value, decimals)}{has && <em> / {lo === hi ? fmt(lo) : `${fmt(lo)}–${fmt(hi)}`}</em>} {unit}</b>
       </div>
       <div className="meter-track">
         {has && <i className="meter-ref" style={{ left: pct(lo), width: `calc(${pct(hi)} - ${pct(lo)})` }} />}
@@ -109,12 +109,12 @@ function Summary({ tot, profile }) {
       <div className="stats-grid">
         <Stat label="Calorias do plano" value={tot.kcal} suffix=" kcal" hint={target ? `meta ${fmt(target)} kcal` : 'complete o perfil'} accent="var(--amber)" />
         {MACROS.map(([k, l, c]) => (
-          <Stat key={k} label={l} value={tot[k]} suffix=" g" hint={w ? `${fmt(tot[k] / w, 1)} g/kg` : undefined} accent={c} />
+          <Stat key={k} label={l} value={tot[k]} decimals={1} suffix=" g" hint={w ? `${fmt(tot[k] / w, 1)} g/kg` : undefined} accent={c} />
         ))}
       </div>
       <div className="panel diet-goals">
         <Meter label="Calorias × meta" value={tot.kcal} lo={target ? target * 0.95 : null} hi={target ? target * 1.05 : null} unit="kcal" color="var(--amber)" />
-        <Meter label="Proteína × recomendado" value={tot.protein} lo={w ? w * 1.6 : null} hi={w ? w * 2.2 : null} unit="g" color="var(--cyan)" />
+        <Meter label="Proteína × recomendado" value={tot.protein} lo={w ? w * 1.6 : null} hi={w ? w * 2.2 : null} unit="g" color="var(--cyan)" decimals={1} />
         <div className="macro">
           <div className="meter-head"><span>Divisão das calorias</span></div>
           {macroKcalTot > 0 ? (
@@ -169,7 +169,7 @@ function MealCard({ meal, onEdit, onRemove, onAddFood, onEditFood, onMoveFood, o
       <button className="add-ex" onClick={onAddFood}><Icon name="plus" size={15} /> Adicionar alimento</button>
       <div className="meal-foot">
         <b>{fmt(t.kcal)} kcal</b>
-        <span>P {fmt(t.protein)} g · C {fmt(t.carbs)} g · G {fmt(t.fat)} g</span>
+        <span>P {fmt(t.protein, 1)} g · C {fmt(t.carbs, 1)} g · G {fmt(t.fat, 1)} g</span>
       </div>
     </div>
   )
