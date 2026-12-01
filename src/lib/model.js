@@ -73,8 +73,57 @@ export function seedData(profile = {}) {
     gym: { blocks: [forca, hip, res, reg], defaultBlock: hip.id, weekAssign: {} },
     run: { blocks: [base, build], defaultBlock: base.id, weekAssign: {} },
     logs: {},
+    diet: defaultDiet(),
   }
 }
+
+/* ---------- dieta ---------- */
+// IDs fixos nas refeições padrão: contas antigas (sem `diet`) exibem DEFAULT_DIET
+// e a primeira edição grava uma cópia com os mesmos IDs (ver ensureDiet).
+const meal = (id, name, time) => ({ id, name, time, foods: [] })
+export const defaultDiet = () => ({
+  meals: [meal('cafe', 'Café da manhã', '07:00'), meal('almoco', 'Almoço', '12:30'), meal('lanche', 'Lanche da tarde', '16:00'), meal('jantar', 'Jantar', '20:00')],
+  notes: '',
+})
+const DEFAULT_DIET = defaultDiet()
+
+/** Dieta para exibição (contas criadas antes da área de dieta não têm `data.diet`). */
+export const dietOf = (data) => data.diet || DEFAULT_DIET
+
+/** Garante `d.diet` no rascunho do update() e o retorna. */
+export function ensureDiet(d) {
+  if (!d.diet) d.diet = defaultDiet()
+  return d.diet
+}
+
+const n0 = (v) => (v == null || v === '' || !isFinite(+v) ? 0 : Math.max(0, +v))
+
+/** kcal do alimento: o valor informado ou, se vazio, 4·P + 4·C + 9·G. */
+export const macroKcal = (f) => 4 * n0(f.protein) + 4 * n0(f.carbs) + 9 * n0(f.fat)
+export const foodKcal = (f) => (f.kcal == null || f.kcal === '' ? macroKcal(f) : n0(f.kcal))
+
+export function mealTotals(m) {
+  const t = { kcal: 0, protein: 0, carbs: 0, fat: 0 }
+  for (const f of m.foods || []) {
+    t.kcal += foodKcal(f)
+    t.protein += n0(f.protein)
+    t.carbs += n0(f.carbs)
+    t.fat += n0(f.fat)
+  }
+  return t
+}
+
+export function dietTotals(diet) {
+  const t = { kcal: 0, protein: 0, carbs: 0, fat: 0 }
+  for (const m of diet.meals || []) {
+    const x = mealTotals(m)
+    for (const k in t) t[k] += x[k]
+  }
+  return t
+}
+
+/** Refeições ordenadas por horário ('HH:MM'); sem horário vão para o fim. */
+export const mealsByTime = (diet) => [...(diet.meals || [])].sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'))
 
 export function blockFor(area, date) {
   if (!area?.blocks?.length) return null
