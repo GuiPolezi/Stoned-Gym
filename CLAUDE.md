@@ -1,0 +1,268 @@
+# CLAUDE.md — Stoned Gym
+
+Contexto do projeto para o Claude Code. Leia antes de qualquer alteração.
+
+> Idioma: toda a interface, textos, comentários e mensagens de commit do projeto são em **português do Brasil**. Responda ao usuário em português.
+
+---
+
+## 1. O que é o projeto
+
+**Stoned Gym** é um sistema web para uma pessoa (ou várias, cada uma com login) acompanhar seus esforços na **academia (musculação)** e na **corrida**, com estatísticas mensais estimadas e um **corpo humano 3D em efeito raio-x** que mostra quais músculos foram treinados e precisam descansar.
+
+Stack: **React 19 + Vite 8 + GSAP 3 (animações) + Three.js (3D)**. Sem backend próprio (por enquanto). Sem TypeScript, sem framework de CSS, sem roteador, sem biblioteca de estado.
+
+---
+
+## 2. Pedido original do usuário (requisitos)
+
+Resumo fiel do que foi pedido — use como fonte da verdade para decisões de produto:
+
+1. **Sistema web com React e GSAP** com animações elegantes e estilizadas.
+2. **Usuário e senha** — qualquer pessoa pode criar conta e acompanhar seus próprios esforços.
+3. **Rotina de treino por dia da semana** (treino de segunda, terça, quarta…).
+   - Cada exercício: **nome**, **quantidade de repetições** (texto livre: `10-12`, `6-8`, `45s`) e **máquina opcional**.
+   - Cada exercício mostra uma **pequena imagem** e, ao clicar, abre um **vídeo tutorial** (por **URL** ou **arquivo baixado/enviado**).
+4. **Separar treino por semana**: marcar semanas como treino de **Força**, **Resistência**, **Regenerativo** etc.
+5. Na página inicial: **calendário estilizado** marcando os dias de treino feitos e **em qual semana do mês estamos**.
+6. Poder **marcar o treino do dia como feito**.
+7. Poder marcar qualquer dia da semana como **"Descanso"**.
+8. **Área de corrida**, semelhante à de treinos:
+   - Marcar os dias de corrida e a **distância** desejada.
+   - **Visualização de um percurso** que vai aumentando conforme os dias corridos são marcados.
+   - Tipos de corrida: **regenerativo, longão, resistência, velocidade**, etc.
+   - Visualização **mensal** somando os dias feitos: **calorias** gastas (média), **distância**, **VO₂ ganho**, e outras métricas "ganhas" correndo.
+9. **Área de treino** também com visualização mensal dos **ganhos** (médias).
+10. Na página inicial, em destaque: **corpo humano 3D com Three.js em efeito raio-x** (referência: imagem anatômica muscular frontal, pose em "A"). Se o treino de segunda (perna: quadríceps e posterior) foi feito, essas áreas devem aparecer **em vermelho** indicando que devem descansar.
+11. **Dados do usuário** para cálculos: peso, altura, idade — e outros campos levantados por pesquisa para melhorar a precisão (ver §7).
+
+---
+
+## 3. Como rodar
+
+```bash
+npm install
+npm run dev       # servidor de desenvolvimento (Vite)
+npm run build     # gera dist/index.html — UM arquivo autocontido (vite-plugin-singlefile)
+npm run preview
+npm run lint      # oxlint
+```
+
+O build em **arquivo único** existe porque o app foi publicado como *artifact* do Claude (página hospedada em claude.ai). Se o projeto passar a ser hospedado normalmente (Vercel, Netlify, etc.), o `viteSingleFile()` em `vite.config.js` pode ser removido.
+
+Fontes são self-hosted via `@fontsource` (subset `latin-*`): **Unbounded** (display), **Manrope** (texto), **JetBrains Mono** (números/rótulos técnicos).
+
+---
+
+## 4. Estrutura de arquivos
+
+```
+src/
+├── main.jsx                 # entrada: importa fontes, styles.css, renderiza <App/>
+├── App.jsx                  # StoreProvider + Shell (sidebar/bottom-nav, troca de página, onboarding)
+├── store.jsx                # React Context: user, data, login/register/logout, update(fn), replaceData
+├── styles.css               # TODO o CSS (tokens em :root, sem CSS modules)
+├── lib/
+│   ├── dates.js             # helpers de data (semana começa na SEGUNDA), nomes PT-BR
+│   ├── calc.js              # todas as fórmulas fisiológicas + formatação (pace, duração, números pt-BR)
+│   ├── muscles.js           # 15 grupos musculares, detecção por nome do exercício (regex), horas de recuperação
+│   ├── model.js             # modelo de dados, seed inicial, resolução de plano por data, logs, estado muscular, sequência
+│   └── storage.js           # localStorage + sync em nuvem (db do artifact) + IndexedDB (vídeos) + hash de senha
+├── components/
+│   ├── ui.jsx               # Icon, Modal, Counter, Stat, Bars, Field, Toggle, useReveal, ask/notify, inArtifact
+│   ├── Body3D.jsx           # corpo humano 3D raio-x (Three.js + shader + bloom)
+│   ├── Calendar.jsx         # calendário mensal com coluna de semanas S1–S5
+│   ├── DayPanel.jsx         # DayActions (cards "treino/corrida do dia" + concluir), DayModal, RunDoneForm
+│   ├── Planner.jsx          # editor genérico de blocos semanais — usado por musculação (area="gym") e corrida (area="run")
+│   ├── Exercise.jsx         # MuscleThumb (SVG), ExerciseThumb, VideoModal, ExerciseForm
+│   └── Stats.jsx            # gymMonth/runMonth (agregações), GymStats, RunStats, RunRoute (percurso)
+└── pages/
+    ├── Auth.jsx             # login / criar conta (animação GSAP de entrada)
+    ├── Home.jsx             # boneco 3D, "Hoje", estado muscular, KPIs, calendário, atalhos
+    ├── Training.jsx         # exporta <Gym/> e <Run/>
+    └── Profile.jsx          # perfil/onboarding, números derivados, zonas de FC, histórico de peso, backup
+```
+
+---
+
+## 5. Arquitetura
+
+### 5.1 Navegação
+Não há roteador. `Shell` (em `App.jsx`) mantém `page` em `useState` (`'home' | 'gym' | 'run' | 'profile'`). Se o perfil não tem nome/idade/peso/altura, força a tela de **onboarding** (`<Profile onboarding/>`). Ao trocar de usuário, volta para `home`. Desktop: sidebar fixa; ≤860px vira bottom-nav.
+
+### 5.2 Estado
+- `StoreProvider` (`store.jsx`) guarda `user` (username minúsculo) e `data` (objeto inteiro do usuário).
+- **Toda mutação passa por `update(fn)`**: faz `structuredClone` de `data`, aplica `fn(draft)`, seta `updatedAt = Date.now()`, persiste com `saveData` e atualiza o estado. Escreva mutações no estilo "imperativo sobre o draft":
+  ```js
+  update((d) => { d.gym.blocks.push(novoBloco) })
+  ```
+- `replaceData(d)` substitui tudo (usado na importação de backup).
+- Não há memoização global; componentes derivam o que precisam de `data` com `useMemo`.
+
+### 5.3 Persistência (`lib/storage.js`)
+Três camadas:
+1. **localStorage** (sempre):
+   - `sg:accounts` → `{ [username]: { salt, hash, createdAt } }`
+   - `sg:data:<username>` → objeto de dados do usuário
+   - `sg:session` → username logado
+2. **Nuvem opcional** — só funciona quando o app roda como artifact do Claude (`window.claude.use('db')` + `use('user')`). Documentos privados do visitante em `data/users/<uid>/sg_accounts` e `data/users/<uid>/sg_u_<username>` (`{ json, updatedAt }`). Regra de conflito: **o mais recente por `updatedAt` vence**. Escritas com debounce de 1,2s e fila de uma escrita por documento. Se o JSON passar de ~240 KB, envia sem imagens `data:` dos exercícios. Fora do Claude, `initCloud()` retorna `null` e tudo segue local.
+3. **IndexedDB** (`stoned-gym-media`, store `files`) para **arquivos de vídeo** enviados (`putMedia/getMedia`). Ficam só no dispositivo.
+
+Status de sync é emitido por `onSyncStatus` e exibido em `<SyncBadge/>` (`local`, `cloud`, `cloud-saving`, `cloud-error`, `local-full`).
+
+**Senhas:** PBKDF2-SHA256, 120.000 iterações, salt aleatório de 16 bytes (Web Crypto). Isso é autenticação **local** — não é segurança de servidor. Para produção multiusuário real, ver §10.
+
+### 5.4 Modelo de dados (`lib/model.js`)
+
+```js
+{
+  version: 1,
+  updatedAt: number,
+  profile: {
+    name, sex: 'm'|'f', age, weight /*kg*/, height /*cm*/,
+    restHR, maxHR, neck, waist, hip /*cm*/,
+    activity /*1.2..1.9*/, goal: 'cut'|'maintain'|'bulk'|'perf',
+    experience: 'ini'|'inter'|'adv', sleep, cooper /*m em 12min*/, best5k /*'mm:ss'*/, weeklyKm
+  },
+  weights: [{ date: 'YYYY-MM-DD', weight }],          // histórico (1 por dia), gravado ao salvar o perfil
+  gym: {
+    blocks: [{
+      id, name, type /*GYM_TYPES*/, color,
+      days: [ /* 7 itens, índice 0 = SEGUNDA … 6 = DOMINGO */
+        { rest: bool, title, exercises: [{
+            id, name, sets, reps /*string*/, machine, muscles: [muscleKey],
+            image /*'' | dataURL | https URL*/,
+            video: null | { kind: 'url', url } | { kind: 'file', fileId, name },
+            notes
+        }] }
+      ]
+    }],
+    defaultBlock: blockId,
+    weekAssign: { 'YYYY-MM-DD(da segunda)': blockId }   // override por semana
+  },
+  run: {
+    blocks: [{ id, name, type /*texto livre*/, color,
+      days: [ { rest, type /*RUN_TYPES*/, distance /*km*/, pace /*'m:ss'*/, notes } ×7 ] }],
+    defaultBlock, weekAssign
+  },
+  logs: {
+    'YYYY-MM-DD': {
+      gym?: { blockId, blockName, type, title, muscles, sets: {muscle: n}, totalSets, minutes, met, kcal, at /*ISO*/ },
+      run?: { type, distance, minutes, avgHR, kcal, at }
+    }
+  }
+}
+```
+
+Conceitos-chave:
+- **Bloco** = rotina semanal de 7 dias (ex.: "Força", "Hipertrofia"). É assim que "separar treino por semana" foi implementado: cada semana do mês usa o `weekAssign[segundaDaSemana]` ou cai no `defaultBlock`.
+- `blockFor(area, date)` / `planFor(data, date)` resolvem o plano de qualquer data.
+- **Logs guardam um snapshot** (músculos, séries, kcal) no momento em que o treino é marcado — editar o plano depois não altera o histórico.
+- `gymLogFrom` estima a duração como `max(20, totalSeries × 2,6 min)` quando não informada.
+- `muscleStatus(data)` calcula, para cada músculo: `level: 'fresh'|'week'|'recovering'`, `amount` (0–1, intensidade da recuperação pendente), `left` (horas restantes), `weekSets`. Corridas também "cansam" quadríceps, posterior, panturrilhas e glúteos, com recuperação por tipo (`RUN_RECOVERY_H`). Horas de recuperação da musculação por tipo de bloco: `RECOVERY_H` em `muscles.js`.
+- `streak(data)` conta dias seguidos cumprindo o plano; dias sem nada planejado não quebram.
+- `seedData()` cria conta nova já com 4 blocos de musculação (Força, Hipertrofia, Resistência, Regenerativo — mesma divisão, faixas de repetição diferentes) e 2 de corrida (Base aeróbica, Construção).
+
+### 5.5 Datas (`lib/dates.js`)
+- **Semana começa na segunda.** `dow(d)` retorna 0=segunda … 6=domingo (diferente de `Date.getDay()`).
+- Chaves de data são strings locais `YYYY-MM-DD` (`ymd`) — **nunca** use `toISOString()` para chave de dia (fuso America/Sao_Paulo quebraria).
+- `weekKey(d)` = `ymd` da segunda-feira da semana.
+- `monthWeeks(y, m)` = semanas (seg→dom) que cobrem o mês; `weekOfMonth(d)` = S1…S5.
+
+### 5.6 Grupos musculares (`lib/muscles.js`)
+Chaves: `chest, shoulders, biceps, triceps, forearms, abs, obliques, traps, lats, lowerback, glutes, quads, hamstrings, adductors, calves` (rótulos em PT-BR em `MUSCLES`).
+`detectMuscles(nome)` aplica uma lista de regex (`RULES`) em português/inglês — ex.: "agach|leg press|extensora" → quadríceps + glúteos. O formulário de exercício detecta automaticamente até o usuário mexer manualmente nos chips.
+**Ao adicionar um grupo muscular novo**: atualize `MUSCLES`, as regex, os meshes em `Body3D.jsx` (`buildBody`) e as elipses de `FRONT/BACK` em `Exercise.jsx` (`MuscleThumb`).
+
+---
+
+## 6. Componentes principais
+
+### Body3D (`components/Body3D.jsx`)
+- Corpo **procedural** (sem modelo .glb): torso em `LatheGeometry` a partir de um perfil spline (achatado em z), membros com `CylinderGeometry` cônicos entre pontos de articulação (`J.L / J.R`: ombro S, cotovelo E, punho W, quadril H, joelho K, tornozelo A), cabeça/mãos/pés como esferas escaladas.
+- **Esqueleto**: crânio, coluna (esferas), costelas (`TorusGeometry` parciais), pelve, ossos longos.
+- **Músculos**: elipsoides posicionados na superfície; cada grupo compartilha um `ShaderMaterial`, então mudar a cor/intensidade de um material atualiza o grupo todo. `mesh.userData.muscle = key` é usado no raycast de hover.
+- **Shader raio-x**: fresnel (`pow(1 - |N·V|, uPower)`) + linha de varredura horizontal (`uScanY`) + pulso (`uPulse`) + hover (`uHover`), `AdditiveBlending`, `depthWrite: false`. Normais com `transpose(inverse(mat3(modelMatrix)))` por causa da escala não uniforme.
+- Pós-processamento: `EffectComposer` → `RenderPass` → `UnrealBloomPass(0.55, 0.35, 0.12)` → `OutputPass`.
+- `OrbitControls` (autoRotate, sem pan), botões Frente/Costas/Lado (animam a câmera com GSAP), plataforma de anéis, grid e partículas.
+- Cores de estado: `fresh #2fa8ff`, `week #ffae3d`, `recovering #ff2d4b` (com pulso). Transições de cor/intensidade com `gsap.to` nos uniforms.
+- O `useEffect` de montagem cria tudo uma vez e faz **dispose completo** no unmount; um segundo `useEffect([status])` só atualiza uniforms. Mantenha essa separação.
+
+### Planner (`components/Planner.jsx`)
+Genérico com `area="gym"|"run"`: abas de blocos (criar/editar/duplicar/excluir/tornar padrão), faixa "Semanas de <mês>" com `<select>` por semana (grava em `weekAssign`), grade de 7 cards de dia com toggle **Descanso**. Musculação: título editável inline, lista de exercícios (thumb → vídeo, clique no texto → editar, ↑↓, remover). Corrida: card com tipo/distância/pace → modal `RunDayForm`.
+
+### DayPanel (`components/DayPanel.jsx`)
+`DayActions({date, compact})` mostra treino e corrida planejados da data e os botões **"Marcar treino como feito"** (toggle) e **"Marcar corrida como feita"** (abre `RunDoneForm` com distância, tempo `mm:ss`/`h:mm:ss`/minutos, FC média e pace calculado). Datas futuras ficam bloqueadas. Corrida extra (sem plano) pode ser registrada. Efeito `burst()` de partículas com GSAP ao concluir.
+
+### Stats (`components/Stats.jsx`)
+- `gymMonth(data, y, m)`: feitos vs planejados, aderência, kcal, minutos, séries totais, séries por músculo (média semanal; faixa de referência 10–20 séries/semana), treinos por semana.
+- `runMonth(data, y, m)`: km, tempo, pace, kcal, maior corrida, melhor VDOT (VO₂) do mês, km por semana e por tipo, carga (`km × RUN_LOAD[tipo]`).
+- `RunStats` compara o VDOT com o mês anterior ("VO₂ ganho") e prevê provas (Riegel).
+- `RunRoute`: SVG com trilha procedural (curvas de Bézier com semente baseada no mês), progresso = km feitos ÷ meta (soma dos km planejados no mês), animado com `strokeDashoffset` + corredor via `getPointAtLength`, marcadores com a data de cada corrida.
+
+### Exercise (`components/Exercise.jsx`)
+- `MuscleThumb`: mini silhueta SVG frente/costas com os músculos do exercício acesos — é a **imagem padrão** quando não há imagem.
+- `ExerciseThumb`: prioridade de imagem → upload (`data:`) ou URL `https` → thumb do YouTube → `MuscleThumb` (fallback em `onError`).
+- `VideoModal`: YouTube/Vimeo via iframe; `.mp4`/URL direta via `<video>`; arquivo do IndexedDB via `URL.createObjectURL`. **Dentro do artifact do Claude** (`inArtifact()`), iframes externos são bloqueados — mostra um card com link "Assistir no YouTube ↗".
+- `ExerciseForm`: imagens enviadas são redimensionadas para 360px JPEG (`canvas`) e guardadas como dataURL; vídeos enviados vão para o IndexedDB.
+
+### ui.jsx
+`Icon` (paths SVG inline em `P`), `Modal` (portal + animação GSAP + Esc), `Counter` (número animado com GSAP, formato pt-BR), `Stat`, `Bars` (horizontais/verticais em HTML, animadas), `Field`, `Toggle`, `useReveal(deps)` (anima todos os `.reveal` do container com stagger), **`ask()` / `notify()`** (substitutos de `confirm`/`alert`, que o sandbox do artifact bloqueia — **não use `alert/confirm/prompt` nativos**), `inArtifact()`.
+
+---
+
+## 7. Fórmulas (`lib/calc.js`) — todas são estimativas
+
+| Métrica | Fórmula |
+|---|---|
+| IMC | peso / altura(m)² |
+| % gordura | Marinha dos EUA (métrica). Homem: `495/(1.0324 − 0.19077·log10(cintura−pescoço) + 0.15456·log10(altura)) − 450`. Mulher: `495/(1.29579 − 0.35004·log10(cintura+quadril−pescoço) + 0.221·log10(altura)) − 450` |
+| TMB | Katch-McArdle `370 + 21,6 × massa magra` se houver % gordura; senão Mifflin-St Jeor `10P + 6,25A − 5I + 5 (H) / −161 (M)` |
+| GET (TDEE) | TMB × fator de atividade (1,2 / 1,375 / 1,55 / 1,725 / 1,9) |
+| Meta calórica | GET × (1 + ajuste do objetivo: −15%, 0, +10%, +5%) |
+| FC máx | medida, ou Tanaka `208 − 0,7 × idade` |
+| Zonas de FC | Karvonen (com FC repouso) ou % da FC máx; Z1–Z5 = 50–60…90–100% |
+| VO₂máx | média dos métodos disponíveis: Uth `15,3 (H) / 14,5 (M) × FCmáx/FCrep`; Cooper `(d − 504,9)/44,73`; VDOT do melhor 5 km |
+| VDOT (Daniels) | `VO2 = −4,60 + 0,182258v + 0,000104v²`; `%máx = 0,8 + 0,1894393e^(−0,012778t) + 0,2989558e^(−0,1932605t)`; VDOT = VO2/%máx (v em m/min, t em min; só corridas ≥ 8 min) |
+| kcal corrida | ACSM: `VO2 = 0,2·v + 3,5` (v ≥ 134 m/min) ou `0,1·v + 3,5` (caminhada); `kcal = VO2 × kg / 1000 × 5 × min` |
+| kcal musculação | `MET × 3,5 × kg / 200 × min`; METs do Compêndio 2024: Força 5,0 · Hipertrofia 6,0 · Resistência 5,8 · Funcional 6,0 · Regenerativo 3,5 |
+| Previsão de prova | Riegel `T2 = T1 × (D2/D1)^1,06` |
+| Gordura equivalente | kcal ÷ 7.700 (aprox.) |
+| Proteína / água | 1,6–2,2 g/kg/dia · ~35 ml/kg/dia |
+
+Fontes listadas na página de Perfil (`SOURCES`). Nunca apresente esses números como diagnóstico; a UI sempre rotula como "estimado".
+
+---
+
+## 8. Design e animação
+
+- **Tema escuro único**: tokens em `:root` de `styles.css` — `--bg #07090d`, `--panel #10141b`, `--lime #d4ff3a` (musculação / ação principal), `--cyan #6ee7ff` (corrida / raio-x), `--red #ff3b55` (recuperando), `--amber #ffae3d` (semana / calorias), `--violet #b693ff` (descanso / VO₂).
+- Convenção de cor: **lime = musculação**, **cyan = corrida**, **violeta = descanso**, **vermelho = precisa descansar**.
+- Tipografia: títulos em Unbounded, texto em Manrope, números/eyebrows em JetBrains Mono.
+- Animações **sempre com GSAP** (nada de libs de animação React): entrada de páginas (`useReveal` + classe `.reveal`), troca de página no `Shell`, stagger do calendário, modais, contadores, barras, percurso de corrida, câmera do 3D, partículas ao concluir. Use `gsap.context(..., ref)` + `ctx.revert()` em `useLayoutEffect` para limpar.
+- Responsivo: breakpoints 1100px (colunas viram uma) e 860px (bottom-nav, forms em 1 coluna).
+- Valores vindos do usuário são renderizados como texto pelo React; URLs só são usadas em `src`/`href` se começarem com `https://` (`safeUrl`). O único `innerHTML` (marcadores do `RunRoute`) usa apenas números de data.
+
+---
+
+## 9. Convenções de código
+
+- JSX puro, componentes funcionais, hooks. Sem TypeScript (por enquanto).
+- Textos da UI em PT-BR, números com `toLocaleString('pt-BR')` (helper `fmt`).
+- Mutações de dados **somente** via `update(fn)` do store.
+- IDs com `uid()` de `storage.js`.
+- Não guardar `Date` dentro de `data` — use strings `YYYY-MM-DD` ou ISO.
+- Não usar `alert/confirm/prompt`; usar `ask/notify`.
+- Ao mexer em `Body3D`, preserve o dispose no cleanup (vazamento de GPU ao trocar de página).
+- Teste manual de fluxo: criar conta → onboarding → marcar treino → marcar corrida → conferir boneco vermelho, calendário, percurso e estatísticas.
+
+---
+
+## 10. Limitações conhecidas e próximos passos sugeridos
+
+- **Sem backend real**: contas e dados vivem no navegador (e na nuvem do Claude quando publicado como artifact). Para multiusuário de verdade: criar API (ex.: Node/Express, Supabase ou Firebase) e trocar a implementação de `lib/storage.js` mantendo a mesma interface (`getAccounts`, `saveAccounts`, `loadData`, `saveData`, `session`, `putMedia/getMedia`, `hashPassword`). Autenticação deve ir para o servidor.
+- **Vídeos enviados** ficam só no IndexedDB do dispositivo → num backend, mover para storage de arquivos (S3/Supabase Storage).
+- **Sem registro de cargas/pesos por exercício** — progressão de força ainda não é medida. Bom próximo passo: logar carga × reps por série e calcular 1RM estimado (Epley/Brzycki) e volume-carga.
+- **Corpo 3D procedural** — pode ser trocado por um modelo anatômico `.glb` com meshes nomeados por músculo, mantendo `userData.muscle` e o mesmo shader.
+- Sem testes automatizados; bundle único de ~1,4 MB (Three.js + fontes inline) — considerar code-splitting do `Body3D` ao sair do modo arquivo único.
+- Exportar backup: fora do Claude baixa um `.json`; dentro do artifact copia para a área de transferência (downloads são bloqueados no sandbox).
