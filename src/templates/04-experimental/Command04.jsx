@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useFocusTrap } from '../shared/a11y'
 import { gsap } from '../shared/motion'
@@ -63,17 +63,19 @@ export default function Command04({ commands, onClose, reduce }) {
         <ul id="t4-cmd-list" role="listbox" aria-label="Comandos" ref={listRef} className="t4-cmd-list">
           {list.map((c, i) => {
             const head = i === 0 || list[i - 1].group !== c.group
-            return [
-              head && <li key={'g-' + c.group} role="presentation" className="t4-cmd-group" aria-hidden="true">{c.group}</li>,
-              <li
-                key={c.id} id={`t4-cmd-${c.id}`} role="option" aria-selected={i === cur}
-                className="t4-cmd-opt" onPointerMove={() => i !== cur && setActive(i)}
-                onPointerDown={(e) => e.preventDefault()} onClick={() => run(c)}
-              >
-                <span className="t4-cmd-label">{c.label}</span>
-                {c.hint && <span className="t4-cmd-hint">{c.hint}</span>}
-              </li>,
-            ]
+            return (
+              <Fragment key={c.id}>
+                {head && <li role="presentation" className="t4-cmd-group" aria-hidden="true">{c.group}</li>}
+                <li
+                  id={`t4-cmd-${c.id}`} role="option" aria-selected={i === cur}
+                  className="t4-cmd-opt" onPointerMove={() => i !== cur && setActive(i)}
+                  onPointerDown={(e) => e.preventDefault()} onClick={() => run(c)}
+                >
+                  <span className="t4-cmd-label">{c.label}</span>
+                  {c.hint && <span className="t4-cmd-hint">{c.hint}</span>}
+                </li>
+              </Fragment>
+            )
           })}
         </ul>
         <p className="t4-cmd-foot" role="status">

@@ -90,7 +90,7 @@
 :where(.t04) :focus-visible { outline: 3px solid var(--t4-klein); outline-offset: 2px; }
 .t4-main { outline: none; padding: 120px var(--t4-pad) 140px; }
 .t4-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-kbd { font: inherit; }
+:is(.t04, .t4-cmd, .t4-body) kbd { font: inherit; }
 
 .t4-skip { position: absolute; left: 16px; top: -80px; z-index: 600; padding: 12px 16px; background: var(--t4-klein); color: var(--t4-on-klein); font-weight: 600; text-decoration: none; }
 .t4-skip:focus { top: 12px; }
@@ -103,7 +103,7 @@ kbd { font: inherit; }
 .t4-bl { bottom: 0; left: 0; right: 0; height: 60px; padding: 0 var(--t4-pad); display: flex; align-items: center; background: var(--t4-bg); border-top: 2px solid var(--t4-ink); }
 .t4-br { bottom: 0; right: 0; z-index: 51; height: 58px; padding: 0 var(--t4-pad); display: flex; flex-direction: column; justify-content: center; text-align: right; }
 .t4-word {
-  border: 0; background: none; padding: 0; cursor: pointer; text-align: left;
+  min-height: 44px; border: 0; background: none; padding: 0; cursor: pointer; text-align: left;
   font-family: 'Anybody Variable', sans-serif; font-weight: 900; font-stretch: 60%;
   font-size: 22px; line-height: 0.86; text-transform: uppercase; letter-spacing: -0.01em;
 }
@@ -119,7 +119,7 @@ kbd { font: inherit; }
 .t4-trigger kbd { padding: 2px 6px; background: var(--t4-ink); color: var(--t4-bg); font-size: 12px; }
 .t4-bl ul { display: flex; gap: 4px 18px; flex-wrap: wrap; }
 .t4-bl button {
-  border: 0; background: none; padding: 10px 0; cursor: pointer;
+  min-height: 44px; border: 0; background: none; padding: 10px 0; cursor: pointer;
   font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--t4-gray);
 }
 .t4-bl button span { color: var(--t4-klein); margin-right: 2px; }
@@ -171,7 +171,8 @@ kbd { font: inherit; }
 }
 .t4-chip[aria-pressed="true"] { background: var(--t4-ink); color: var(--t4-bg); }
 .t4-stage { position: relative; height: clamp(220px, 46vh, 520px); container-type: inline-size; }
-.t4-liquid { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
+/* fundo = papel: nada de quadro preto enquanto a fonte carrega e a 1ª pintura não chega */
+.t4-liquid { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; background: var(--t4-bg); }
 .t4-big {
   font-family: 'Anybody Variable', sans-serif; font-weight: 900; font-stretch: 150%;
   font-size: min(calc(100cqi / (var(--n) * 0.92)), 40vh); line-height: 0.8; letter-spacing: -0.03em;
@@ -282,7 +283,7 @@ kbd { font: inherit; }
   font: 700 22px/1 'Anybody Variable', sans-serif; font-stretch: 90%;
 }
 .t4-cmd-head input::placeholder { color: var(--t4-gray); opacity: 1; }
-.t4-cmd-esc { height: 36px; padding: 0 10px; border: 2px solid var(--t4-ink); background: none; cursor: pointer; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.t4-cmd-esc { height: 44px; padding: 0 10px; border: 2px solid var(--t4-ink); background: none; cursor: pointer; font-size: 12px; font-weight: 600; text-transform: uppercase; }
 .t4-cmd-list { max-height: min(52vh, 440px); overflow: auto; padding: 6px 0; }
 .t4-cmd-group { padding: 12px 16px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t4-gray); }
 .t4-cmd-opt { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 12px 16px; cursor: pointer; }
