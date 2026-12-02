@@ -17,7 +17,7 @@ import { routePath } from './route'
  * por "Treinos", a semana com o treino de cada dia. Foco preso, Esc fecha, foco volta ao botão.
  */
 
-function PreviewRun({ data }) {
+function PreviewRun({ data, reduce }) {
   const t = today()
   const s = useMemo(() => runMonth(data, t.getFullYear(), t.getMonth()), [data]) // eslint-disable-line react-hooks/exhaustive-deps
   const goal = Math.max(s.plannedKm, s.km, 1)
@@ -27,16 +27,19 @@ function PreviewRun({ data }) {
     const el = path.current
     if (!el) return undefined
     const L = el.getTotalLength()
-    const tw = gsap.fromTo(el, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: L * (1 - Math.min(1, s.km / goal)), duration: 1.2, ease: 't1-reveal' })
+    const end = L * (1 - Math.min(1, s.km / goal))
+    // reduced motion: o traço já nasce no ponto final
+    if (reduce) { el.style.strokeDasharray = `${L}`; el.style.strokeDashoffset = `${end}`; return undefined }
+    const tw = gsap.fromTo(el, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: end, duration: 1.2, ease: 't1-reveal' })
     return () => tw.kill()
-  }, [s.km, goal])
+  }, [s.km, goal, reduce])
   return (
     <figure className="t1-pv">
       <svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet">
         <path d={d} className="t1-pv-base" />
         <path d={d} ref={path} className="t1-pv-run" />
       </svg>
-      <figcaption><b>{fmt(s.km, 1)} km</b> de {fmt(goal, 0)} neste mês · {s.runs.length} {s.runs.length === 1 ? 'corrida' : 'corridas'}</figcaption>
+      <figcaption><b>{fmt(s.km, 1)} km</b>{s.plannedKm > 0 && <> de {fmt(s.plannedKm, 0)}</>} neste mês · {s.runs.length} {s.runs.length === 1 ? 'corrida' : 'corridas'}</figcaption>
     </figure>
   )
 }
@@ -110,7 +113,7 @@ export default function Overlay01({ open, onClose, screen, go, reduce }) {
           </ol>
         </nav>
         <div className="t1-ov-peek" aria-hidden="true">
-          {peek === 'run' && <PreviewRun data={data} />}
+          {peek === 'run' && <PreviewRun data={data} reduce={reduce} />}
           {peek === 'gym' && <PreviewGym data={data} />}
         </div>
         <aside className="t1-ov-side" aria-label="Conta">

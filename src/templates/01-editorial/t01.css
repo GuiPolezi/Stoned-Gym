@@ -53,6 +53,7 @@
   font-size: 16px;
 }
 :root[data-theme="light"] .t01 {
+  --gray: #5f574c; /* 5,4:1 no fundo do overlay (#e7dfd1); o #9c9285 do escuro daria ~2,3:1 */
   --bg: var(--paper);
   --bg2: #e9e2d6;
   --panel: #f7f2ea;
@@ -62,8 +63,8 @@
   --text: var(--ink);
   --text2: #3a332b;
   --label: #4a4238;
-  --muted: #6b6256;
-  --dim: #6b6256;
+  --muted: #5f574c;
+  --dim: #5f574c;
   --lime: var(--ink);
   --lime-fill: var(--ink);
   --cyan: #2c5f6e;
@@ -71,7 +72,7 @@
   --red: #c2410c;
   --signal: #c2410c;
   --amber: #8a5a1f;
-  --violet: #6b6256;
+  --violet: #5f574c;
   --violet-fill: #d9d0c2;
   --curwk: #e9e2d6;
 }

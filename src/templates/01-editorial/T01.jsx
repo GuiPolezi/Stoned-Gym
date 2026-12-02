@@ -10,6 +10,7 @@ import '@fontsource/dm-mono/latin-400.css'
 import '@fontsource/dm-mono/latin-500.css'
 import { go as goRoute } from '../shared/routes'
 import { CustomEase, ScrollTrigger, gsap, useReducedMotion } from '../shared/motion'
+import { skipTo } from '../shared/a11y'
 import Legacy from '../shared/Legacy'
 import { DAYS, MONTHS, dow, today } from '../../lib/dates'
 import Overlay01 from './Overlay01'
@@ -38,6 +39,9 @@ export default function T01({ screen }) {
   const wipe = useRef(null)
   const busy = useRef(false)
   const menuBtn = useRef(null)
+  const wipeTl = useRef(null)
+  const menuOpen = useRef(false)
+  useLayoutEffect(() => { menuOpen.current = menu })
   const t = today()
 
   // Lenis ligado ao ticker do GSAP (um único relógio); desligado em reduced motion
@@ -45,6 +49,7 @@ export default function T01({ screen }) {
     if (reduce) return undefined
     const l = new Lenis({ lerp: 0.12, prevent: (node) => !!node.closest?.(PREVENT) })
     l.on('scroll', ScrollTrigger.update)
+    if (menuOpen.current) l.stop() // reduced motion desligado com o menu aberto: nasce parado
     const tick = (time) => l.raf(time * 1000)
     gsap.ticker.add(tick)
     lenis.current = l
@@ -82,7 +87,7 @@ export default function T01({ screen }) {
     if (reduce || !wipe.current) { goRoute({ tpl: '01', screen: to }); return }
     busy.current = true
     const el = wipe.current
-    gsap.timeline({ onComplete: () => { busy.current = false } })
+    wipeTl.current = gsap.timeline({ onComplete: () => { busy.current = false; wipeTl.current = null } })
       .set(el, { display: 'block', transformOrigin: '50% 100%', scaleY: 0 })
       .to(el, { scaleY: 1, duration: 0.4, ease: 't1-wipe' })
       .add(() => goRoute({ tpl: '01', screen: to }))
@@ -91,9 +96,12 @@ export default function T01({ screen }) {
       .set(el, { display: 'none' })
   }, [screen, reduce])
 
+  // saiu do template no meio do wipe (voltar, galeria): a timeline não pode trocar a rota depois
+  useEffect(() => () => { wipeTl.current?.kill(); wipeTl.current = null; busy.current = false }, [])
+
   return (
     <div className="t01">
-      <a className="t1-skip" href="#t1-main">Pular para o conteúdo</a>
+      <a className="t1-skip" href="#t1-main" onClick={skipTo('t1-main')}>Pular para o conteúdo</a>
       <header className="t1-bar">
         <button type="button" className="t1-word" onClick={() => go('home')} aria-label="Stoned Gym, início">
           Stoned <em>Gym</em>
@@ -101,7 +109,7 @@ export default function T01({ screen }) {
         <div className="t1-bar-r">
           <span className="t1-today">{DAYS[dow(t)]}, {t.getDate()} de {MONTHS[t.getMonth()].toLowerCase()}</span>
           <button
-            type="button" ref={menuBtn} className="t1-menubtn" aria-expanded={menu} aria-controls="t1-overlay"
+            type="button" ref={menuBtn} className="t1-menubtn" aria-expanded={menu} aria-controls={menu ? 't1-overlay' : undefined}
             onClick={() => setMenu(true)}
           >
             Menu <span aria-hidden="true" className="t1-burger"><i /><i /></span>
@@ -113,7 +121,8 @@ export default function T01({ screen }) {
           : screen === 'run' ? <Run01 reduce={reduce} />
           : <div className="t1-legacy"><Legacy screen={screen} go={go} /></div>}
       </main>
-      <Overlay01 open={menu} onClose={() => setMenu(false)} screen={screen} go={go} reduce={reduce} />
+      {/* key: cada abertura é um overlay novo (a prévia do item não sobra da vez anterior) */}
+      <Overlay01 key={menu ? 'aberto' : 'fechado'} open={menu} onClose={() => setMenu(false)} screen={screen} go={go} reduce={reduce} />
       <div className="t1-wipe" ref={wipe} aria-hidden="true" />
     </div>
   )

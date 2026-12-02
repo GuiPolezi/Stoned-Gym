@@ -16,7 +16,7 @@ import { routePath } from './route'
 
 const W = 1000, H = 260
 
-function Route({ s, goal, y, m, reduce }) {
+function Route({ s, goal, planned, y, m, reduce }) {
   const d = useMemo(() => routePath(y, m, W, H), [y, m])
   const path = useRef(null)
   const prog = useRef(null)
@@ -53,7 +53,7 @@ function Route({ s, goal, y, m, reduce }) {
 
   return (
     <figure className="t1-route" ref={fig}>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Percurso do mês: ${fmt(s.km, 1)} de ${fmt(goal, 0)} quilômetros`}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Percurso do mês: ${fmt(s.km, 1)} quilômetros` + (planned > 0 ? ` de ${fmt(planned, 0)} planejados` : '')}>
         <path d={d} ref={path} className="t1-route-base" />
         <path d={d} ref={prog} className="t1-route-run" />
         {marks.map((p) => (
@@ -62,7 +62,7 @@ function Route({ s, goal, y, m, reduce }) {
             <text y="-12" textAnchor="middle">{p.label}</text>
           </g>
         ))}
-        <text x={W - 40} y={24} textAnchor="end" className="t1-route-goal">meta · {fmt(goal, 0)} km</text>
+        <text x={W - 40} y={24} textAnchor="end" className="t1-route-goal">{planned > 0 ? `meta · ${fmt(planned, 0)} km` : 'sem meta no plano'}</text>
       </svg>
       <figcaption><span className="t1-label">Fig. 1</span> O percurso do mês. Cada ponto é uma corrida; o traço chega até onde os seus quilômetros levaram.</figcaption>
     </figure>
@@ -75,7 +75,7 @@ export default function Run01({ reduce }) {
   const [ym, setYm] = useState({ y: t.getFullYear(), m: t.getMonth() })
   const s = useMemo(() => runMonth(data, ym.y, ym.m), [data, ym])
   const prev = useMemo(() => { const d = new Date(ym.y, ym.m - 1, 1); return runMonth(data, d.getFullYear(), d.getMonth()) }, [data, ym])
-  const goal = Math.max(s.plannedKm, s.km, 1)
+  const goal = Math.max(s.plannedKm, s.km, 1) // só para a escala do traço; o texto mostra a meta real
   const delta = s.best && prev.best ? s.best.v - prev.best.v : null
   const preds = s.best ? [[5, '5 km'], [10, '10 km'], [21.0975, 'Meia maratona'], [42.195, 'Maratona']].map(([d, l]) => ({ l, d, t: riegel(s.best.run.distance, s.best.run.minutes, d) })) : []
   const maxWeek = Math.max(1, ...s.weeks.map((w) => w.value))
@@ -114,7 +114,7 @@ export default function Run01({ reduce }) {
               {!isNow && <button type="button" className="t1-link" onClick={() => shift(1)}>próximo mês →</button>}
             </span>
           </div>
-          <h1 className="t1-h1" key={ym.y * 12 + ym.m}><em>{fmt(s.km, 1)} km</em> de {fmt(goal, 0)}.</h1>
+          <h1 className="t1-h1" key={ym.y * 12 + ym.m}><em>{fmt(s.km, 1)} km</em>{s.plannedKm > 0 ? <> de {fmt(s.plannedKm, 0)}</> : null}.</h1>
           <p className="t1-lead">
             {s.runs.length
               ? <>{s.runs.length} {s.runs.length === 1 ? 'corrida' : 'corridas'} em {mon}, a maior com <b>{fmt(s.longest, 1)} km</b>, num pace médio de <b>{paceStr(s.pace)}/km</b>.</>
@@ -123,7 +123,7 @@ export default function Run01({ reduce }) {
         </div>
       </header>
 
-      <Route s={s} goal={goal} y={ym.y} m={ym.m} reduce={reduce} />
+      <Route s={s} goal={goal} planned={s.plannedKm} y={ym.y} m={ym.m} reduce={reduce} />
 
       <section className="t1-chapter" aria-labelledby="t1-r1">
         <p className="t1-num" data-rise aria-hidden="true">I</p>

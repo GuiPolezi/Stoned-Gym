@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useStore } from '../../store'
 import { go as goRoute } from '../shared/routes'
 import { gsap, CustomEase, useReducedMotion } from '../shared/motion'
-import { scrollToSection } from '../shared/a11y'
+import { scrollToSection, skipTo } from '../shared/a11y'
 import Legacy from '../shared/Legacy'
 import Nav05 from './Nav05'
 import Home05 from './Home05'
@@ -74,7 +74,7 @@ export default function T05({ screen }) {
 
   return (
     <div className="t05">
-      <a className="t5-skip" href="#t5-main">Pular para o conteúdo</a>
+      <a className="t5-skip" href="#t5-main" onClick={skipTo('t5-main')}>Pular para o conteúdo</a>
       <Nav05 screen={screen} section={section} go={go} sections={SECTIONS} />
       <main id="t5-main" ref={main} tabIndex={-1} className="t5-main">
         {screen === 'home' ? <Home05 go={go} reduce={reduce} />
