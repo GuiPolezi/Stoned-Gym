@@ -101,8 +101,9 @@
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
 }
-.t03 h1, .t03 h2, .t03 h3 { font-family: inherit; font-weight: 500; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
-.t03 p { margin: 0; }
+.t03 h1, .t03 h2, .t03 h3 { font-family: inherit; font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
+/* zerar margens sem especificidade: as classes do template e das telas atuais (Legacy) mandam */
+:where(.t03) :is(h1, h2, h3, p) { margin: 0; }
 /* :where: o anel segue o raio de cada componente (avatar redondo, pílula, botões de 12 px) */
 :where(.t03) :focus-visible { outline: 2px solid var(--t3-moss); outline-offset: 2px; }
 :where(.t03) button { font: inherit; color: inherit; } /* :where: não vence as classes dos botões */
