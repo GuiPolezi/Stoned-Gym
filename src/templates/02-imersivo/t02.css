@@ -307,12 +307,15 @@
 
 /* ---------- responsivo ---------- */
 @media (max-width: 1100px) {
+  /* aqui o HUD passa sobre o corpo: véu uniforme e cinza mais claro. Pior caso (texto cinza sobre
+     músculo dourado aceso sob o véu de 0,75): ~5,5:1 */
+  .t2-fog { background: linear-gradient(0deg, rgba(3, 7, 10, 0.92) 0%, rgba(3, 7, 10, 0.75) 30%); }
+  .t02 { --t2-gray: #a3b5b2; }
   .t2-home, .t2-run { grid-template-columns: minmax(0, 480px) 1fr; grid-template-areas: 'l .' 'r .'; }
   .t2-home .t2-hud-r, .t2-run .t2-hud-r { align-self: start; max-width: 360px; }
   .t2-read { grid-template-columns: repeat(2, minmax(0, auto)); }
 }
 @media (max-width: 860px) {
-  .t2-fog { background: linear-gradient(0deg, rgba(3, 7, 10, 0.92) 0%, rgba(3, 7, 10, 0.55) 45%, rgba(3, 7, 10, 0.3) 100%); }
   .t2-home, .t2-run { display: block; }
   .t2-page { padding: 88px 16px 120px; }
   .t2-hud-r { margin-top: 40px; max-width: none; }
