@@ -93,10 +93,11 @@ const NO_STATUS = {} // constante: um {} novo a cada render reaplicaria o estado
 const LAYERS = [['sup', 'Superf.', 'Músculos superficiais'], ['deep', 'Prof.', 'Músculos profundos'], ['tendon', 'Tendões', 'Tendões e aponeuroses']]
 const ALL_LAYERS = { sup: true, deep: true, tendon: true }
 
-export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPlan, height = 520 }) {
+export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPlan, height = 520, sex = 'm' }) {
   const wrap = useRef(null)
   const api = useRef(null)
   const statusRef = useRef(status)
+  const sexRef = useRef(sex) // o modelo anatômico chega depois e aplica o sexo atual
   const [hover, setHover] = useState(null)
   const [view, setView] = useState('front')
   const [load, setLoad] = useState({ state: 'loading', pct: 0 })
@@ -154,6 +155,7 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
     const lighting = setupLighting(scene, renderer)
     lighting.set(false)
     let modes = null // troca Raio-X ↔ Anatômico, criada quando o modelo chega
+    let anat = null // modelo anatômico carregado (troca de sexo)
 
     // plataforma
     const ringMat = xray('#7fdcff', { power: 0.5, base: 0.2, intensity: 0.25 })
@@ -287,6 +289,8 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       },
     }).then((a) => {
       if (ac.signal.aborted) { disposeAnatomy(a.root); return }
+      anat = a
+      const top = a.setSex(sexRef.current) // antes das camadas: as mamas entram nas listas
       Object.assign(body, {
         root: a.root, groups: a.groups, pickables: a.pickables, meshes: a.meshes, tone: 'anatomy',
         fleshGroups: a.fleshGroups, fleshMats: a.fleshMats, fleshRoot: a.fleshRoot,
@@ -295,6 +299,7 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       picking.setLayers(layersRef.current)
       applyAll(body, statusRef.current, 0)
       scene.add(a.root)
+      // a varredura parte do topo do corpo masculino (o mais alto): cobre os dois sexos
       modes = createModeSwitch({ renderer, scene, bloom, lighting, anatomy: a, span: a.top + HEAD, onChange: setMode })
       // preferência salva: entra no Anatômico depois da animação de entrada, se o usuário
       // não tiver escolhido outra coisa nesse meio-tempo
@@ -314,7 +319,7 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       a.root.scale.setScalar(0.001)
       gsap.to(a.root.scale, { x: 1, y: 1, z: 1, duration: 1.2, ease: 'expo.out', delay: 0.2 })
       // reenquadra para a altura do modelo anatômico
-      span = a.top + HEAD
+      span = top + HEAD
       animateFrame(frameFor(), 1)
       setLoad({ state: 'ready', pct: 100 })
     }, (err) => {
@@ -357,6 +362,13 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       select: picking.select,
       setLayers: picking.setLayers,
       setPaint: (p) => { body.paint = p; applyAll(body, statusRef.current, 0.6) },
+      // corpo feminino/masculino sem recarregar o .glb: deforma, refaz as camadas e reenquadra
+      setSex: (s) => {
+        if (!anat) return
+        span = anat.setSex(s) + HEAD
+        picking.setLayers(layersRef.current)
+        animateFrame(frameFor(), 0.8)
+      },
     }
     // só em desenvolvimento: testar estados e vazamento de GPU pelo console, sem mexer nos dados
     if (import.meta.env.DEV) {
@@ -393,6 +405,13 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       api.current = null
     }
   }, [])
+
+  // troca o corpo quando o sexo do perfil muda
+  useEffect(() => {
+    if (sexRef.current === sex) return
+    sexRef.current = sex
+    api.current?.setSex(sex)
+  }, [sex])
 
   // aplica estados musculares
   useEffect(() => {

@@ -49,10 +49,13 @@ export function buildEyes(meshes) {
   const out = { xray: [], mats: [], fleshMats: [] }
   for (const side of ['L', 'R']) {
     const lid = meshes.find((m) => m.userData.part === 'Orbicular do olho (parte palpebral)' && m.userData.side === side)
-    if (!lid) return null
+    if (!lid) {
+      console.warn('[Body3D] pálpebra não encontrada no modelo: rosto sem olhos')
+      return null
+    }
     const box = new THREE.Box3().setFromObject(lid)
     const c = box.getCenter(new THREE.Vector3())
-    c.z = box.max.z - R * 1.05 // córnea logo atrás da frente das pálpebras
+    c.z = box.max.z - R * 1.05 // córnea logo atrás da frente das pálpebras (rosto voltado para +z)
     const e = eyeAt(c)
     e.xrayEye.userData = { layer: 'sup', twin: e.fleshEye, eye: true }
     e.xrayEye.renderOrder = 1

@@ -50,7 +50,7 @@ npm run build:anatomy  # regenera public/models/anatomy.glb a partir do Z-Anatom
 ```
 
 O build em **arquivo único** existe porque o app foi publicado como *artifact* do Claude (página hospedada em claude.ai). Se o projeto passar a ser hospedado normalmente (Vercel, Netlify, etc.), o `viteSingleFile()` em `vite.config.js` pode ser removido.
-A exceção é o modelo 3D: `public/models/anatomy.glb` (~1,1 MB) é copiado para `dist/models/` e baixado pela URL relativa `models/anatomy.glb` — publique a pasta `dist/` inteira, não só o `index.html`.
+A exceção é o modelo 3D: `public/models/anatomy.glb` (~1,4 MB) é copiado para `dist/models/` e baixado pela URL relativa `models/anatomy.glb` — publique a pasta `dist/` inteira, não só o `index.html`.
 
 Fontes são self-hosted via `@fontsource` (subset `latin-*`): **Unbounded** (display), **Manrope** (texto), **JetBrains Mono** (números/rótulos técnicos).
 
@@ -81,6 +81,7 @@ src/
 │   │   ├── xray.js          # ShaderMaterial raio-x (fresnel, varredura, pulso, fibras, uClip)
 │   │   ├── flesh.js         # modo Anatômico: luz/environment, cor por estado, varredura da troca de modo
 │   │   ├── picking.js       # hover, clique/toque sem arrastar, camadas visíveis, alvos do contorno
+│   │   ├── female.js        # corpo feminino: deformação por altura, braços pelo eixo, mamas (tecido, não músculo)
 │   │   ├── eyes.js          # olhos procedurais nas órbitas (raio-x: globo + íris em anel; anatômico: esclera/íris/pupila)
 │   │   ├── heat.js          # mapa de calor por séries da semana (cor + gradiente CSS)
 │   │   └── MuscleCard.jsx   # card do músculo selecionado (estado + exercícios do plano)
@@ -199,10 +200,11 @@ Chaves: `chest, shoulders, biceps, triceps, forearms, abs, obliques, traps, lats
 ## 6. Componentes principais
 
 ### Body3D (`components/Body3D.jsx` + `components/body3d/`)
-Props: `status` (`muscleStatus`), `exercises` (`exercisesByMuscle`), `onPlan` (abre Treinos), `height`. A Home importa com `lazy()`: Three.js só carrega quando a Home abre.
+Props: `status` (`muscleStatus`), `exercises` (`exercisesByMuscle`), `onPlan` (abre Treinos), `height`, `sex` (`'m'|'f'`, do perfil). A Home importa com `lazy()`: Three.js só carrega quando a Home abre.
 - **Modelo**: músculos individuais do **Z-Anatomy** (CC BY-SA 4.0, derivado do BodyParts3D) em `public/models/anatomy.glb` — ~215 meshes (incluindo ~50 músculos da face e do pescoço, `HEAD_MAP`, todos `neutral`), ~280 mil triângulos, quantizado (`KHR_mesh_quantization`) e comprimido com meshopt (`MeshoptDecoder`). Gerado por `scripts/build-anatomy.mjs` (FBX em commit fixo + SHA-256, cache em `scripts/.cache/`, fora do git). Cada nó traz em `extras` → `userData`: `muscle` (chave de `MUSCLES`, `'neutral'` = fora dos grupos, `'tendon'`), `part` (nome PT-BR), `side` (`L`/`R`), `layer` (`sup`/`deep`/`tendon`), `axis` (eixo das fibras). Créditos em `public/models/ATTRIBUTION.md` e no Perfil ("Como calculamos").
 - **Topologia**: o lado esquerdo do Z-Anatomy é o direito espelhado. O pipeline (`fixWinding`) e o `fixTopology` de `anatomy.js` (na carga) dão a cada malha um índice **próprio** (o `computeBoundsTree` reordena o índice no lugar; índice compartilhado corrompe a BVH da outra malha) e viram os triângulos de malhas com volume negativo. Sem isso o hover atravessa os músculos de um dos lados.
 - **Rosto**: músculos faciais reais do Z-Anatomy (camada `sup`, fora dos 15 grupos) + olhos procedurais (`eyes.js`, posicionados pela parte palpebral do orbicular do olho). Os olhos entram em `meshes` (seguem a camada superficial), não são selecionáveis, e seus materiais realistas vão em `fleshExtra` (só para o corte da varredura).
+- **Corpo feminino** (`female.js`, preparado no `loadAnatomy` em espaço do modelo): `a.setSex('f'|'m')` deforma as posições (viram Float32; o original fica guardado) → normais → BVH de novo, e devolve o topo do corpo para o enquadramento. Altura × 0,93, perfil de largura por altura (`SX`: ombros/cintura estreitos, quadril largo, volta a 1 no joelho); tronco escala em x limitado a `|x| ≤ E` e o braço inteiro só se desloca com o ombro e afina em torno do eixo (centroides por faixa de altura), para não entortar. Mamas: volume aproximado sobre o peitoral maior, `neutral`/`sup`, selecionáveis como "Mama (tecido mamário)"; ficam sempre na árvore (o dispose as alcança) e só entram em `meshes`/`pickables` no feminino. Trocar o sexo no Perfil troca o corpo sem recarregar o `.glb` (~250 ms); o procedural do carregamento é sempre masculino.
 - **Carregamento**: o corpo **procedural** (`procedural.js`) aparece na hora; quando o `.glb` chega (progresso real por `Content-Length`), o procedural some e o anatômico cresce. Se o download falhar, o procedural fica ("modo simplificado"). O fetch é cancelado com `AbortController` no unmount.
 - **Dois modos por mesh**: material raio-x (`xray.js`: fresnel + varredura `uScanY` + pulso + hover + estrias de fibra `uPerp`/`uFiber` + corte `uClip`, `AdditiveBlending`, `depthWrite: false`) e um **gêmeo** `MeshPhysicalMaterial` (carne, tendões marfim) que compartilha a geometria e o BVH (`mesh.userData.twin`). Troca Raio-X ↔ Anatômico com uma linha de varredura (`createModeSwitch` em `flesh.js`: plano de clipping no realista, `uClip` no raio-x; inverte sem salto se clicar no meio). Preferência em `localStorage` `sg:body3d-mode` (por dispositivo). O Anatômico liga `RoomEnvironment` + luz key/rim e tone mapping ACES; o bloom muda por modo.
 - **Estado**: `applyAll` → uniforms do raio-x (`TONE` por corpo, para a mistura aditiva não estourar no bloom) + `userData` dos gêmeos (`week/hot/amount/heat/heatMix`), pintados a cada quadro por `paintFlesh`. **Estado | Volume**: no Volume a cor vem de `heatColor(séries da semana)` (frio → lime na faixa 10–20 → âmbar/vermelho), com legenda em gradiente.

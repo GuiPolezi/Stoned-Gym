@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from 'three-mesh-bvh'
 import { xray, perpOf } from './xray'
 import { buildEyes } from './eyes'
+import { prepareFemale } from './female'
 
 // BVH: raycast do hover em ~280 mil triângulos sem travar o ponteiro
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree
@@ -106,7 +107,8 @@ function fixTopology(meshes) {
 /**
  * Carrega o corpo anatômico (músculos individuais do Z-Anatomy) nos dois modos:
  * raio-x (ShaderMaterial aditivo) e anatômico (MeshPhysicalMaterial), com a mesma geometria.
- * Retorna { root, xrayRoot, fleshRoot, meshes, groups, fleshGroups, pickables, mats, fleshMats, fleshExtra, top }.
+ * Retorna { root, xrayRoot, fleshRoot, meshes, groups, fleshGroups, pickables, mats, fleshMats, fleshExtra,
+ * top, setSex }. setSex('f' | 'm') deforma o corpo (feminino) ou volta ao original e devolve o topo.
  */
 export async function loadAnatomy({ signal, onProgress } = {}) {
   const buf = await download(MODEL_URL, { signal, onProgress })
@@ -163,13 +165,27 @@ export async function loadAnatomy({ signal, onProgress } = {}) {
     for (const e of eyes.xray) { xrayRoot.add(e); fleshRoot.add(e.userData.twin) }
     mats.push(...eyes.mats)
   }
+  const all = eyes ? [...meshes, ...eyes.xray] : [...meshes] // camadas: músculos + olhos (+ mamas)
+  // corpo feminino: matrixWorld ainda em espaço do modelo (xrayRoot sem pai)
+  const female = prepareFemale({ meshes, eyes: eyes?.xray, xrayRoot, fleshRoot, mats, fleshMats })
+  const setSex = (sex) => {
+    const top = female.apply(sex)
+    // mamas só existem para as camadas e o raycast no corpo feminino
+    for (const b of female.breasts) {
+      for (const list of [all, pickables]) {
+        const i = list.indexOf(b)
+        if (sex === 'f' && i < 0) list.push(b)
+        if (sex !== 'f' && i >= 0) list.splice(i, 1)
+      }
+    }
+    return top
+  }
   const root = new THREE.Group()
   root.add(xrayRoot, fleshRoot)
   fleshRoot.visible = false
   return {
     root, xrayRoot, fleshRoot, groups, fleshGroups, pickables, mats, fleshMats, fleshExtra,
-    meshes: eyes ? [...meshes, ...eyes.xray] : meshes, // camadas: músculos + olhos
-    top: box.max.y,
+    meshes: all, top: box.max.y, setSex,
   }
 }
 

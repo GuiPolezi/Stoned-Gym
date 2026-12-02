@@ -19,4 +19,8 @@ mudança de escala (cm → m), reposicionamento, simplificação da malha (mesho
 quantização e compressão meshopt, remoção de normais/UVs, nomes de nós e metadados
 (grupo muscular, nome em português, camada, eixo principal). Gerado por `scripts/build-anatomy.mjs`.
 
+No aplicativo, o corpo feminino é o mesmo modelo deformado em tempo de execução
+(`src/components/body3d/female.js`: proporções e volume mamário aproximado) — também uma
+modificação sob esta licença.
+
 O restante do código do Stoned Gym não é coberto por esta licença.

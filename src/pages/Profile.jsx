@@ -172,7 +172,7 @@ export default function Profile({ onboarding, onDone }) {
               <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noreferrer">BodyParts3D ↗</a>{' '}
               © The Database Center for Life Science. Licença{' '}
               <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0 ↗</a>.
-              Modificado: seleção dos músculos, simplificação da malha e conversão para glTF.
+              Modificado: seleção dos músculos, simplificação da malha, conversão para glTF e deformação para o corpo feminino.
             </p>
           </div>
           {!onboarding && (

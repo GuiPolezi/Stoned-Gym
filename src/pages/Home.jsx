@@ -47,7 +47,7 @@ export default function Home({ go }) {
       <section className="home-hero">
         <div className="hero-body reveal">
           <Suspense fallback={<div className="body3d" style={{ height: 560 }} />}>
-            <Body3D status={status} exercises={exercises} onPlan={() => go('gym')} height={560} />
+            <Body3D status={status} exercises={exercises} sex={data.profile.sex} onPlan={() => go('gym')} height={560} />
           </Suspense>
         </div>
         <div className="hero-side">
