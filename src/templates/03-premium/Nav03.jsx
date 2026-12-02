@@ -42,13 +42,19 @@ export default function Nav03({ screen, go, reduce }) {
     return () => tw.progress(1).kill()
   }, [screen])
 
-  // some ao descer, volta ao subir (limiar de 6 px contra tremor do trackpad)
+  // o listener de rolagem é criado uma vez: lê o menu por ref
+  const menuOpen = useRef(menu)
+  useLayoutEffect(() => { menuOpen.current = menu }, [menu])
+
+  // some ao descer, volta ao subir (limiar de 6 px contra tremor do trackpad);
+  // com foco dentro da pílula (ou menu aberto) ela fica, para o foco nunca sumir da tela
   useEffect(() => {
     let last = window.scrollY
     const onScroll = () => {
       const y = window.scrollY
       if (Math.abs(y - last) < 6) return
-      setHidden(y > last && y > 120)
+      const keep = menuOpen.current || pill.current?.contains(document.activeElement)
+      setHidden(!keep && y > last && y > 120)
       last = y
     }
     window.addEventListener('scroll', onScroll, { passive: true })
