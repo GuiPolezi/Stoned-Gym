@@ -66,7 +66,7 @@ function Account({ reduce }) {
   const name = data.profile.name || user
   return (
     <div className="t5-account">
-      <button ref={btn} type="button" className="t5-avatar" aria-expanded={open} aria-controls="t5-account" onClick={() => setOpen((v) => !v)}>
+      <button ref={btn} type="button" className="t5-avatar" aria-expanded={open} aria-controls={open ? 't5-account' : undefined} onClick={() => setOpen((v) => !v)}>
         <i aria-hidden="true">{name[0]?.toUpperCase()}</i>
         <span className="t5-sr">Conta de {name}</span>
         <Icon name="chev" size={14} className="t5-caret" />
@@ -88,14 +88,26 @@ function Account({ reduce }) {
 function Sheet({ open, onClose, screen, go, sections, blocks }) {
   const ref = useRef(null)
   const [exp, setExp] = useState(screen)
-  useFocusTrap(ref, open, onClose)
+  // antes do useFocusTrap: a limpeza tira o inert antes de o foco voltar ao botão Menu
   // a página por trás não rola enquanto a folha está aberta
   useEffect(() => {
     if (!open) return undefined
     const html = document.documentElement, prev = html.style.overflow
     html.style.overflow = 'hidden'
-    return () => { html.style.overflow = prev }
-  }, [open])
+    // o resto do template fica inerte (aria-modal sozinho não impede foco/leitura por trás)
+    const behind = [...(ref.current?.parentElement?.children || [])].filter((n) => n !== ref.current)
+    behind.forEach((n) => { n.inert = true })
+    // janela virou desktop (a barra mostra o menu de novo): fecha a folha
+    const mq = window.matchMedia('(min-width: 861px)')
+    const onMq = (e) => { if (e.matches) onClose() }
+    mq.addEventListener('change', onMq)
+    return () => {
+      html.style.overflow = prev
+      behind.forEach((n) => { n.inert = false })
+      mq.removeEventListener('change', onMq)
+    }
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps -- onClose estável o bastante
+  useFocusTrap(ref, open, onClose)
   if (!open) return null
   const pick = (k, sec, opts) => { onClose(); go(k, sec, opts) }
   return (
@@ -148,6 +160,7 @@ export default function Nav05({ screen, section, go, sections }) {
   const dropRef = useRef(null)
   const caretRefs = useRef({})
   const hoverT = useRef(0)
+  const byHover = useRef(false) // aberto pelo hover: o primeiro clique no caret mantém aberto
   useDismiss(dropRef, !!open, () => setOpen(null), () => caretRefs.current[open])
 
   // indicador do item ativo: desliza só com transform (x + scaleX), 240 ms
@@ -174,7 +187,7 @@ export default function Nav05({ screen, section, go, sections }) {
   }, [screen, reduce])
 
   const fine = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches
-  const enter = (k) => { if (!fine() || !DROPDOWN.has(k)) return; clearTimeout(hoverT.current); hoverT.current = setTimeout(() => setOpen(k), 80) }
+  const enter = (k) => { if (!fine() || !DROPDOWN.has(k)) return; clearTimeout(hoverT.current); hoverT.current = setTimeout(() => { byHover.current = true; setOpen(k) }, 80) }
   const leave = () => { if (!fine()) return; clearTimeout(hoverT.current); hoverT.current = setTimeout(() => setOpen(null), 160) }
   const subs = sections[screen]
 
@@ -193,9 +206,9 @@ export default function Nav05({ screen, section, go, sections }) {
                 {DROPDOWN.has(k) && (
                   <button
                     type="button" className="t5-caretbtn" ref={(el) => { caretRefs.current[k] = el }}
-                    aria-expanded={open === k} aria-controls={'t5-drop-' + k} aria-label={'Seções de ' + label}
-                    onClick={() => setOpen(open === k ? null : k)}
-                    onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(k); requestAnimationFrame(() => document.querySelector(`#t5-drop-${k} button`)?.focus()) } }}
+                    aria-expanded={open === k} aria-controls={open === k ? 't5-drop-' + k : undefined} aria-label={'Seções de ' + label}
+                    onClick={() => { const keep = open === k && byHover.current; byHover.current = false; setOpen(open === k && !keep ? null : k) }}
+                    onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); byHover.current = false; setOpen(k); requestAnimationFrame(() => document.querySelector(`#t5-drop-${k} button`)?.focus()) } }}
                   >
                     <Icon name="chev" size={14} className="t5-caret" />
                   </button>

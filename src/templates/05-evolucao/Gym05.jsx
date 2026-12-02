@@ -45,19 +45,29 @@ function BlockForm({ initial, onSave, onClose }) {
 function BlockTabs({ blocks, sel, defaultId, onSel, onNew, reduce }) {
   const list = useRef(null)
   const bar = useRef(null)
+  const names = blocks.map((b) => b.name).join('|') // renomear muda a largura da aba
   useLayoutEffect(() => {
-    const tab = list.current?.querySelector('[aria-selected="true"]')
     const b = bar.current
-    if (!tab || !b) return undefined
-    const tw = gsap.to(b, { x: tab.offsetLeft, y: tab.offsetTop + tab.offsetHeight - 2, scaleX: tab.offsetWidth / 100, opacity: 1, duration: reduce || !b.dataset.ready ? 0 : 0.24, ease: 't5-move' })
+    if (!b) return undefined
+    let tw = null
+    const place = (dur) => {
+      const tab = list.current?.querySelector('[aria-selected="true"]')
+      if (!tab) return
+      tw?.kill()
+      tw = gsap.to(b, { x: tab.offsetLeft, y: tab.offsetTop + tab.offsetHeight - 2, scaleX: tab.offsetWidth / 100, opacity: 1, duration: dur, ease: 't5-move' })
+    }
+    place(reduce || !b.dataset.ready ? 0 : 0.24)
     b.dataset.ready = '1'
-    return () => tw.kill()
-  }, [sel, blocks.length, reduce])
+    const onResize = () => place(0)
+    window.addEventListener('resize', onResize)
+    return () => { tw?.kill(); window.removeEventListener('resize', onResize) }
+  }, [sel, names, reduce])
   const onKey = (e, i) => {
-    const n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-    if (!n) return
+    const L = blocks.length
+    const to = { ArrowRight: (i + 1) % L, ArrowLeft: (i - 1 + L) % L, Home: 0, End: L - 1 }[e.key]
+    if (to == null) return
     e.preventDefault()
-    const next = blocks[(i + n + blocks.length) % blocks.length]
+    const next = blocks[to]
     onSel(next.id)
     requestAnimationFrame(() => list.current?.querySelector(`[data-id="${next.id}"]`)?.focus())
   }

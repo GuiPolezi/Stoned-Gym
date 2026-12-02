@@ -498,6 +498,8 @@ export default function Body3D({
     setMode('xray')
     setHover(null)
     setSel(null)
+    setPaint('state') // a cena nova nasce em Estado e de frente: o HUD acompanha
+    setView('front')
     setGen((g) => g + 1)
   }
 

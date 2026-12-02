@@ -41,11 +41,18 @@ export function useDismiss(ref, open, onClose, button) {
     const btn = () => (typeof button === 'function' ? button() : button?.current)
     const onDown = (e) => { if (!ref.current?.contains(e.target) && !btn()?.contains(e.target)) onClose() }
     const onKey = (e) => { if (e.key === 'Escape') { onClose(); btn()?.focus() } }
+    // Tab para fora do painel e do botão também fecha (relatedTarget = quem recebe o foco)
+    const onFocusOut = (e) => {
+      const to = e.relatedTarget
+      if (to && !ref.current?.contains(to) && !btn()?.contains(to)) onClose()
+    }
     document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey)
+    document.addEventListener('focusout', onFocusOut)
     return () => {
       document.removeEventListener('pointerdown', onDown)
       document.removeEventListener('keydown', onKey)
+      document.removeEventListener('focusout', onFocusOut)
     }
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 }
