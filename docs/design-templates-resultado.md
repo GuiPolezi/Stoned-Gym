@@ -26,7 +26,7 @@
 | CSS (gzip) | 14,6 KB (4,0) | 14,2 KB (4,1) | 15,1 KB (4,2) | 17,9 KB (4,4) | 15,6 KB (3,7) |
 | Deps novas | 3 fontes + Lenis | 3 fontes | 1 fonte | 2 fontes | nenhuma |
 | GPU montado → desmontado | 235/15 → 0/1 | 227/13 → 0/0 | 235/15 → 0/1 | 227/15 → 0/1 (+ canvas do shader da Home) | 235/15 → 0/1 |
-| Revisão independente | APPROVE (`d441179`) | ver abaixo | APPROVE (`45c9720`; `ebf6ec0` revisado com o T04) | APPROVE (`ccf5a7c`); correções aprovadas na revisão nº 2 do T02 | APPROVE (`6ae5872`) |
+| Revisão independente | APPROVE (`d441179`) | APPROVE (`6fb562e`, 3ª rodada) | APPROVE (`45c9720`; `ebf6ec0` revisado com o T04) | APPROVE (`ccf5a7c`); correções aprovadas na revisão nº 2 do T02 | APPROVE (`6ae5872`) |
 
 Compartilhado por todos: Body3D 60 KB, modelo/anatomia 761 KB (197 KB gzip) e telas atuais (Legacy) 84 KB, cada um em chunk próprio. GPU = geometrias/texturas no `renderer.info`. A textura que sobra é o DFG_LUT global do three, não é vazamento. O build de produção (`dist/index.html`, 1.637,19 KB) não inclui nada dos templates.
 
@@ -76,13 +76,13 @@ Nenhum chega a um SOTD (≥ 8) sem fotografia/ilustração própria e sem um pas
 |---|---|---|---|
 | 1 | `093508b` | REQUEST_CHANGES (0 HIGH, 1 MEDIUM, 3 LOW) | Todos corrigidos: `3c44e84`, `b1b9ce1`, `4e4721a`, `934508a` |
 | 2 | `934508a` | REQUEST_CHANGES (1 HIGH: tokens claros do app vazando nas telas atuais) | HIGH, os 2 MEDIUM e 5 LOW corrigidos: `d8afee1` a `6fb562e`. As 3 correções do T04 foram aprovadas nesta rodada |
-| 3 | HEAD | *em andamento* | — |
+| 3 | `6fb562e` | **APPROVE** (0 CRITICAL/HIGH, 2 LOW registrados abaixo) | — |
 
 ## Limitações conhecidas
 
 - **Todos:** as telas que um template não redesenhou abrem como Legacy (a tela atual dentro do shell, com aviso). O `Modal` de produção não devolve o foco ao fechar.
 - **T01:** `.t1-pv-base` usa cor fixa; o comentário de `t01.css:74` arredonda um valor.
-- **T02:** escuro fixo por conceito. Em reduced motion, rolar o trilho de Treinos ainda move a câmera em saltos, porque é movimento disparado pelo usuário. A primeira ida à estação das telas atuais pode dar um quadro longo (compilação de shader). As regras de sombra do tema claro do app (`styles.css:556-568`) continuam valendo dentro do T02; elas são sutis, mas não foram ajustadas.
+- **T02:** escuro fixo por conceito. Em reduced motion, rolar o trilho de Treinos ainda move a câmera em saltos, porque é movimento disparado pelo usuário. A primeira ida à estação das telas atuais pode dar um quadro longo (compilação de shader). As regras de sombra do tema claro do app (`styles.css:556-568`) continuam valendo dentro do T02; elas são sutis, mas não foram ajustadas. Da 3ª revisão: se o dock mudar de largura durante os 0,5 s do tween do ponto (girar o aparelho, por exemplo), o ponto fica desalinhado até a próxima troca de rota ou resize (`Dock02.jsx:42`). Em reduced motion, `setRun` pede um redesenho a mais (`world.js:355`), o que é inofensivo.
 - **T03:** o bloom do 3D não desliga na folha.
 - **T04:** Esc dentro do corpo em tela cheia fecha o overlay direto.
 - **T05 / produção:** "de 0 km" em `Home05.jsx:126` e `src/pages/Home.jsx:78` quando não há corrida no plano; vídeo enviado no formulário vai para o IndexedDB mesmo sem salvar o exercício.
