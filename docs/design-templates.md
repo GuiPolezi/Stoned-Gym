@@ -1,6 +1,10 @@
 # 5 templates de design — plano (checkpoint da Fase 2)
 
-> **STATUS: PLANO — aguardando aprovação. Nenhum código de template foi escrito.**
+> **STATUS: APROVADO (02/12/2026).** Decisões:
+> - **D1:** baixar `taste-skill-classics`. O download pela sessão foi bloqueado pela permissão de rede; aguardando o usuário rodar o clone. T03 e T04 ficam para depois disso.
+> - **D2:** Lenis só no T01.
+> - **D3:** mudanças aditivas na produção liberadas.
+> - **D4:** dados do usuário logado, com escrita só em memória.
 > Base: [`design-audit.md`](design-audit.md) (mapa de skills e auditoria). Depois da implementação, este arquivo recebe as notas de validação, as screenshots, a tabela comparativa e a recomendação.
 
 ---
