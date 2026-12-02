@@ -47,13 +47,14 @@ export default function Nav03({ screen, go, reduce }) {
   useLayoutEffect(() => { menuOpen.current = menu }, [menu])
 
   // some ao descer, volta ao subir (limiar de 6 px contra tremor do trackpad);
-  // com foco dentro da pílula (ou menu aberto) ela fica, para o foco nunca sumir da tela
+  // com foco de teclado dentro da pílula (ou menu aberto) ela fica, para o foco nunca sumir da tela
   useEffect(() => {
     let last = window.scrollY
     const onScroll = () => {
       const y = window.scrollY
       if (Math.abs(y - last) < 6) return
-      const keep = menuOpen.current || pill.current?.contains(document.activeElement)
+      // só o foco de teclado segura a pílula: depois de um clique o botão fica focado e ela pode sumir
+      const keep = menuOpen.current || !!pill.current?.matches(':has(:focus-visible)')
       setHidden(!keep && y > last && y > 120)
       last = y
     }
