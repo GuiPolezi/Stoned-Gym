@@ -140,7 +140,7 @@ export default function Home03({ go, reduce }) {
     <article className="t3-page" ref={ref}>
       <section className="t3-hero" aria-labelledby="t3-h1">
         <p className="t3-kicker" data-enter-item>
-          Bloco {gb?.name?.toLowerCase()}, semana {weekOfMonth(t)} de {MONTHS[t.getMonth()].toLowerCase()}
+          {gb?.name ? `Bloco ${gb.name.toLowerCase()}, semana` : 'Semana'} {weekOfMonth(t)} de {MONTHS[t.getMonth()].toLowerCase()}
         </p>
         <h1 id="t3-h1" className="t3-h1">
           <span className="t3-line"><span className="t3-line-in">{s.l1}</span></span>
@@ -223,7 +223,7 @@ export default function Home03({ go, reduce }) {
       <section className="t3-sec" aria-labelledby="t3-month">
         <h2 id="t3-month">{MONTHS[t.getMonth()]} até agora</h2>
         <dl className="t3-figs">
-          <div><dt>Treinos</dt><dd>{gm.count}<small> de {gm.planned}</small></dd></div>
+          <div><dt>Treinos</dt><dd>{gm.count}<small>{gm.planned > 0 ? ` de ${gm.planned}` : ' · sem plano'}</small></dd></div>
           <div><dt>Corrida</dt><dd>{fmt(rm.km, 1)}<small> km</small></dd></div>
           <div><dt>Calorias estimadas</dt><dd>{fmt(gm.kcal + rm.kcal)}<small> kcal</small></dd></div>
           <div><dt>Sequência</dt><dd>{seq}<small> {seq === 1 ? 'dia' : 'dias'}</small></dd></div>

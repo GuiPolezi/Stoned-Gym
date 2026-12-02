@@ -96,7 +96,7 @@ export default function Diet03() {
         <p className="t3-kicker" data-enter-item>Dieta · o mesmo plano todos os dias</p>
         <h1 id="t3-diet-h1" className="t3-h1">
           <span className="t3-line"><span className="t3-line-in">{fmt(tot.kcal)} kcal por dia,</span></span>
-          <span className="t3-line t3-l2"><span className="t3-line-in">em {meals.length} {meals.length === 1 ? 'refeição' : 'refeições'}.</span></span>
+          <span className="t3-line t3-l2"><span className="t3-line-in">{meals.length ? `em ${meals.length} ${meals.length === 1 ? 'refeição' : 'refeições'}.` : 'sem refeições ainda.'}</span></span>
         </h1>
         <p className="t3-lead" data-enter-item>
           {target ? <>A meta do seu perfil é {fmt(target)} kcal. {verdict}</> : verdict}
