@@ -115,6 +115,7 @@ const ALL_LAYERS = { sup: true, deep: true, tendon: true }
 export default function Body3D({
   status = NO_STATUS, exercises = NO_STATUS, onPlan, height = 520, sex = 'm',
   className = '', clearColor = '#05070b', autoRotate = true, still = false, highlight = null, onHoverGroup, modelUrl,
+  startMode, // 'xray' | 'anatomy': abre neste modo sem gravar a preferência (padrão: a salva no aparelho)
 }) {
   const wrap = useRef(null)
   const api = useRef(null)
@@ -139,7 +140,7 @@ export default function Body3D({
   const [load, setLoad] = useState({ state: 'loading', pct: 0 })
   // modeRef = escolha do usuário (salva); mode = o que está na tela (rótulo, botões e legenda)
   const modeRef = useRef(null)
-  if (modeRef.current === null) modeRef.current = savedMode()
+  if (modeRef.current === null) modeRef.current = startMode === 'anatomy' || startMode === 'xray' ? startMode : savedMode()
   const [mode, setMode] = useState('xray')
   const tipRef = useRef(null)
   const [sel, setSel] = useState(null) // músculo fixado pelo clique/toque

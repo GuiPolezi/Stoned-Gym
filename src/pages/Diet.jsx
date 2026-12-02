@@ -12,7 +12,7 @@ const MACROS = [
   ['fat', 'Gorduras', 'var(--violet)', 9],
 ]
 
-function FoodForm({ initial, mealName, onSave, onClose }) {
+export function FoodForm({ initial, mealName, onSave, onClose }) {
   const [f, setF] = useState(() => ({ name: '', qty: '', kcal: '', protein: '', carbs: '', fat: '', ...initial }))
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const auto = macroKcal(f)
@@ -50,7 +50,7 @@ function FoodForm({ initial, mealName, onSave, onClose }) {
   )
 }
 
-function MealForm({ initial, onSave, onClose }) {
+export function MealForm({ initial, onSave, onClose }) {
   const [f, setF] = useState(() => ({ name: initial?.name || '', time: initial?.time || '' }))
   return (
     <Modal open onClose={onClose} title={initial ? 'Editar refeição' : 'Nova refeição'}>
