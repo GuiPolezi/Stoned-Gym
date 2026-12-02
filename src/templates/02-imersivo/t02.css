@@ -149,15 +149,17 @@
 .t2-home .t2-hud-r, .t2-run .t2-hud-r { grid-area: r; align-self: end; }
 
 .t2-kicker {
+  overflow-wrap: break-word;
   font-family: 'Martian Mono', monospace; font-size: 12px; font-weight: 400; line-height: 1.5;
   letter-spacing: 0.06em; text-transform: uppercase; color: var(--t2-gray);
 }
 .t2-h1 {
   margin-top: 18px; font-family: 'Syne Variable', sans-serif; font-weight: 700;
   font-size: clamp(40px, 5.4vw, 84px); line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance;
+  overflow-wrap: break-word; /* título do plano vem do usuário: palavra longa não estoura em 390 px */
 }
-.t2-h2 { font-family: 'Syne Variable', sans-serif; font-weight: 700; font-size: clamp(28px, 3vw, 40px); line-height: 1.05; margin-top: 10px; }
-.t2-lead { margin-top: 18px; max-width: 44ch; font-size: 18px; color: #c5d6d3; text-wrap: pretty; }
+.t2-h2 { overflow-wrap: break-word; font-family: 'Syne Variable', sans-serif; font-weight: 700; font-size: clamp(28px, 3vw, 40px); line-height: 1.05; margin-top: 10px; }
+.t2-lead { overflow-wrap: break-word; margin-top: 18px; max-width: 44ch; font-size: 18px; color: #c5d6d3; text-wrap: pretty; }
 .t2-mono { font-family: 'Martian Mono', monospace; font-size: 12.5px; letter-spacing: 0.02em; }
 .t2-dim { color: var(--t2-gray); }
 .t2-aqua { color: var(--t2-aqua); }
@@ -239,8 +241,8 @@
 /* ---------- Treinos: trilho ---------- */
 .t2-gym { padding-bottom: 40vh; }
 .t2-rail-intro { max-width: 560px; min-height: calc(70vh - 112px); }
-.t2-rail { display: grid; gap: 0; max-width: 520px; }
-.t2-day { min-height: 78vh; display: flex; align-items: center; }
+.t2-rail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 520px; }
+.t2-day { min-width: 0; min-height: 78vh; display: flex; align-items: center; }
 .t2-day-card {
   width: 100%; padding: 26px; border-radius: 22px; border: 1px solid var(--t2-line);
   background: var(--t2-glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -252,17 +254,17 @@
 .t2-day .t2-gold, .t2-day .t2-aqua { margin-top: 10px; }
 .t2-ex { margin-top: 16px; display: grid; gap: 0; border-top: 1px solid var(--t2-line); }
 .t2-ex li {
-  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px;
   padding: 10px 0; border-bottom: 1px solid var(--t2-line);
 }
-.t2-ex-name { font-weight: 600; }
+.t2-ex-name { font-weight: 600; overflow-wrap: break-word; min-width: 0; }
 .t2-ex .t2-mono { grid-column: 1; color: var(--t2-gray); }
 .t2-ex .t2-link { grid-column: 2; grid-row: 1 / span 2; }
 
 /* ---------- Corrida ---------- */
 .t2-runs { display: grid; }
 .t2-runs li {
-  display: grid; grid-template-columns: 64px 1fr auto; gap: 2px 12px; padding: 10px 0;
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0;
   border-bottom: 1px solid var(--t2-line); font-size: 14px;
 }
 .t2-runs li > :last-child { grid-column: 3; }
