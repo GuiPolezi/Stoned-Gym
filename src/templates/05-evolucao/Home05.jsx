@@ -63,7 +63,7 @@ export default function Home05({ go, reduce }) {
       <div className="t5-hero">
         <section className="t5-body" data-section="body" tabIndex={-1} aria-label="Corpo 3D" data-enter>
           <Suspense fallback={<div className="body3d t5-body3d" style={{ height: 'var(--t5-body-h)' }} />}>
-            <Body3D
+            <Body3D persistMode={false}
               className="t5-body3d" height="var(--t5-body-h)" clearColor="#07090d" modelUrl={MODEL_URL}
               status={status} exercises={exercises} sex={p.sex} onPlan={() => go('gym', 'days')}
               still={reduce} highlight={lit} onHoverGroup={setBodyHover}

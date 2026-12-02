@@ -88,7 +88,7 @@ export default function Home01({ reduce }) {
         <figure className="t1-portrait">
           <div className="t1-frame">
             <Suspense fallback={<div className="body3d t1-body3d" style={{ height: '100%' }} />}>
-              {showBody ? <Body3D
+              {showBody ? <Body3D persistMode={false}
                 className="t1-body3d" height="100%" clearColor="#0e0c0a" modelUrl={MODEL_URL}
                 status={status} exercises={exercises} sex={p.sex} autoRotate={false}
                 still={reduce} highlight={lit} onHoverGroup={setBodyHover}

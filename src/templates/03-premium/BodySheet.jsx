@@ -30,7 +30,7 @@ export default function BodySheet({ onClose, status, exercises, sex, reduce, onP
         </div>
         <div className="t3-sheet-body">
           <Suspense fallback={<div className="body3d" style={{ height: '100%' }} />}>
-            <Body3D
+            <Body3D persistMode={false}
               height="100%" className="t3-body3d" clearColor="#141514" modelUrl={MODEL_URL} startMode="anatomy"
               status={status} exercises={exercises} sex={sex} autoRotate={false} still={reduce} onPlan={onPlan}
             />

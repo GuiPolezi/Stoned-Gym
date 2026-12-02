@@ -116,6 +116,7 @@ export default function Body3D({
   status = NO_STATUS, exercises = NO_STATUS, onPlan, height = 520, sex = 'm',
   className = '', clearColor = '#05070b', autoRotate = true, still = false, highlight = null, onHoverGroup, modelUrl,
   startMode, // 'xray' | 'anatomy': abre neste modo sem gravar a preferência (padrão: a salva no aparelho)
+  persistMode = true, // false: trocar o modo vale só nesta montagem (prévias não gravam a preferência do app)
 }) {
   const wrap = useRef(null)
   const api = useRef(null)
@@ -529,7 +530,9 @@ export default function Body3D({
   const changeMode = (to) => {
     if (!api.current || load.state !== 'ready') return
     modeRef.current = to
-    try { localStorage.setItem(MODE_KEY, to) } catch { /* modo privado: só não lembra */ }
+    if (persistMode) {
+      try { localStorage.setItem(MODE_KEY, to) } catch { /* modo privado: só não lembra */ }
+    }
     api.current.setMode(to)
   }
 
