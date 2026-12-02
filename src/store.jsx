@@ -4,6 +4,8 @@ import { seedData } from './lib/model'
 
 const Ctx = createContext(null)
 export const useStore = () => useContext(Ctx)
+// exportado para os templates de design (src/templates) servirem um store em sandbox às telas atuais
+export const StoreContext = Ctx
 
 export function StoreProvider({ children }) {
   const [user, setUser] = useState(null)

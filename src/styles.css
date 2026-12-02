@@ -250,6 +250,11 @@ main { min-width: 0; }
 /* ---------- corpo 3D ---------- */
 .body3d { position: relative; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: #05070b; }
 .body3d-canvas { position: absolute; inset: 0; }
+/* WebGL perdido ou indisponível: último quadro capturado (se houver) + aviso */
+.body3d-lost { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: #05070b center / cover no-repeat; }
+.body3d-lost > div { display: grid; gap: 6px; justify-items: center; text-align: center; max-width: 320px; padding: 16px 18px; border-radius: 14px; background: rgba(8, 11, 16, 0.9); border: 1px solid var(--line2); font-size: 13px; color: var(--text2); }
+.body3d-lost b { font-family: var(--display); font-size: 14px; color: var(--text); }
+.body3d-lost .btn { margin-top: 6px; }
 .body3d-canvas canvas { display: block; cursor: grab; }
 .body3d-canvas canvas:active { cursor: grabbing; }
 .body3d::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(110, 231, 255, 0.025) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.7)); }

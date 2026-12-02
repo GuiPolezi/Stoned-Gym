@@ -89,14 +89,50 @@ function disposeTree(root) {
   root.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.() })
 }
 
+/** WebGL disponível? Testado uma vez (o contexto de teste é liberado na hora). */
+let webglOk = null
+function hasWebGL() {
+  if (webglOk !== null) return webglOk
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl')
+    webglOk = !!gl
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  } catch { webglOk = false }
+  return webglOk
+}
+
 const NO_STATUS = {} // constante: um {} novo a cada render reaplicaria o estado sem motivo
 const LAYERS = [['sup', 'Superf.', 'Músculos superficiais'], ['deep', 'Prof.', 'Músculos profundos'], ['tendon', 'Tendões', 'Tendões e aponeuroses']]
 const ALL_LAYERS = { sup: true, deep: true, tendon: true }
 
-export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPlan, height = 520, sex = 'm' }) {
+/**
+ * Props opcionais (usadas pelos templates de design; o padrão é o comportamento da Home):
+ * className (classe extra no card), clearColor (fundo da cena), autoRotate,
+ * still (reduced motion: sem giro, sem varredura animada, entradas e câmera instantâneas),
+ * highlight (chave de grupo a contornar quando não há hover/seleção), onHoverGroup(chave|null),
+ * modelUrl (caminho do .glb quando a página não está na raiz).
+ */
+export default function Body3D({
+  status = NO_STATUS, exercises = NO_STATUS, onPlan, height = 520, sex = 'm',
+  className = '', clearColor = '#05070b', autoRotate = true, still = false, highlight = null, onHoverGroup, modelUrl,
+}) {
   const wrap = useRef(null)
   const api = useRef(null)
   const statusRef = useRef(status)
+  const stillRef = useRef(still)
+  const highlightRef = useRef(highlight)
+  const onHoverGroupRef = useRef(onHoverGroup)
+  // props lidas pela cena a cada quadro (refs atualizados depois do render, não durante)
+  useLayoutEffect(() => {
+    stillRef.current = still
+    highlightRef.current = highlight
+    onHoverGroupRef.current = onHoverGroup
+  })
+  const opts = useRef({ clearColor, autoRotate, modelUrl }) // lidos só ao montar a cena
+  const [gen, setGen] = useState(0) // recria a cena depois de uma perda de contexto WebGL
+  // null | { kind: 'lost' (o navegador liberou a GPU) | 'nogl' (sem WebGL), poster: dataURL | null }
+  const [lost, setLost] = useState(() => (hasWebGL() ? null : { kind: 'nogl', poster: null }))
+  const posterRef = useRef(null) // quadro capturado depois da carga, mostrado se o contexto cair
   const sexRef = useRef(sex) // o modelo anatômico chega depois e aplica o sexo atual
   const [hover, setHover] = useState(null)
   const [view, setView] = useState('front')
@@ -121,10 +157,30 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
 
   useEffect(() => {
     const el = wrap.current
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+    const { clearColor: bg, autoRotate: spinOn, modelUrl: url } = opts.current
+    const dur = (d) => (stillRef.current ? 0 : d) // reduced motion: estado final na hora
+    if (!hasWebGL()) return undefined // aviso já está na tela (estado inicial)
+    let renderer
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+    } catch (err) {
+      console.warn('[Body3D] WebGL indisponível:', err)
+      queueMicrotask(() => setLost({ kind: 'nogl', poster: null }))
+      return undefined
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-    renderer.setClearColor('#05070b', 1)
+    renderer.setClearColor(bg, 1)
     el.appendChild(renderer.domElement)
+    // perda de contexto (GPU reiniciada, aba em segundo plano no celular…): para o loop e oferece recriar
+    let contextLost = false
+    const onContextLost = (e) => {
+      e.preventDefault()
+      contextLost = true
+      cancelAnimationFrame(raf)
+      raf = 0
+      setLost({ kind: 'lost', poster: posterRef.current })
+    }
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost)
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50)
@@ -135,7 +191,7 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
     controls.enablePan = false
     controls.minDistance = 1.6
     controls.maxDistance = 5
-    controls.autoRotate = true
+    controls.autoRotate = spinOn && !stillRef.current
     controls.autoRotateSpeed = 0.8
 
     const anim = { cam: null, turn: null, restore: null } // tweens de câmera e a restauração do modo, mortos no unmount
@@ -262,7 +318,7 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       if (!sized && sameFrame(lastFrame, f)) return
       if (anim.turn) for (const t of gsap.getTweensOf(anim.turn)) t.progress(1) // giro usa o raio antigo
       // no meio da troca, ou se só o HUD/legenda mudou (card do mesmo tamanho): desliza até o destino
-      if ((anim.cam && gsap.isTweening(anim.cam)) || !sized) animateFrame(f, 0.6)
+      if ((anim.cam && gsap.isTweening(anim.cam)) || !sized) animateFrame(f, dur(0.6))
       else applyFrame(f)
     }
     const ro = new ResizeObserver(resize)
@@ -275,14 +331,18 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
     const picking = createPicking({ dom: renderer.domElement, camera, body, onHover: setHover, onSelect: setSel })
 
     // entrada
-    proc.root.scale.setScalar(0.001)
-    gsap.to(proc.root.scale, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'expo.out', delay: 0.15 })
+    if (!stillRef.current) {
+      proc.root.scale.setScalar(0.001)
+      gsap.to(proc.root.scale, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'expo.out', delay: 0.15 })
+    }
 
     // troca o procedural pelo modelo anatômico quando o .glb chegar
     const ac = new AbortController()
     let lastPct = -1
+    let posterDue = 0 // instante em que o quadro de reserva (poster) é capturado
     loadAnatomy({
       signal: ac.signal,
+      ...(url ? { url } : {}),
       onProgress: (p) => {
         const pct = Math.floor(p * 100)
         if (pct !== lastPct) { lastPct = pct; setLoad({ state: 'loading', pct }) }
@@ -297,14 +357,15 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       })
       picking.reset()
       picking.setLayers(layersRef.current)
+      hlKey = null // destaque passa a apontar para as malhas do modelo anatômico
       applyAll(body, statusRef.current, 0)
       scene.add(a.root)
       // a varredura parte do topo do corpo masculino (o mais alto): cobre os dois sexos
       modes = createModeSwitch({ renderer, scene, bloom, lighting, anatomy: a, span: a.top + HEAD, onChange: setMode })
       // preferência salva: entra no Anatômico depois da animação de entrada, se o usuário
       // não tiver escolhido outra coisa nesse meio-tempo
-      anim.restore = gsap.delayedCall(0.9, () => {
-        if (!ac.signal.aborted && modeRef.current === 'anatomy') modes.set('anatomy')
+      anim.restore = gsap.delayedCall(dur(0.9), () => {
+        if (!ac.signal.aborted && modeRef.current === 'anatomy') modes.set('anatomy', !stillRef.current)
       })
       animMats = [...proc.allMats, ...a.mats]
       // procedural some, anatômico cresce no lugar
@@ -316,12 +377,15 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
         disposeTree(proc.root)
         animMats = [...a.mats]
       })
-      a.root.scale.setScalar(0.001)
-      gsap.to(a.root.scale, { x: 1, y: 1, z: 1, duration: 1.2, ease: 'expo.out', delay: 0.2 })
+      if (!stillRef.current) {
+        a.root.scale.setScalar(0.001)
+        gsap.to(a.root.scale, { x: 1, y: 1, z: 1, duration: 1.2, ease: 'expo.out', delay: 0.2 })
+      }
       // reenquadra para a altura do modelo anatômico
       span = top + HEAD
-      animateFrame(frameFor(), 1)
+      animateFrame(frameFor(), dur(1))
       setLoad({ state: 'ready', pct: 100 })
+      posterDue = performance.now() + 2500 // depois da entrada e da troca de modo
     }, (err) => {
       // só falhas de download/parse caem aqui; um erro na troca acima não vira "modo simplificado"
       if (ac.signal.aborted) return
@@ -333,21 +397,40 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
     const t0 = performance.now()
     let raf = 0
     let onScreen = true
+    // grupo destacado de fora (highlight): contornado quando não há hover nem seleção
+    let hlKey = null, hlTwin = false, hlList = []
+    const highlightTargets = (twin) => {
+      const key = highlightRef.current
+      if (key !== hlKey || twin !== hlTwin) {
+        hlKey = key
+        hlTwin = twin
+        hlList = key ? body.pickables.filter((m) => m.userData.muscle === key && m.visible).map((m) => (twin && m.userData.twin ? m.userData.twin : m)) : []
+      }
+      return hlList
+    }
     const tick = () => {
-      const t = (performance.now() - t0) / 1000
+      // reduced motion: tempo parado (sem varredura, pulso nem partículas girando); a câmera segue o usuário
+      const t = stillRef.current ? 0 : (performance.now() - t0) / 1000
       const scanY = ((t * 0.28) % 1) * 1.95
       for (const m of animMats) { m.uniforms.uTime.value = t; m.uniforms.uScanY.value = scanY }
       if (body.fleshRoot?.visible) paintFlesh(body.fleshMats, t)
-      outline.selectedObjects = picking.targets(modes?.mode === 'anatomy')
+      const twin = modes?.mode === 'anatomy'
+      const marked = picking.targets(twin)
+      outline.selectedObjects = marked.length ? marked : highlightTargets(twin)
       // no celular o contorno sai como o bloom (custa 2 renders da cena); o realce do shader fica
       outline.enabled = !narrow.matches && outline.selectedObjects.length > 0
       particles.rotation.y = t * 0.03
       controls.update()
       composer.render()
+      if (posterDue && performance.now() > posterDue) {
+        posterDue = 0
+        // lido logo após o render, antes do quadro ser apresentado (não precisa de preserveDrawingBuffer)
+        try { posterRef.current = renderer.domElement.toDataURL('image/webp', 0.7) } catch { /* canvas indisponível */ }
+      }
       raf = requestAnimationFrame(tick)
     }
     const syncLoop = () => {
-      const run = onScreen && !document.hidden
+      const run = onScreen && !document.hidden && !contextLost
       if (run && !raf) raf = requestAnimationFrame(tick)
       if (!run && raf) { cancelAnimationFrame(raf); raf = 0 }
     }
@@ -358,16 +441,17 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
 
     api.current = {
       controls, body, anim,
-      setMode: (to) => modes?.set(to),
+      setMode: (to) => modes?.set(to, !stillRef.current),
       select: picking.select,
-      setLayers: picking.setLayers,
+      setLayers: (l) => { picking.setLayers(l); hlKey = null },
       setPaint: (p) => { body.paint = p; applyAll(body, statusRef.current, 0.6) },
       // corpo feminino/masculino sem recarregar o .glb: deforma, refaz as camadas e reenquadra
       setSex: (s) => {
         if (!anat) return
         span = anat.setSex(s) + HEAD
         picking.setLayers(layersRef.current)
-        animateFrame(frameFor(), 0.8)
+        hlKey = null // a lista do destaque é refeita (as mamas entram/saem dos pickables)
+        animateFrame(frameFor(), dur(0.8))
       },
     }
     // só em desenvolvimento: testar estados e vazamento de GPU pelo console, sem mexer nos dados
@@ -381,6 +465,7 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       io.disconnect()
       ro.disconnect()
       document.removeEventListener('visibilitychange', syncLoop)
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost)
       narrow.removeEventListener('change', syncBloom)
       picking.dispose()
       anim.restore?.kill()
@@ -404,7 +489,26 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
       el.removeChild(renderer.domElement)
       api.current = null
     }
-  }, [])
+  }, [gen])
+
+  // recria a cena do zero (novo contexto WebGL) depois de uma perda de contexto
+  const rebuild = () => {
+    setLost(null)
+    setLoad({ state: 'loading', pct: 0 })
+    setMode('xray')
+    setHover(null)
+    setSel(null)
+    setGen((g) => g + 1)
+  }
+
+  // avisa quem está fora (ex.: lista do estado muscular) qual grupo está sob o ponteiro
+  const hoverKey = hover?.key ?? null
+  useEffect(() => { onHoverGroupRef.current?.(hoverKey) }, [hoverKey])
+
+  // reduced motion ligado depois de montar: para o giro automático
+  useEffect(() => {
+    if (api.current && still) api.current.controls.autoRotate = false
+  }, [still])
 
   // troca o corpo quando o sexo do perfil muda
   useEffect(() => {
@@ -464,7 +568,7 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
     const o = { a: fromAng }
     a.anim.turn = o
     gsap.to(o, {
-      a: toAng, duration: 1.1, ease: 'power3.inOut',
+      a: toAng, duration: still ? 0 : 1.1, ease: 'power3.inOut',
       onUpdate: () => {
         c.position.x = a.controls.target.x + Math.sin(o.a) * dist
         c.position.z = a.controls.target.z + Math.cos(o.a) * dist
@@ -481,8 +585,17 @@ export default function Body3D({ status = NO_STATUS, exercises = NO_STATUS, onPl
   const group = hover && MUSCLES[hover.key]
   const side = hover?.side === 'L' ? 'esquerdo' : hover?.side === 'R' ? 'direito' : ''
   return (
-    <div className="body3d" style={{ height }}>
+    <div className={'body3d ' + className} style={{ height }}>
       <div ref={wrap} className="body3d-canvas" />
+      {lost && (
+        <div className="body3d-lost" role="status" style={lost.poster ? { backgroundImage: `url(${lost.poster})` } : undefined}>
+          <div>
+            <b>{lost.kind === 'nogl' ? 'Corpo 3D indisponível' : 'O corpo 3D foi pausado'}</b>
+            <span>{lost.kind === 'nogl' ? 'Este navegador não liberou WebGL. O resto do app funciona normalmente.' : 'O navegador liberou a placa de vídeo. Seus dados continuam aqui.'}</span>
+            {lost.kind === 'lost' && <button className="btn ghost sm" onClick={rebuild}>Recarregar o corpo 3D</button>}
+          </div>
+        </div>
+      )}
       <div className="body3d-hud">
         <div className="hud-left">
           <span className="hud-tag">

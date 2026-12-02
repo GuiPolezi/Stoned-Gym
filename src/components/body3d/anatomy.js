@@ -110,8 +110,8 @@ function fixTopology(meshes) {
  * Retorna { root, xrayRoot, fleshRoot, meshes, groups, fleshGroups, pickables, mats, fleshMats, fleshExtra,
  * top, setSex }. setSex('f' | 'm') deforma o corpo (feminino) ou volta ao original e devolve o topo.
  */
-export async function loadAnatomy({ signal, onProgress } = {}) {
-  const buf = await download(MODEL_URL, { signal, onProgress })
+export async function loadAnatomy({ signal, onProgress, url = MODEL_URL } = {}) {
+  const buf = await download(url, { signal, onProgress })
   signal?.throwIfAborted()
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const gltf = await loader.parseAsync(buf, '')
