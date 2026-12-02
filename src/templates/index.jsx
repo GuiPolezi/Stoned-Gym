@@ -8,6 +8,7 @@ import './gallery.css'
 const LOADERS = {
   '01': lazy(() => import('./01-editorial/T01')),
   '03': lazy(() => import('./03-premium/T03')),
+  '04': lazy(() => import('./04-experimental/T04')),
   '05': lazy(() => import('./05-evolucao/T05')),
 }
 
