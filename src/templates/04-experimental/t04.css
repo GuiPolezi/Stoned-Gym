@@ -64,6 +64,9 @@
   --mono: 'Onest', system-ui, sans-serif;
   --r: 0px;
 }
+/* as telas atuais usam --red em texto pequeno (12–14 px): no claro o sinal (3,6:1) não serve,
+   vai um vermelho queimado com 5,9:1 no osso. O sinal fica só nos usos do T04 em display. */
+:root[data-theme="light"].t4-on { --red: #a82800; }
 :root.t4-on body::before { display: none; }
 :root.t4-on .btn.primary, :root.t4-on .btn.cyan { color: var(--t4-on-klein); box-shadow: none; }
 :root.t4-on .btn.primary:hover { box-shadow: 4px 4px 0 var(--t4-ink); }
