@@ -47,6 +47,25 @@
   --glass: var(--t2-glass);
   --overlay: var(--t2-veil);
   --curwk: rgba(79, 240, 208, 0.08);
+  /* o resto do bloco claro de styles.css (:root[data-theme="light"]) com os valores escuros do app:
+     sem isto, no tema claro, painéis, títulos e figuras das telas atuais ficariam claros sob texto claro */
+  --ink: 0%;
+  --side-bg: rgba(7, 9, 13, 0.7);
+  --panel-fade: rgba(8, 16, 20, 0.6);
+  --shadow: #000;
+  --shadow-card: rgba(0, 0, 0, 0.8);
+  --title-hi: #fff;
+  --title-lo: #9fb3c8;
+  --missed: #c06a76;
+  --rest-stripe: #0d171b;
+  --thumb-bg: #060c10;
+  --fig: #12202a;
+  --fig-line: #2a3d48;
+  --mus: #1b2d36;
+  --route-base: #13232a;
+  --route-dash: #2a3d48;
+  --ref-fill: rgba(255, 255, 255, 0.07);
+  --ref-line: rgba(255, 255, 255, 0.25);
   --display: 'Syne Variable', 'Arial', sans-serif;
   --body: 'Figtree', system-ui, sans-serif;
   --mono: 'Martian Mono', ui-monospace, monospace;
