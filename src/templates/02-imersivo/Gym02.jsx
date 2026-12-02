@@ -14,7 +14,7 @@ import Legacy from '../shared/Legacy'
  * os músculos do treino em ouro e apaga o resto. "Editar a rotina" abre o planejador atual.
  */
 
-export default function Gym02({ world }) {
+export default function Gym02({ world, onEdit }) {
   const { data } = useStore()
   const t = today()
   const mon = mondayOf(t)
@@ -46,6 +46,12 @@ export default function Gym02({ world }) {
     world?.setRail(st.progress)
     return () => { st.kill(); per.forEach((p) => p.kill()) }
   }, [world, edit])
+
+  // avisa o T02 (véu e estação das telas atuais); sair de Treinos fecha o editor
+  useEffect(() => {
+    onEdit?.(edit)
+    return () => onEdit?.(false)
+  }, [edit, onEdit])
 
   const focus = active >= 0 ? days[active]?.muscles.join(',') : ''
   useEffect(() => {

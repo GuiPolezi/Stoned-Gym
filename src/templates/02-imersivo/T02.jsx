@@ -60,6 +60,7 @@ export default function T02({ screen }) {
   const hud = useRef(null)
   const first = useRef(true)
   const [world, setWorld] = useState(null)
+  const [editing, setEditing] = useState(false) // Treinos com o planejador atual aberto
   const [mode, setMode] = useState(() => (hasWebGL() ? 'loading' : 'poster')) // loading | live | simplified | poster
   const { status, rm } = useDerived(data)
   const runProg = rm.plannedKm >= 0.5 ? Math.min(1, rm.km / rm.plannedKm) : 0
@@ -100,7 +101,9 @@ export default function T02({ screen }) {
   useEffect(() => { world?.setStatus(status) }, [world, status])
   useEffect(() => { world?.setRun(runProg) }, [world, runProg])
   useEffect(() => { world?.setSex(sex) }, [world, sex])
-  useEffect(() => { initial.current.screen = screen; world?.setStation(STATION[screen] || 'home') }, [world, screen])
+  // o editor da rotina é uma tela atual: mesma estação e mesmo véu de Dieta e Perfil
+  const station = screen === 'gym' && editing ? 'legacy' : STATION[screen] || 'home'
+  useEffect(() => { initial.current.screen = screen; world?.setStation(station) }, [world, screen, station])
 
   const go = useCallback((to) => {
     if (to === screen) return
@@ -124,7 +127,7 @@ export default function T02({ screen }) {
     return () => tw.progress(1).kill()
   }, [screen, reduce])
 
-  const legacy = STATION[screen] === 'legacy'
+  const legacy = station === 'legacy'
   return (
     <div className={'t02' + (legacy ? ' is-legacy' : '')}>
       <a className="t2-skip" href="#t2-main" onClick={skipTo('t2-main')}>Pular para o conteúdo</a>
@@ -142,7 +145,7 @@ export default function T02({ screen }) {
 
       <main id="t2-main" ref={hud} tabIndex={-1} className="t2-main">
         {screen === 'home' ? <Home02 world={world} status={status} toggleGym={toggleGym} go={go} reduce={reduce} poster={mode === 'poster'} />
-          : screen === 'gym' ? <Gym02 world={world} reduce={reduce} />
+          : screen === 'gym' ? <Gym02 world={world} reduce={reduce} onEdit={setEditing} />
           : screen === 'run' ? <Run02 rm={rm} prog={runProg} />
           : <div className="t2-legacy"><Legacy screen={screen} go={go} /></div>}
       </main>
