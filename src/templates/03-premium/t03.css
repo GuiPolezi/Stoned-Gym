@@ -295,7 +295,12 @@
 .t3-legacy { max-width: 1280px; margin: 0 auto; padding: 96px 24px 64px; }
 
 /* ---------- responsivo ---------- */
+/* entre 761 e 800 px a pílula centralizada (~540 px) encostaria na marca: ela sai (o item Início leva para casa) */
+@media (min-width: 761px) and (max-width: 800px) {
+  .t3-word { display: none; }
+}
 @media (max-width: 760px) {
+  .t3-pill { max-width: calc(100vw - 16px); }
   .t03 { font-size: 16px; }
   .t3-word { top: 16px; left: 20px; }
   .t3-pill { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); }
@@ -326,4 +331,11 @@
 @media (prefers-reduced-motion: reduce) {
   .t3-pill, .t3-item, .t3-btn, .t3-link, .t3-x, .t3-avatar, .t3-week button { transition: none; }
   .t3-me-panel, .t3-sheet, .t3-sheet-bg { animation: none; }
+}
+
+/* abaixo de 360 px a pílula com o rótulo do item atual (~354 px) não cabe: só ícones */
+@media (max-width: 360px) {
+  .t3-item { padding: 0 10px; }
+  .t3-item .t3-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .t3-ind { left: 10px; right: 10px; }
 }
