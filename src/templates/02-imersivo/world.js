@@ -356,7 +356,15 @@ export function createWorld(canvas, { still = false, modelUrl, sex = 'm', onLost
     setSex(s) {
       if (disposed) return
       sex = s // vale também para o .glb que ainda está baixando (o .then usa o valor mais recente)
-      if (anat) { anat.setSex(s); body.anchors = anchorsOf(anat.meshes); invalidate() }
+      if (!anat) return
+      anat.setSex(s)
+      // âncoras na escala de repouso: durante o tween de entrada o corpo ainda está em ~0,001
+      const sc = anat.root.scale.x
+      anat.root.scale.setScalar(1)
+      body.anchors = anchorsOf(anat.meshes)
+      anat.root.scale.setScalar(sc)
+      anat.root.updateMatrixWorld(true)
+      invalidate()
     },
     setOnFrame(fn) { onFrame = fn; invalidate() },
     invalidate,
