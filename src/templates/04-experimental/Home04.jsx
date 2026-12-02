@@ -67,6 +67,7 @@ export default function Home04({ liquid, reduce, openBody, toggleGym }) {
   const resting = muscles.filter((x) => x.level === 'recovering').length
   const cells = weekCells(data, t)
   const gymToday = hasGym(plan.gym), runToday = hasRun(plan.run)
+  const adh = gm.adherence == null ? '—' : fmt(Math.min(100, gm.adherence))
 
   const saveRun = (f) => {
     update((d) => {
@@ -85,18 +86,26 @@ export default function Home04({ liquid, reduce, openBody, toggleGym }) {
     tl.from(q('.t4-rule'), { scaleX: 0, transformOrigin: '0 50%', duration: 0.4, ease: 'power4.out', stagger: 0.05 })
     // o GSAP não lê o --w inline de forma confiável: o destino vem do data-w
     q('.t4-m').forEach((el, i) => {
-      tl.fromTo(el, { '--w': 100 }, { '--w': +el.dataset.w, duration: 0.9, ease: 'power4.out' }, 0.2 + i * 0.025)
+      tl.fromTo(el, { '--w': 100 }, {
+        '--w': +el.dataset.w, duration: 0.9, ease: 'power4.out',
+        onComplete: () => el.style.setProperty('--w', el.dataset.w), // o estado pode ter mudado no meio
+      }, 0.2 + i * 0.025)
     })
+    // o valor certo é sempre o do último render (data-final): se os dados mudarem no meio, ele vence
     const nums = q('[data-scramble]')
-    const orig = nums.map((el) => el.textContent)
+    const settle = (el) => { if (el.firstChild) el.firstChild.nodeValue = el.dataset.final }
     nums.forEach((el, i) => {
       const o = { p: 0 }
       tl.to(o, {
         p: 1, duration: 0.32, ease: 'steps(4)',
-        onUpdate: () => { if (el.firstChild) el.firstChild.nodeValue = o.p < 1 ? orig[i].replace(/\d/g, () => Math.floor(Math.random() * 10)) : orig[i] },
+        onUpdate: () => {
+          if (!el.firstChild) return
+          if (o.p < 1) el.firstChild.nodeValue = el.dataset.final.replace(/\d/g, () => Math.floor(Math.random() * 10))
+          else settle(el)
+        },
       }, 0.35 + i * 0.05)
     })
-    return () => nums.forEach((el, i) => { if (el.firstChild) el.firstChild.nodeValue = orig[i] })
+    return () => nums.forEach(settle)
   }, [])
 
   return (
@@ -185,10 +194,10 @@ export default function Home04({ liquid, reduce, openBody, toggleGym }) {
         </div>
         <hr className="t4-rule" />
         <dl className="t4-figs">
-          <div><dt>Treinos</dt><dd><span data-scramble>{gm.count}</span><small>{gm.planned > 0 ? ` /${gm.planned}` : ' sem plano'}</small></dd></div>
-          <div><dt>Corrida</dt><dd><span data-scramble>{fmt(rm.km, 1)}</span><small> km</small></dd></div>
-          <div><dt>Calorias</dt><dd><span data-scramble>{fmt(gm.kcal + rm.kcal)}</span><small> kcal</small></dd></div>
-          <div><dt>Aderência</dt><dd><span data-scramble>{gm.adherence == null ? '—' : fmt(Math.min(100, gm.adherence))}</span><small>{gm.adherence == null ? '' : ' %'}</small></dd></div>
+          <div><dt>Treinos</dt><dd><span data-scramble data-final={gm.count}>{gm.count}</span><small>{gm.planned > 0 ? ` /${gm.planned}` : ' sem plano'}</small></dd></div>
+          <div><dt>Corrida</dt><dd><span data-scramble data-final={fmt(rm.km, 1)}>{fmt(rm.km, 1)}</span><small> km</small></dd></div>
+          <div><dt>Calorias</dt><dd><span data-scramble data-final={fmt(gm.kcal + rm.kcal)}>{fmt(gm.kcal + rm.kcal)}</span><small> kcal</small></dd></div>
+          <div><dt>Aderência</dt><dd><span data-scramble data-final={adh}>{adh}</span><small>{gm.adherence == null ? '' : ' %'}</small></dd></div>
         </dl>
       </section>
 
