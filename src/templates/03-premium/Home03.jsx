@@ -165,7 +165,7 @@ export default function Home03({ go, reduce }) {
             ? <button type="button" className="t3-btn t3-btn-2" onClick={undoRun}>Desfazer a corrida</button>
             : <button type="button" className="t3-btn t3-btn-1" onClick={() => setRunForm(true)}>Registrar a corrida</button>)}
           {s.kind === 'gym' && hasRun(plan.run) && (log?.run
-            ? <span className="t3-aside">Corrida feita: {fmt(log.run.distance, 1)} km</span>
+            ? <span className="t3-aside">Corrida feita: {fmt(log.run.distance, 1)} km · <button type="button" className="t3-link" onClick={undoRun} aria-label="Desfazer a corrida">Desfazer</button></span>
             : <button type="button" className="t3-btn t3-btn-2" onClick={() => setRunForm(true)}>Registrar a corrida</button>)}
           <button type="button" className="t3-link" onClick={() => setDay(t)}>Abrir o dia completo</button>
         </div>
