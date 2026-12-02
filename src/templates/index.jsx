@@ -6,6 +6,7 @@ import './gallery.css'
 
 // cada template é um chunk próprio: abrir um não carrega os outros
 const LOADERS = {
+  '01': lazy(() => import('./01-editorial/T01')),
   '05': lazy(() => import('./05-evolucao/T05')),
 }
 
