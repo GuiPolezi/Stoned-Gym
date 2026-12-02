@@ -39,7 +39,7 @@ function PreviewRun({ data, reduce }) {
         <path d={d} className="t1-pv-base" />
         <path d={d} ref={path} className="t1-pv-run" />
       </svg>
-      <figcaption><b>{fmt(s.km, 1)} km</b>{s.plannedKm > 0 && <> de {fmt(s.plannedKm, 0)}</>} neste mês · {s.runs.length} {s.runs.length === 1 ? 'corrida' : 'corridas'}</figcaption>
+      <figcaption><b>{fmt(s.km, 1)} km</b>{s.plannedKm >= 0.5 && <> de {fmt(s.plannedKm, 0)}</>} neste mês · {s.runs.length} {s.runs.length === 1 ? 'corrida' : 'corridas'}</figcaption>
     </figure>
   )
 }

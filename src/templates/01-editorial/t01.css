@@ -70,8 +70,8 @@
   --lime-fill: var(--ink);
   --cyan: #2c5f6e;
   --cyan-fill: #b9d3db;
-  --red: #c2410c;
-  --signal: #c2410c;
+  --red: #a93508;
+  --signal: #a93508; /* 5,5:1 no papel, ~5:1 no overlay (o #c2410c dava 4,37:1 em texto de 15 px) */
   --amber: #8a5a1f;
   --violet: #5f574c;
   --violet-fill: #d9d0c2;

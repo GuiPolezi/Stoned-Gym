@@ -53,7 +53,7 @@ function Route({ s, goal, planned, y, m, reduce }) {
 
   return (
     <figure className="t1-route" ref={fig}>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Percurso do mês: ${fmt(s.km, 1)} quilômetros` + (planned > 0 ? ` de ${fmt(planned, 0)} planejados` : '')}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Percurso do mês: ${fmt(s.km, 1)} quilômetros` + (planned >= 0.5 ? ` de ${fmt(planned, 0)} planejados` : '')}>
         <path d={d} ref={path} className="t1-route-base" />
         <path d={d} ref={prog} className="t1-route-run" />
         {marks.map((p) => (
@@ -62,7 +62,7 @@ function Route({ s, goal, planned, y, m, reduce }) {
             <text y="-12" textAnchor="middle">{p.label}</text>
           </g>
         ))}
-        <text x={W - 40} y={24} textAnchor="end" className="t1-route-goal">{planned > 0 ? `meta · ${fmt(planned, 0)} km` : 'sem meta no plano'}</text>
+        <text x={W - 40} y={24} textAnchor="end" className="t1-route-goal">{planned >= 0.5 ? `meta · ${fmt(planned, 0)} km` : 'sem meta no plano'}</text>
       </svg>
       <figcaption><span className="t1-label">Fig. 1</span> O percurso do mês. Cada ponto é uma corrida; o traço chega até onde os seus quilômetros levaram.</figcaption>
     </figure>
@@ -114,11 +114,11 @@ export default function Run01({ reduce }) {
               {!isNow && <button type="button" className="t1-link" onClick={() => shift(1)}>próximo mês →</button>}
             </span>
           </div>
-          <h1 className="t1-h1" key={ym.y * 12 + ym.m}><em>{fmt(s.km, 1)} km</em>{s.plannedKm > 0 ? <> de {fmt(s.plannedKm, 0)}</> : null}.</h1>
+          <h1 className="t1-h1" key={ym.y * 12 + ym.m}><em>{fmt(s.km, 1)} km</em>{s.plannedKm >= 0.5 ? <> de {fmt(s.plannedKm, 0)}</> : null}.</h1>
           <p className="t1-lead">
             {s.runs.length
               ? <>{s.runs.length} {s.runs.length === 1 ? 'corrida' : 'corridas'} em {mon}, a maior com <b>{fmt(s.longest, 1)} km</b>, num pace médio de <b>{paceStr(s.pace)}/km</b>.</>
-              : <>Nenhuma corrida registrada em {mon} ainda. {s.plannedKm > 0 ? `O plano do mês soma ${fmt(s.plannedKm, 0)} km.` : 'Não há corridas no plano deste mês.'}</>}
+              : <>Nenhuma corrida registrada em {mon} ainda. {s.plannedKm >= 0.5 ? `O plano do mês soma ${fmt(s.plannedKm, 0)} km.` : 'Não há corridas no plano deste mês.'}</>}
           </p>
         </div>
       </header>

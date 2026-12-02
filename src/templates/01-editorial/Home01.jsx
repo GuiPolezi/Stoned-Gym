@@ -145,7 +145,7 @@ export default function Home01({ reduce }) {
           </blockquote>
           <dl className="t1-stats" data-rise>
             <div><dt>Treinos</dt><dd>{gm.count}<small> de {gm.planned}</small></dd></div>
-            <div><dt>Corrida</dt><dd className="t1-run">{fmt(rm.km, 1)}<small>{rm.plannedKm > 0 ? ` de ${fmt(rm.plannedKm, 0)}` : ''} km</small></dd></div>
+            <div><dt>Corrida</dt><dd className="t1-run">{fmt(rm.km, 1)}<small>{rm.plannedKm >= 0.5 ? ` de ${fmt(rm.plannedKm, 0)}` : ''} km</small></dd></div>
             <div><dt>Calorias estimadas</dt><dd>{fmt(gm.kcal + rm.kcal)}<small> kcal</small></dd></div>
             <div><dt>VO₂máx estimado</dt><dd>{vo2 ? fmt(vo2, 1) : '—'}<small> ml/kg/min</small></dd></div>
           </dl>
