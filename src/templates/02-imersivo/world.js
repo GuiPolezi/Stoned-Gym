@@ -351,7 +351,10 @@ export function createWorld(canvas, { still = false, modelUrl, sex = 'm', onLost
     setStation: goTo,
     setRail(p) { rail = Math.min(1, Math.max(0, p)); invalidate() },
     setRun(p) { tw(ring.material.uniforms.uProg, { value: Math.min(1, Math.max(0, p)), duration: 1.4, ease: 't2-enter', onUpdate: invalidate }); invalidate() },
-    setSex(s) { if (anat) { anat.setSex(s); body.anchors = anchorsOf(anat.meshes); invalidate() } },
+    setSex(s) {
+      sex = s // vale também para o .glb que ainda está baixando (o .then usa o valor mais recente)
+      if (anat) { anat.setSex(s); body.anchors = anchorsOf(anat.meshes); invalidate() }
+    },
     setOnFrame(fn) { onFrame = fn; invalidate() },
     invalidate,
     memory: () => ({ ...renderer.info.memory }),
