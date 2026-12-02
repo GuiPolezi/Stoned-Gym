@@ -54,6 +54,7 @@
 }
 :root[data-theme="light"] .t01 {
   --gray: #5f574c; /* 5,4:1 no fundo do overlay (#e7dfd1); o #9c9285 do escuro daria ~2,3:1 */
+  --steel: #2c5f6e; /* traço e legenda da corrida: 5,3:1 (o #8fb8c4 do escuro daria ~1,6:1) */
   --bg: var(--paper);
   --bg2: #e9e2d6;
   --panel: #f7f2ea;

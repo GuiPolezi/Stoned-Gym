@@ -118,7 +118,7 @@ export default function Run01({ reduce }) {
           <p className="t1-lead">
             {s.runs.length
               ? <>{s.runs.length} {s.runs.length === 1 ? 'corrida' : 'corridas'} em {mon}, a maior com <b>{fmt(s.longest, 1)} km</b>, num pace médio de <b>{paceStr(s.pace)}/km</b>.</>
-              : <>Nenhuma corrida registrada em {mon} ainda. O plano do mês soma {fmt(s.plannedKm, 0)} km.</>}
+              : <>Nenhuma corrida registrada em {mon} ainda. {s.plannedKm > 0 ? `O plano do mês soma ${fmt(s.plannedKm, 0)} km.` : 'Não há corridas no plano deste mês.'}</>}
           </p>
         </div>
       </header>
