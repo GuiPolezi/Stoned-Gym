@@ -235,6 +235,44 @@
    - **3D:** reaproveita o `Body3D` atual (props novas opcionais: destaque por grupo, sem moldura, poster, *context loss*). Em reduced motion: sem autoRotate e varredura instantânea.
 7. **Dependências:** nenhuma.
 
+### T05 implementado (02/12/2026)
+
+**Rotas:** `/templates/05` (Início), `/templates/05/treinos`. Dieta, Perfil e Corrida abrem as telas atuais com um aviso. `?demo` força a conta de demonstração.
+
+**Arquivos:** `src/templates/05-evolucao/` (`T05.jsx`, `Nav05.jsx`, `Home05.jsx`, `Gym05.jsx`, `t05.css`).
+
+**O que mudou em relação ao plano**
+
+| Plano | Implementado | Por quê |
+|---|---|---|
+| "Hoje" sobreposto ao corpo como folha | coluna ao lado do corpo | sobreposto, cobria o próprio corpo em 1440×731 e no celular |
+| Herói sem moldura | corpo mantém o painel escuro arredondado | o HUD do Body3D (modo, vistas, legenda, camadas) precisa de fundo escuro nos dois temas |
+| Corpo *sticky* ao rolar | removido | a rodinha sobre o canvas dá zoom (comportamento da produção); *sticky*, o corpo cobria meia tela e prendia a rolagem |
+| Selo de sincronização na barra | "Demonstração/Prévia · nada é salvo" | nos templates nada sincroniza |
+| Saída de 120 ms na troca de tela | só a entrada (12 px, 260 ms) | a saída atrasava a navegação sem ganho visível |
+
+**Validação**
+
+| Item | Resultado |
+|---|---|
+| Lint | 10 avisos, os mesmos de antes; nenhum em `src/templates` |
+| Build de produção | `dist/index.html` 1.637,12 KB; nenhuma string dos templates no bundle |
+| `npm run build:templates` | chunk T05 112,6 KB (41,9 KB gzip) + Body3D 818 KB (212 KB gzip), compartilhado |
+| Console | sem erros em 1440, 768 e 390 px |
+| Teclado | pular-para-conteúdo → marca → itens; ↓ abre o dropdown e foca o 1º item; Esc fecha e devolve o foco; Tab para fora fecha; abas de bloco com ←/→/Home/End |
+| Folha do celular | foco preso, Esc, rolagem travada, resto da página `inert`, fecha ao virar desktop |
+| Movimento reduzido | troca de tela sem animação, rolagem instantânea, corpo parado (`still`), contador sem animação |
+| GPU | 3 idas e voltas Início ↔ Treinos: 235 geometrias / 15 texturas montado, 0 / 1 depois de desmontar (a 1 é o DFG_LUT global do three) |
+| Dados reais | `sg:data:<usuário>` não muda; nenhuma chave nova no localStorage além de `sg:theme`/`sg:body3d-mode` (preferências) e `sg:tpl-seen:*` no sessionStorage |
+| Revisão independente | 1ª (`4128f0a`): APPROVE com 1 achado médio e 6 baixos; o médio e 4 baixos corrigidos em `6ae5872`. 2ª, com revisor novo (`6ae5872`): APPROVE, 2 baixos registrados abaixo |
+
+**Limitações conhecidas**
+- Vídeo enviado no formulário de exercício (componente de produção) é gravado no IndexedDB do aparelho, mesmo que o exercício não seja salvo.
+- A captura do pôster do 3D (`toDataURL`, uma vez, ~2,5 s após carregar) também roda na Home de produção: um quadro a mais de trabalho.
+- Modais (formulários, vídeo) são portais fora de `.t05` e usam o estilo atual do app.
+- Dropdown: se o mouse entra no item e o caret é clicado em menos de 80 ms (o atraso do hover), o clique seguinte para fechar é ignorado. Custa um clique a mais.
+- Dropdown aberto só por hover fecha quando o foco chega por Tab vindo de fora.
+
 ---
 
 ## Os 5 lado a lado (para conferir que são diferentes)
