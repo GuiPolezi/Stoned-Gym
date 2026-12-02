@@ -1,0 +1,327 @@
+/*
+ * Template 03 — Premium Silencioso. Tokens no <html class="t3-on"> (os modais do app são portais
+ * no <body> e precisam da mesma paleta); classes .t3-* só existem aqui.
+ * taste 2.5.1: interface neutra, um acento (musgo) abaixo de 3% da tela, pesos 400/500,
+ * sentence case, sem sombra decorativa, sem gradiente, sem reveal no scroll.
+ * Claro = pedra (padrão do conceito); escuro = grafite quente.
+ */
+
+:root.t3-on {
+  --t3-bg: #161716;
+  --t3-bg2: #1c1d1c;
+  --t3-surface: #1f211f;
+  --t3-ink: #ecebe6;
+  --t3-ink2: #cfcec8;
+  --t3-gray: #a2a6a1;
+  --t3-line: #2c2f2c;
+  --t3-line2: #3a3d3a;
+  --t3-moss: #8cc2ae;
+  --t3-on-moss: #0f201a;
+  --t3-rec: #e48b74;
+  --t3-run: #8db7d6;
+  --t3-on-run: #0e1a24;
+  --t3-ochre: #d4a970;
+  --t3-glass: rgba(31, 33, 31, 0.88);
+  --t3-veil: rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+:root[data-theme="light"].t3-on {
+  --t3-bg: #f5f3ef;
+  --t3-bg2: #efece6;
+  --t3-surface: #ffffff;
+  --t3-ink: #1b1d1c;
+  --t3-ink2: #3a3d3b;
+  --t3-gray: #646966;
+  --t3-line: #e3dfd7;
+  --t3-line2: #d3cec4;
+  --t3-moss: #2f5d50;
+  --t3-on-moss: #ffffff;
+  --t3-rec: #a84a35;
+  --t3-run: #35617f;
+  --t3-on-run: #ffffff;
+  --t3-ochre: #85602a;
+  --t3-glass: rgba(255, 255, 255, 0.88);
+  --t3-veil: rgba(27, 29, 28, 0.32);
+  color-scheme: light;
+}
+
+/* tokens do app na paleta do template (formulários, modais, telas atuais em "Treinos/Corrida/Perfil") */
+:root.t3-on, :root[data-theme="light"].t3-on {
+  --bg: var(--t3-bg);
+  --bg2: var(--t3-bg2);
+  --panel: var(--t3-surface);
+  --panel2: var(--t3-bg2);
+  --line: var(--t3-line);
+  --line2: var(--t3-line2);
+  --text: var(--t3-ink);
+  --text2: var(--t3-ink2);
+  --label: var(--t3-ink2);
+  --muted: var(--t3-gray);
+  --dim: var(--t3-gray);
+  --lime: var(--t3-moss);
+  --lime-fill: var(--t3-moss);
+  --lime-lo: var(--t3-moss);
+  --cyan: var(--t3-run);
+  --cyan-fill: var(--t3-run);
+  --red: var(--t3-rec);
+  --amber: var(--t3-ochre);
+  --violet: var(--t3-gray);
+  --violet-fill: var(--t3-line2);
+  --ok: var(--t3-moss);
+  --glass: var(--t3-glass);
+  --overlay: var(--t3-veil);
+  --curwk: var(--t3-bg2);
+  --display: 'Instrument Sans Variable', system-ui, sans-serif;
+  --body: 'Instrument Sans Variable', system-ui, sans-serif;
+  --mono: 'Instrument Sans Variable', system-ui, sans-serif;
+  --r: 12px;
+}
+:root.t3-on body::before { display: none; }
+/* botões do app: o texto escuro fixo do lime não serve sobre musgo; sem brilho */
+:root.t3-on .btn.primary { color: var(--t3-on-moss); box-shadow: none; }
+:root.t3-on .btn.cyan { color: var(--t3-on-run); box-shadow: none; }
+:root.t3-on .btn.primary:hover { box-shadow: none; background: color-mix(in srgb, var(--t3-moss) 86%, var(--t3-ink)); }
+:root.t3-on .btn.done-btn { background: color-mix(in srgb, var(--t3-moss) 12%, transparent); border-color: color-mix(in srgb, var(--t3-moss) 40%, transparent); color: var(--t3-moss); }
+:root.t3-on input:focus, :root.t3-on select:focus, :root.t3-on textarea:focus { border-color: var(--t3-moss); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t3-moss) 18%, transparent); }
+:root.t3-on .modal { box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.25); }
+:root.t3-on .modal-head h3 { font-weight: 500; }
+
+/* ---------- base ---------- */
+.t03 {
+  --t3-col: 680px;
+  --t3-gut: 24px;
+  --t3-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t3-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --t3-ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  min-height: 100vh;
+  background: var(--t3-bg);
+  color: var(--t3-ink);
+  font-family: 'Instrument Sans Variable', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.t03 h1, .t03 h2, .t03 h3 { font-family: inherit; font-weight: 500; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.t03 p { margin: 0; }
+.t03 :focus-visible { outline: 2px solid var(--t3-moss); outline-offset: 2px; border-radius: 6px; }
+:where(.t03) button { font: inherit; color: inherit; } /* :where: não vence as classes dos botões */
+.t3-main { outline: none; }
+
+.t3-skip { position: absolute; left: 16px; top: -64px; z-index: 300; padding: 10px 16px; border-radius: 10px; background: var(--t3-moss); color: var(--t3-on-moss); font-weight: 500; text-decoration: none; }
+.t3-skip:focus { top: 12px; }
+
+/* ---------- marca e pílula ---------- */
+.t3-word { position: absolute; top: 26px; left: 32px; z-index: 40; border: 0; background: none; padding: 10px 0; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; cursor: pointer; }
+.t3-pill {
+  position: fixed; top: 16px; left: 50%; z-index: 60;
+  display: flex; align-items: center; gap: 4px; padding: 6px;
+  background: var(--t3-glass); border: 1px solid var(--t3-line);
+  border-radius: 999px;
+  /* exceção documentada à taste (A7): vidro só nesta pílula */
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transform: translateX(-50%);
+  transition: transform 240ms var(--t3-ease-move);
+}
+.t3-pill.is-hidden { transform: translate(-50%, calc(-100% - 24px)); }
+.t3-pill ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; }
+.t3-item {
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: none;
+  font-size: 15px; font-weight: 500; color: var(--t3-gray); cursor: pointer; white-space: nowrap;
+  transition: color 120ms var(--t3-ease);
+}
+.t3-item:hover, .t3-item[aria-current="page"] { color: var(--t3-ink); transition-duration: 150ms; }
+.t3-ic { display: none; flex: none; }
+.t3-ind { position: absolute; left: 16px; right: 16px; bottom: 7px; height: 2px; border-radius: 2px; background: var(--t3-ink); }
+.t3-me { position: relative; margin-left: 4px; }
+.t3-avatar {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--t3-line2);
+  background: var(--t3-surface); font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: border-color 120ms var(--t3-ease);
+}
+.t3-avatar:hover, .t3-avatar[aria-expanded="true"] { border-color: var(--t3-ink); transition-duration: 150ms; }
+.t3-me-panel {
+  position: absolute; top: calc(100% + 12px); right: 0; width: 280px;
+  display: grid; gap: 12px; justify-items: start; padding: 20px;
+  background: var(--t3-surface); border: 1px solid var(--t3-line); border-radius: 12px;
+  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.28);
+  animation: t3-drop 200ms var(--t3-ease) both;
+}
+@keyframes t3-drop { from { opacity: 0; transform: translateY(-6px); } }
+.t3-me-name { font-weight: 500; }
+.t3-me-sub, .t3-me-note { font-size: 14px; color: var(--t3-gray); margin-top: -8px; }
+.t3-me-note { margin-top: 0; line-height: 1.5; }
+.t3-theme { margin-top: 4px; }
+
+/* ---------- botões e links (um par, um raio) ---------- */
+.t3-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 44px; padding: 0 24px; border-radius: 12px; border: 1px solid transparent;
+  font-size: 16px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: background 120ms var(--t3-ease), border-color 120ms var(--t3-ease), transform 120ms var(--t3-ease);
+}
+.t3-btn-1 { background: var(--t3-moss); color: var(--t3-on-moss); }
+.t3-btn-2 { background: transparent; border-color: color-mix(in srgb, var(--t3-ink) 28%, transparent); color: var(--t3-ink); }
+.t3-btn-sm { height: 44px; padding: 0 16px; font-size: 15px; }
+@media (hover: hover) and (pointer: fine) {
+  .t3-btn:hover { transform: translateY(-1px); transition-duration: 150ms; }
+  .t3-btn-1:hover { background: color-mix(in srgb, var(--t3-moss) 86%, var(--t3-ink)); }
+  .t3-btn-2:hover { background: color-mix(in srgb, var(--t3-ink) 5%, transparent); border-color: color-mix(in srgb, var(--t3-ink) 45%, transparent); }
+}
+.t3-btn:active { transform: translateY(1px) scale(0.985); transition-duration: 90ms; }
+
+.t3-link {
+  border: 0; padding: 10px 0; background:
+    linear-gradient(var(--t3-ink), var(--t3-ink)) 0 calc(100% - 8px) / 0 1px no-repeat,
+    linear-gradient(var(--t3-line2), var(--t3-line2)) 0 calc(100% - 8px) / 100% 1px no-repeat;
+  font-size: 16px; color: var(--t3-ink); cursor: pointer; text-align: left;
+  transition: background-size 120ms var(--t3-ease);
+}
+.t3-link:hover { background-size: 100% 1px, 100% 1px; transition-duration: 150ms; }
+.t3-link-quiet { color: var(--t3-gray); }
+
+/* ---------- coluna e herói ---------- */
+.t3-page { max-width: calc(var(--t3-col) + 2 * var(--t3-gut)); margin: 0 auto; padding: 0 var(--t3-gut) 128px; }
+.t3-hero { min-height: min(86svh, 820px); display: grid; align-content: center; gap: 24px; padding: 128px 0 64px; }
+.t3-hero-short { min-height: 0; padding-top: 160px; }
+.t3-kicker { font-size: 14px; font-weight: 500; color: var(--t3-gray); }
+.t3-h1 { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.1; letter-spacing: -0.025em; font-stretch: 92%; }
+.t3-line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.t3-line-in { display: block; }
+.t3-l2 { color: var(--t3-gray); }
+.t3-l2.is-done { color: var(--t3-ink); }
+.t3-tick { width: 0.72em; height: 0.72em; margin-right: 0.18em; vertical-align: -0.04em; }
+.t3-tick path { fill: none; stroke: var(--t3-moss); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.t3-lead { max-width: 54ch; color: var(--t3-ink2); }
+.t3-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 8px; }
+.t3-aside { font-size: 15px; color: var(--t3-gray); }
+
+/* ---------- seções (sem caixa: só ar e um fio) ---------- */
+.t3-sec { display: grid; gap: 24px; justify-items: start; padding: 64px 0; border-top: 1px solid var(--t3-line); }
+.t3-sec > * { max-width: 100%; }
+.t3-sec h2 { font-size: 26px; line-height: 1.2; }
+.t3-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
+.t3-p { max-width: 60ch; color: var(--t3-ink2); }
+.t3-meta { font-size: 15px; color: var(--t3-gray); }
+.t3-num { font-variant-numeric: tabular-nums; color: var(--t3-gray); font-size: 15px; }
+
+.t3-ex { list-style: none; margin: 0; padding: 0; width: 100%; }
+.t3-ex li { display: grid; grid-template-columns: 40px 1fr auto; gap: 16px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--t3-line); }
+.t3-ex li:first-child { border-top: 1px solid var(--t3-line); }
+.t3-ex-name { font-weight: 500; }
+
+.t3-rec { list-style: none; margin: 0; padding: 0; width: 100%; }
+.t3-rec li { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.t3-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--t3-rec); flex: none; }
+.t3-lead-dots { flex: 1; min-width: 24px; border-bottom: 1px dotted var(--t3-line2); transform: translateY(-4px); }
+.t3-rec .t3-num { color: var(--t3-rec); }
+
+.t3-figs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 0; width: 100%; }
+.t3-figs dt { font-size: 14px; color: var(--t3-gray); }
+.t3-figs dd { margin: 4px 0 0; font-size: 34px; line-height: 1.15; font-weight: 400; letter-spacing: -0.02em; }
+.t3-figs dd small { font-size: 15px; color: var(--t3-gray); letter-spacing: 0; }
+
+.t3-week { list-style: none; margin: 0; padding: 0; width: 100%; }
+.t3-week button {
+  display: grid; grid-template-columns: 96px 1fr auto; gap: 16px; align-items: baseline; width: 100%;
+  min-height: 52px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--t3-line); background: none;
+  text-align: left; cursor: pointer; transition: background 120ms var(--t3-ease);
+}
+.t3-week li:first-child button { border-top: 1px solid var(--t3-line); }
+@media (hover: hover) and (pointer: fine) { .t3-week button:hover { background: color-mix(in srgb, var(--t3-ink) 3%, transparent); transition-duration: 150ms; } }
+.t3-wd { font-size: 15px; color: var(--t3-gray); }
+.t3-week [aria-current="date"] .t3-wd { color: var(--t3-ink); font-weight: 500; }
+.t3-what { min-width: 0; }
+.t3-state { font-size: 14px; color: var(--t3-gray); }
+.t3-state.is-feito, .t3-state.is-extra { color: var(--t3-moss); }
+.t3-state.is-não-feito { color: var(--t3-rec); }
+.t3-state.is-hoje { color: var(--t3-ink); font-weight: 500; }
+
+/* ---------- dieta ---------- */
+.t3-ruler { margin: 8px 0 0; width: 100%; }
+.t3-ruler-track { position: relative; height: 16px; }
+.t3-ruler-track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--t3-line2); }
+.t3-ruler-band { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; background: color-mix(in srgb, var(--t3-moss) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t3-moss) 45%, transparent); }
+.t3-ruler-fill { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: var(--t3-ink); transform-origin: 0 50%; }
+.t3-ruler-marks { position: relative; height: 24px; margin-top: 6px; font-size: 14px; color: var(--t3-gray); }
+.t3-ruler-goal { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; color: var(--t3-moss); }
+.t3-macros { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 0; }
+.t3-macros dt { font-size: 14px; color: var(--t3-gray); }
+.t3-macros dd { margin: 0; font-size: 17px; }
+.t3-macros dd small { font-size: 15px; color: var(--t3-gray); }
+
+.t3-meal { width: 100%; padding: 24px 0 8px; border-bottom: 1px solid var(--t3-line); }
+.t3-meal-head { display: grid; grid-template-columns: 64px 1fr auto; gap: 16px; align-items: baseline; }
+.t3-meal-head h3 { font-size: 20px; }
+.t3-foods { list-style: none; margin: 8px 0 0; padding: 0 0 0 80px; }
+.t3-foods li { display: flex; align-items: center; gap: 4px; }
+.t3-food {
+  flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; min-height: 44px; padding: 8px 0;
+  border: 0; background: none; text-align: left; cursor: pointer;
+}
+.t3-food-name { min-width: 0; }
+.t3-food-name small { font-size: 15px; color: var(--t3-gray); }
+@media (hover: hover) and (pointer: fine) { .t3-food:hover .t3-food-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
+.t3-x {
+  flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none;
+  font-size: 22px; line-height: 1; color: var(--t3-gray); cursor: pointer; transition: color 120ms var(--t3-ease);
+}
+.t3-x:hover { color: var(--t3-rec); transition-duration: 150ms; }
+.t3-empty { padding: 12px 0 0 80px; }
+.t3-meal-foot { display: flex; flex-wrap: wrap; gap: 0 24px; padding-left: 80px; }
+
+.t3-field { display: grid; gap: 8px; width: 100%; font-size: 15px; color: var(--t3-gray); }
+.t3-field textarea { width: 100%; font: inherit; font-size: 16px; color: var(--t3-ink); background: var(--t3-surface); border: 1px solid var(--t3-line2); border-radius: 12px; padding: 12px 14px; }
+
+/* ---------- folha do corpo ---------- */
+.t3-sheet-bg { position: fixed; inset: 0; z-index: 90; background: var(--t3-veil); animation: t3-fade 200ms var(--t3-ease) both; }
+.t3-sheet {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%);
+  display: grid; grid-template-rows: auto 1fr; background: var(--t3-surface); color: var(--t3-ink);
+  font-family: 'Instrument Sans Variable', system-ui, sans-serif;
+  border-left: 1px solid var(--t3-line);
+  animation: t3-slide 240ms var(--t3-ease-enter) both;
+}
+.t3-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 16px 16px 24px; }
+.t3-sheet-head h2 { font-size: 20px; font-weight: 500; margin: 0; }
+.t3-sheet-body { min-height: 0; padding: 0 12px 12px; }
+.t3-body3d { height: 100%; border-radius: 12px; }
+@keyframes t3-fade { from { opacity: 0; } }
+@keyframes t3-slide { from { opacity: 0; transform: translateX(24px); } }
+
+/* ---------- telas atuais dentro do template ---------- */
+.t3-legacy { max-width: 1280px; margin: 0 auto; padding: 96px 24px 64px; }
+
+/* ---------- responsivo ---------- */
+@media (max-width: 760px) {
+  .t03 { font-size: 16px; }
+  .t3-word { top: 16px; left: 20px; }
+  .t3-pill { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .t3-pill.is-hidden { transform: translate(-50%, calc(100% + 24px)); }
+  .t3-item { padding: 0 12px; }
+  .t3-ic { display: block; }
+  .t3-item:not([aria-current]) .t3-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .t3-ind { left: 12px; right: 12px; bottom: 5px; }
+  .t3-me-panel { top: auto; bottom: calc(100% + 12px); right: -6px; width: min(280px, calc(100vw - 32px)); }
+  .t3-page { --t3-gut: 20px; padding-bottom: 120px; }
+  .t3-hero { min-height: 0; padding: 112px 0 48px; }
+  .t3-hero-short { padding-top: 112px; }
+  .t3-sec { padding: 48px 0; }
+  .t3-sec h2 { font-size: 22px; }
+  .t3-figs { grid-template-columns: repeat(2, 1fr); }
+  .t3-figs dd { font-size: 28px; }
+  .t3-ex li { grid-template-columns: 32px 1fr; }
+  .t3-ex li > .t3-link { grid-column: 2; justify-self: start; }
+  .t3-week button { grid-template-columns: 72px 1fr; }
+  .t3-week .t3-state { grid-column: 2; }
+  .t3-meal-head { grid-template-columns: 52px 1fr auto; gap: 12px; }
+  .t3-foods, .t3-empty, .t3-meal-foot { padding-left: 0; }
+  .t3-actions .t3-btn { flex: 1 1 100%; }
+  .t3-sheet { width: 100%; border-left: 0; }
+  .t3-legacy { padding: 72px 16px 112px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t3-pill, .t3-item, .t3-btn, .t3-link, .t3-x, .t3-avatar, .t3-week button { transition: none; }
+  .t3-me-panel, .t3-sheet, .t3-sheet-bg { animation: none; }
+}

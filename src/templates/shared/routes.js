@@ -11,7 +11,7 @@ import { useSyncExternalStore } from 'react'
 export const TEMPLATES = [
   { id: '01', slug: 'editorial', name: 'Editorial Cinemático', nav: 'Overlay em tela cheia', lead: 'top-design', ready: true },
   { id: '02', slug: 'imersivo-3d', name: 'Mundo Imersivo 3D', nav: 'Dock flutuante', lead: 'motion-pages', ready: false },
-  { id: '03', slug: 'premium', name: 'Premium Silencioso', nav: 'Pílula no topo', lead: 'design-taste-frontend', ready: false },
+  { id: '03', slug: 'premium', name: 'Premium Silencioso', nav: 'Pílula no topo', lead: 'design-taste-frontend', ready: true },
   { id: '04', slug: 'experimental', name: 'Experimental Tipográfico', nav: '⌘K + cantos', lead: 'awwwards-animations', ready: false },
   { id: '05', slug: 'evolucao', name: 'Evolução do Sistema Atual', nav: 'Top nav + dropdowns', lead: 'design-taste-frontend', ready: true },
 ]
