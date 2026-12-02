@@ -340,7 +340,7 @@ export function createWorld(canvas, { still = false, modelUrl, sex = 'm', onLost
     if (!still) { a.root.scale.setScalar(0.001); gsap.to(a.root.scale, { x: 1, y: 1, z: 1, duration: 1.2, ease: 'expo.out', delay: 0.2 }) }
     paint(0)
     onReady?.()
-  }, () => { onReady?.('simplified') }) // sem o .glb: fica o procedural
+  }, () => { if (!disposed && !ac.signal.aborted) onReady?.('simplified') }) // sem o .glb: fica o procedural (abortado no dispose: silêncio)
 
   paint(0)
   loop()
