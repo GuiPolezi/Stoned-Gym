@@ -346,12 +346,14 @@ export function createWorld(canvas, { still = false, modelUrl, sex = 'm', onLost
   loop()
 
   return {
-    setStatus(s) { status = s || {}; paint() },
-    setFocus(keys) { focus = keys && keys.length ? keys : null; paint(0.5) },
-    setStation: goTo,
-    setRail(p) { rail = Math.min(1, Math.max(0, p)); invalidate() },
-    setRun(p) { tw(ring.material.uniforms.uProg, { value: Math.min(1, Math.max(0, p)), duration: 1.4, ease: 't2-enter', onUpdate: invalidate }); invalidate() },
+    // depois do dispose os setters não fazem nada (nada de tween em material liberado)
+    setStatus(s) { if (disposed) return; status = s || {}; paint() },
+    setFocus(keys) { if (disposed) return; focus = keys && keys.length ? keys : null; paint(0.5) },
+    setStation(s) { if (!disposed) goTo(s) },
+    setRail(p) { if (disposed) return; rail = Math.min(1, Math.max(0, p)); invalidate() },
+    setRun(p) { if (disposed) return; tw(ring.material.uniforms.uProg, { value: Math.min(1, Math.max(0, p)), duration: 1.4, ease: 't2-enter', onUpdate: invalidate }); invalidate() },
     setSex(s) {
+      if (disposed) return
       sex = s // vale também para o .glb que ainda está baixando (o .then usa o valor mais recente)
       if (anat) { anat.setSex(s); body.anchors = anchorsOf(anat.meshes); invalidate() }
     },
