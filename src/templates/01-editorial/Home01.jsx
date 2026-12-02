@@ -14,6 +14,8 @@ const Body3D = lazy(() => import('../../components/Body3D'))
 
 /** Lista em prosa: "a, b e c". */
 const prose = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' e ' + xs[xs.length - 1])
+/** Primeira letra maiúscula (a lista abre a frase). */
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** Manchete do dia a partir do plano: o treino de hoje, ou o descanso. */
 function headline(data, t) {
@@ -79,7 +81,7 @@ export default function Home01({ reduce }) {
           <p className="t1-lead">
             {first ? `${first}, você` : 'Você'} está há <b>{seq} {seq === 1 ? 'dia' : 'dias'}</b> sem furar o plano.{' '}
             {rec.length
-              ? <>{prose(rec.slice(0, 3).map(([k]) => MUSCLES[k].label.toLowerCase()))} ainda se {rec.length === 1 ? 'recupera' : 'recuperam'} do último treino.</>
+              ? <>{cap(prose(rec.slice(0, 3).map(([k]) => MUSCLES[k].label.toLowerCase())))} ainda se {rec.length === 1 ? 'recupera' : 'recuperam'} do último treino.</>
               : <>Todos os grupos musculares estão prontos para treinar.</>}
           </p>
         </div>

@@ -149,7 +149,8 @@ export default function Run01({ reduce }) {
         <p className="t1-num" data-rise aria-hidden="true">II</p>
         <h2 id="t1-r2" data-rise>Semana a semana</h2>
         <div className="t1-ch-body">
-          <ol className="t1-weeks" aria-label="Quilômetros por semana">
+          {/* key por mês: nós novos a cada troca — o revert do contexto anterior repunha a largura antiga */}
+          <ol className="t1-weeks" aria-label="Quilômetros por semana" key={ym.y * 12 + ym.m}>
             {s.weeks.map((w) => (
               <li key={w.label} data-rise>
                 <span>{w.label}</span>
