@@ -70,7 +70,7 @@ export default function Gym02({ world }) {
         <h1 id="t2-gym-h" className="t2-h1">Sete dias em volta do corpo.</h1>
         <p className="t2-lead">Role a página: a câmera dá a volta e cada dia acende os músculos que treina.</p>
         <div className="t2-actions">
-          <button type="button" className="t2-btn t2-btn-ghost" onClick={() => setEdit(true)}>Editar a rotina</button>
+          <button type="button" className="t2-btn t2-btn-ghost" onClick={() => { setActive(-1); setEdit(true) }}>Editar a rotina</button>
         </div>
       </section>
 
