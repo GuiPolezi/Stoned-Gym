@@ -33,6 +33,19 @@ export default function Dock02({ screen, go, reduce }) {
     return () => tw.progress(1).kill()
   }, [screen, reduce])
 
+  // o dock muda de largura (resize, rótulos somem em ≤860 px, fontes chegando): o ponto acompanha sem animar
+  useLayoutEffect(() => {
+    const nav = ref.current, d = dot.current
+    if (!nav || !d || typeof ResizeObserver === 'undefined') return undefined
+    const place = () => {
+      const cur = nav.querySelector('[aria-current="page"]')
+      if (cur && !gsap.isTweening(d)) gsap.set(d, { x: cur.offsetLeft + cur.offsetWidth / 2 - d.offsetWidth / 2 })
+    }
+    const ro = new ResizeObserver(place)
+    ro.observe(nav)
+    return () => ro.disconnect()
+  }, [])
+
   const onKey = (e) => {
     const items = [...ref.current.querySelectorAll('.t2-dock-item')]
     const i = items.indexOf(document.activeElement)
