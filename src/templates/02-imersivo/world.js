@@ -248,6 +248,7 @@ export function createWorld(canvas, { still = false, modelUrl, sex = 'm', onLost
     H = canvas.clientHeight || window.innerHeight
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprMax()))
     renderer.setSize(W, H, false)
+    composer.setPixelRatio(renderer.getPixelRatio()) // o composer guarda o DPR da criação; sem isto o teto de 1,5 não o alcança
     composer.setSize(W, H)
     camera.aspect = W / H
     camera.updateProjectionMatrix()
