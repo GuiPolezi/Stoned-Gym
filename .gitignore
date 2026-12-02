@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-templates
 # arquivos brutos baixados pelo pipeline do corpo 3D (scripts/build-anatomy.mjs)
 scripts/.cache
 dist-ssr

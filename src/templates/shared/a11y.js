@@ -1,0 +1,61 @@
+import { useEffect } from 'react'
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+/**
+ * Painel modal (menu em tela cheia, folha, paleta de comandos): prende o Tab dentro de `ref`,
+ * fecha no Esc e devolve o foco para quem abriu. `initial` = seletor do primeiro foco.
+ */
+export function useFocusTrap(ref, open, onClose, initial) {
+  useEffect(() => {
+    if (!open) return undefined
+    const el = ref.current
+    const opener = document.activeElement
+    const items = () => [...el.querySelectorAll(FOCUSABLE)].filter((n) => n.offsetParent !== null || n === document.activeElement)
+    const first = (initial && el.querySelector(initial)) || items()[0]
+    first?.focus({ preventScroll: true })
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); onClose(); return }
+      if (e.key !== 'Tab') return
+      const list = items()
+      if (!list.length) return
+      const a = list[0], z = list[list.length - 1]
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() }
+    }
+    el.addEventListener('keydown', onKey)
+    return () => {
+      el.removeEventListener('keydown', onKey)
+      if (opener && document.contains(opener)) opener.focus({ preventScroll: true })
+    }
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps -- onClose/initial estáveis o bastante
+}
+
+/**
+ * Fecha um dropdown ao clicar fora dele ou apertar Esc (o foco volta para o botão).
+ * `button` = ref do botão ou função que devolve o elemento (lida só nos eventos).
+ */
+export function useDismiss(ref, open, onClose, button) {
+  useEffect(() => {
+    if (!open) return undefined
+    const btn = () => (typeof button === 'function' ? button() : button?.current)
+    const onDown = (e) => { if (!ref.current?.contains(e.target) && !btn()?.contains(e.target)) onClose() }
+    const onKey = (e) => { if (e.key === 'Escape') { onClose(); btn()?.focus() } }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** Rola até uma seção da tela (depois do render), respeitando reduced motion. */
+export function scrollToSection(id, reduce) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const el = document.querySelector(`[data-section="${id}"]`)
+    if (!el) return
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    el.focus?.({ preventScroll: true })
+  }))
+}
