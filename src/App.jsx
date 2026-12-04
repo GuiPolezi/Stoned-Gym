@@ -7,6 +7,7 @@ import Diet from './pages/Diet'
 import Profile from './pages/Profile'
 import { Gym, Run } from './pages/Training'
 import { Icon, ThemeToggle } from './components/ui'
+import Loader from './components/Loader'
 import { onSyncStatus } from './lib/storage'
 
 const NAV = [
@@ -74,9 +75,12 @@ function Shell() {
 }
 
 export default function App() {
+  // A tela de carregamento roda sozinha (a cada abertura/recarga do site): o app só monta depois que ela sai,
+  // para nada ficar por baixo disputando GPU/CPU com a animação nem receber scroll, foco ou cliques.
+  const [loading, setLoading] = useState(true)
   return (
     <StoreProvider>
-      <Shell />
+      {loading ? <Loader onDone={() => setLoading(false)} /> : <Shell />}
     </StoreProvider>
   )
 }

@@ -15,14 +15,18 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     let alive = true
     ;(async () => {
-      initCloud()
-      const u = session.get()
-      if (u) {
-        await syncAccountsFromCloud()
-        const d = await loadData(u)
-        if (alive && d) { setUser(u); setData(d) }
+      try {
+        initCloud()
+        const u = session.get()
+        if (u) {
+          await syncAccountsFromCloud()
+          const d = await loadData(u)
+          if (alive && d) { setUser(u); setData(d) }
+        }
+      } finally {
+        // sem isso, uma falha no boot deixaria a tela de carregamento presa para sempre (cai no login)
+        if (alive) setBooting(false)
       }
-      if (alive) setBooting(false)
     })()
     return () => { alive = false }
   }, [])

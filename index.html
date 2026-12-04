@@ -12,8 +12,11 @@
         try { t = localStorage.getItem('sg:theme') } catch (e) {}
         if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
         document.documentElement.dataset.theme = t
+        // fundo da tela de carregamento até o React montar o Loader (o Loader tira a classe ao sair)
+        if (!/^\/templates/.test(location.pathname) && !/^#\/templates/.test(location.hash)) document.documentElement.classList.add('sg-boot')
       })()
     </script>
+    <style>html.sg-boot, html.sg-boot body { background: #eef1f4; }</style>
   </head>
   <body>
     <div id="root"></div>
