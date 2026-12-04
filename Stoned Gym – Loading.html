@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stoned Gym – Loading</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f4f6f8; }
+  #loader { position: fixed; inset: 0; overflow: hidden; z-index: 9999;
+    background: radial-gradient(120% 90% at 50% 45%, #fbfcfd 0%, #eef1f4 60%, #e3e8ec 100%); }
+  #title-wrap { position: absolute; left: 50%; top: 50%; width: min(54vw, 820px);
+    transform: translate(-50%, -50%); }
+  #wordmark { display: block; width: 100%; height: auto; overflow: visible;
+    -webkit-mask-image: linear-gradient(90deg, #000 -20%, transparent 0%);
+            mask-image: linear-gradient(90deg, #000 -20%, transparent 0%); }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  #replay { position: absolute; right: 16px; bottom: 16px; padding: 8px 14px; border: 1px solid #c5ccd3;
+    border-radius: 999px; background: #ffffffcc; color: #18202a; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; }
+  #replay:hover { background: #fff; }
+  @media (max-width: 700px) { #title-wrap { width: 84vw; } }
+</style>
+</head>
+<body>
+
+<!-- ===== LOADER: copie este bloco + os scripts abaixo para o sistema ===== -->
+<div id="loader" aria-live="polite" aria-busy="true">
+  <div id="title-wrap">
+<svg id="wordmark" viewBox="-6 -92 973 100" role="img" aria-label="Stoned Gym">
+<defs>
+<linearGradient id="g-stoned" gradientUnits="userSpaceOnUse" x1="0" y1="-84" x2="0" y2="0"><stop offset="0" stop-color="#4a5868"/><stop offset=".55" stop-color="#18202a"/><stop offset="1" stop-color="#07090c"/></linearGradient>
+<linearGradient id="g-gym" gradientUnits="userSpaceOnUse" x1="0" y1="-84" x2="0" y2="0"><stop offset="0" stop-color="#a6e23c"/><stop offset=".55" stop-color="#5a9a10"/><stop offset="1" stop-color="#2f5a04"/></linearGradient>
+<linearGradient id="g-shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="wm-clip">
+<use href="#wm-1"/>
+<use href="#wm-2"/>
+<use href="#wm-3"/>
+<use href="#wm-4"/>
+<use href="#wm-5"/>
+<use href="#wm-6"/>
+<use href="#wm-7"/>
+<use href="#wm-8"/>
+<use href="#wm-9"/>
+</clipPath>
+</defs>
+<path id="wm-1" fill="url(#g-stoned)" d="M0 -27.6H26.4Q26.9 -24.6 29.3 -22.5Q31.7 -20.3 35.8 -19.1Q40 -17.9 45.6 -17.9Q53.3 -17.9 57.6 -19.7Q61.9 -21.5 61.9 -25.2Q61.9 -27.8 59.5 -29.4Q57 -31 49.7 -31.6L34.9 -32.8Q16.8 -34.2 8.7 -40.7Q0.6 -47.3 0.6 -58.4Q0.6 -67.4 5.8 -73.5Q11.1 -79.6 20.5 -82.8Q29.9 -85.9 42.7 -85.9Q55 -85.9 64.6 -82.4Q74.1 -79 79.8 -72.6Q85.5 -66.3 86 -57.9H59.6Q59.1 -60.4 57.1 -62.2Q55 -64.1 51.2 -65.1Q47.4 -66.1 42.1 -66.1Q35.2 -66.1 31.1 -64.4Q27 -62.7 27 -59.4Q27 -56.9 29.4 -55.3Q31.8 -53.8 38.3 -53.2L54.5 -51.9Q66.6 -51 74.1 -48.1Q81.5 -45.2 84.9 -40.4Q88.3 -35.5 88.3 -28.1Q88.3 -19.2 82.9 -12.4Q77.5 -5.6 67.8 -1.8Q58.1 1.9 45.1 1.9Q31.8 1.9 21.7 -1.8Q11.6 -5.5 5.9 -12.2Q0.2 -18.8 0 -27.6Z"/>
+<path id="wm-2" fill="url(#g-stoned)" d="M93.1 -84H181.4V-60.8H150.3V0H124.2V-60.8H93.1Z"/>
+<path id="wm-3" fill="url(#g-stoned)" d="M236.9 1.9Q221.8 1.9 210.4 -3.6Q199 -9.1 192.7 -18.9Q186.4 -28.8 186.4 -42Q186.4 -55.2 192.7 -65.1Q199 -74.9 210.4 -80.4Q221.8 -85.9 236.9 -85.9Q252 -85.9 263.4 -80.4Q274.7 -74.9 281.1 -65.1Q287.4 -55.2 287.4 -42Q287.4 -28.8 281.1 -18.9Q274.7 -9.1 263.4 -3.6Q252 1.9 236.9 1.9ZM236.9 -21.3Q244.4 -21.3 249.8 -23.8Q255.2 -26.3 258.2 -31Q261.1 -35.6 261.1 -42Q261.1 -48.4 258.2 -53Q255.2 -57.7 249.8 -60.2Q244.4 -62.7 236.9 -62.7Q229.4 -62.7 223.9 -60.2Q218.5 -57.7 215.6 -53Q212.7 -48.4 212.7 -42Q212.7 -35.6 215.6 -31Q218.5 -26.3 223.9 -23.8Q229.4 -21.3 236.9 -21.3Z"/>
+<path id="wm-4" fill="url(#g-stoned)" d="M367.7 -29.7V-84H393V0H360.3L322.6 -56V0H297.4V-84H331.1Z"/>
+<path id="wm-5" fill="url(#g-stoned)" d="M479.7 -51.2V-32.8H433.7L431.6 -20.8H483.6V0H404L410.3 -42L404 -84H483.1V-63.2H431.6L433.7 -51.2Z"/>
+<path id="wm-6" fill="url(#g-stoned)" d="M538.4 -84Q553.5 -84 564.9 -78.8Q576.2 -73.6 582.6 -64.2Q588.9 -54.8 588.9 -42Q588.9 -29.3 582.6 -19.9Q576.2 -10.4 564.9 -5.2Q553.5 0 538.4 0H495.2V-84ZM521 -23.2H540.4Q547.2 -23.2 552.2 -25.5Q557.2 -27.8 559.9 -32Q562.6 -36.3 562.6 -42Q562.6 -47.8 559.9 -52Q557.2 -56.2 552.2 -58.5Q547.2 -60.8 540.4 -60.8H521Z"/>
+<path id="wm-7" fill="url(#g-gym)" d="M673.7 -26.1V-44.2H718.9V0H700.6L699.4 -10.1Q699.3 -9.9 699.1 -9.7Q693.9 -4.3 686.1 -1.2Q678.2 1.9 667.7 1.9Q657.9 1.9 649.2 -1Q640.6 -3.8 634 -9.4Q627.4 -14.9 623.6 -23.1Q619.9 -31.2 619.9 -42Q619.9 -52.8 623.6 -60.9Q627.4 -69.1 634.2 -74.6Q641 -80.2 649.9 -83Q658.8 -85.9 669.1 -85.9Q683.3 -85.9 693.5 -81.6Q703.8 -77.4 710.1 -69.9Q716.3 -62.4 718.1 -52.6H691.9Q690.9 -56.3 687.7 -59Q684.5 -61.6 679.8 -63Q675.1 -64.4 669.3 -64.4Q662.1 -64.4 656.9 -61.9Q651.7 -59.5 648.9 -54.5Q646.1 -49.6 646.1 -42Q646.1 -34.4 649.2 -29.2Q652.3 -24.1 658 -21.5Q663.8 -18.9 671.6 -18.9Q679.3 -18.9 685.2 -20.9Q690.5 -22.7 693.8 -26.1Z"/>
+<path id="wm-8" fill="url(#g-gym)" d="M763.1 0V-33.7L723.8 -84H752.5L776.1 -53.8L799.7 -84H828.3L789.2 -34.2V0Z"/>
+<path id="wm-9" fill="url(#g-gym)" d="M961 -84V0H936.2V-61.3L911 0H885L859.7 -61.2V0H834.9V-84H875.1L898 -25.9L920.7 -84Z"/>
+<g clip-path="url(#wm-clip)"><rect id="wm-shine" x="-140" y="-100" width="70" height="120" fill="url(#g-shine)" transform="skewX(-22)"/></g>
+</svg>
+  </div>
+  <canvas id="stage"></canvas>
+  <!-- botao apenas para revisar a animacao; remova em producao -->
+  <button id="replay" type="button">Repetir animação</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ------------------------------------------------------------------ *
+ *  CONFIG – ajuste fino da animacao
+ * ------------------------------------------------------------------ */
+const CFG = {
+  smokeDuration: 4.4,      // segundos entre soltar a fumaca e ela sumir por completo
+  smokeColor: 0x93a1ae,
+  puffs: 150,
+  colors: { blazer: 0x1f3a14, lapel: 0x2f5a1f, knit: 0x14181d, skin: 0xd8a371, hair: 0x2a1c15, gold: 0xc9a24a }
+};
+
+const loaderEl = document.getElementById('loader');
+const canvas = document.getElementById('stage');
+const wordmark = document.getElementById('wordmark');
+
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+camera.position.set(0, 0, 20);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xaab6c2, 1.25));
+const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(5, 7, 9); scene.add(key);
+const rim = new THREE.DirectionalLight(0xc6f07a, 0.9); rim.position.set(-7, 3, -5); scene.add(rim);
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const UP = V(0, 1, 0);
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.02, ...o });
+const add = (parent, geo, material, pos, scale) => {
+  const m = new THREE.Mesh(geo, material);
+  if (pos) m.position.copy(pos);
+  if (scale) m.scale.copy(scale);
+  parent.add(m); return m;
+};
+const sphere = (r, w = 32, h = 24) => new THREE.SphereGeometry(r, w, h);
+function place(mesh, a, b) {            // estica um cilindro de altura 1 entre dois pontos
+  const d = b.clone().sub(a), len = d.length();
+  mesh.position.copy(a).addScaledVector(d, 0.5);
+  mesh.scale.set(1, len, 1);
+  mesh.quaternion.setFromUnitVectors(UP, d.normalize());
+}
+
+/* ------------------------------------------------------------------ *
+ *  PERSONAGEM
+ * ------------------------------------------------------------------ */
+const C = CFG.colors;
+const M = { blazer: mat(C.blazer, { roughness: 0.8 }), lapel: mat(C.lapel, { roughness: 0.75 }), knit: mat(C.knit, { roughness: 0.9 }),
+  skin: mat(C.skin, { roughness: 0.55 }), hair: mat(C.hair, { roughness: 0.45 }), gold: mat(C.gold, { roughness: 0.3, metalness: 0.8 }),
+  white: mat(0xf2efe6) };
+
+const char = new THREE.Group(); scene.add(char);
+const body = new THREE.Group(); char.add(body);
+
+add(body, sphere(1, 40, 32), M.blazer, V(0, 0.95, 0), V(1.18, 1.3, 0.74));            // tronco
+add(body, sphere(1), M.knit, V(0, 1.74, 0.5), V(0.4, 0.6, 0.3));                      // gola alta aparecendo
+for (const s of [-1, 1]) {                                                            // lapelas
+  const l = add(body, new THREE.BoxGeometry(0.17, 0.98, 0.05), M.lapel, V(s * 0.36, 1.5, 0.67));
+  l.rotation.set(-0.3, 0, -s * 0.42);
+}
+const sq = add(body, new THREE.BoxGeometry(0.22, 0.09, 0.04), M.white, V(0.66, 1.5, 0.6)); sq.rotation.set(-0.2, 0.5, 0.1);
+add(body, new THREE.CylinderGeometry(0.34, 0.4, 0.62, 24), M.knit, V(0, 2.2, 0));
+const collar = add(body, new THREE.TorusGeometry(0.35, 0.1, 12, 28), M.knit, V(0, 2.44, 0)); collar.rotation.x = Math.PI / 2;
+
+const head = new THREE.Group(); head.position.set(0, 2.45, 0); char.add(head);
+const HC = V(0, 0.68, 0.05);
+const h = (x, y, z) => HC.clone().add(V(x, y, z));
+add(head, sphere(0.78, 40, 32), M.skin, HC, V(1, 1.1, 0.98));
+for (const s of [-1, 1]) add(head, sphere(0.14), M.skin, h(s * 0.78, -0.02, -0.02), V(0.6, 1, 0.9));
+add(head, sphere(0.11), M.skin, h(0, -0.07, 0.8), V(0.9, 1, 1));
+const cap = add(head, new THREE.SphereGeometry(0.83, 36, 20, 0, Math.PI * 2, 0, Math.PI * 0.52), M.hair, h(0, 0.1, -0.08), V(1.03, 1.14, 1.04));
+cap.rotation.x = -0.62;
+add(head, sphere(0.7), M.hair, h(0, -0.02, -0.34), V(1.06, 0.95, 0.7));
+add(head, sphere(0.4), M.hair, h(0.08, 0.78, 0.3), V(1.25, 0.5, 1.05));                // topete
+for (const s of [-1, 1]) {                                                             // oculos redondos
+  const g = new THREE.Group(); g.position.copy(h(s * 0.3, 0.13, 0.71)); g.rotation.y = s * 0.3; head.add(g);
+  add(g, new THREE.TorusGeometry(0.2, 0.024, 10, 36), M.gold);
+  add(g, new THREE.CircleGeometry(0.19, 28), mat(0x1a2a14, { roughness: 0.15, metalness: 0.3, transparent: true, opacity: 0.9 }));
+  place(add(head, new THREE.CylinderGeometry(0.016, 0.016, 1, 6), M.gold), h(s * 0.5, 0.14, 0.64), h(s * 0.79, 0.1, 0.02));
+  const m = add(head, sphere(1, 16, 12), M.hair, h(s * 0.15, -0.27, 0.74), V(0.2, 0.07, 0.08)); m.rotation.z = -s * 0.28; // bigode
+}
+const bridge = add(head, new THREE.CylinderGeometry(0.018, 0.018, 0.2, 6), M.gold, h(0, 0.16, 0.77)); bridge.rotation.z = Math.PI / 2;
+const mouth = add(head, sphere(0.075, 16, 12), mat(0x2a0f0c), h(0, -0.42, 0.68), V(0.001, 0.001, 0.001));
+const mouthMarker = new THREE.Object3D(); mouthMarker.position.copy(h(0, -0.42, 0.72)); head.add(mouthMarker);
+
+// bracos com IK simples de 2 ossos: so a posicao da mao e animada
+function makeArm(side) {
+  const a = { S: V(side * 1.05, 1.72, 0.05), pole: V(side * 0.75, -1, -0.25), target: V(side, 0.2, 0.6), l1: 0.95, l2: 0.95 };
+  add(char, sphere(0.33), M.blazer, a.S);
+  a.upper = add(char, new THREE.CylinderGeometry(0.25, 0.25, 1, 18), M.blazer);
+  a.fore = add(char, new THREE.CylinderGeometry(0.22, 0.2, 1, 18), M.blazer);
+  a.elbow = add(char, sphere(0.25), M.blazer);
+  a.cuff = add(char, new THREE.CylinderGeometry(0.2, 0.2, 1, 18), M.white);
+  a.hand = add(char, sphere(0.19), M.skin, null, V(1, 1.08, 0.92));
+  return a;
+}
+const tmp = V(), tmp2 = V();
+function solveArm(a) {
+  const d = tmp.copy(a.target).sub(a.S); let dist = Math.min(d.length(), a.l1 + a.l2 - 0.02); d.normalize();
+  const H = a.S.clone().addScaledVector(d, dist);
+  const k = (a.l1 * a.l1 - a.l2 * a.l2 + dist * dist) / (2 * dist);
+  const hgt = Math.sqrt(Math.max(0, a.l1 * a.l1 - k * k));
+  const perp = tmp2.copy(a.pole).addScaledVector(d, -a.pole.dot(d)).normalize();
+  const E = a.S.clone().addScaledVector(d, k).addScaledVector(perp, hgt);
+  const fd = H.clone().sub(E).normalize();
+  const wrist = H.clone().addScaledVector(fd, -0.2);
+  place(a.upper, a.S, E); a.elbow.position.copy(E);
+  place(a.fore, E, wrist); place(a.cuff, wrist.clone().addScaledVector(fd, -0.02), wrist.clone().addScaledVector(fd, 0.09));
+  a.hand.position.copy(H);
+}
+const armJoint = makeArm(-1);   // braco que segura o joint (mais proximo da camera)
+const armLighter = makeArm(1);  // braco do isqueiro
+
+// joint
+const JLEN = 0.7;
+const joint = new THREE.Group(); char.add(joint);
+add(joint, new THREE.CylinderGeometry(0.05, 0.032, JLEN, 14), mat(0xece6d6, { roughness: 0.9 }), V(0, JLEN / 2, 0));
+const PAPER = new THREE.Color(0xd9d2bd), FIRE = new THREE.Color(0xff5a00);
+const ember = add(joint, sphere(0.053, 14, 10), new THREE.MeshStandardMaterial({ color: PAPER.clone(), emissive: 0xff5a00, emissiveIntensity: 0, roughness: 1 }), V(0, JLEN, 0));
+const J_REST = { p: V(-1.0, 0.15, 0.75), d: V(0.1, 1, 0.2).normalize() };
+const J_MOUTH = { p: V(), d: V(0.1, -0.17, 1).normalize() };
+const J_HOLD = { p: V(-0.5, 1.3, 1.1), d: V(0.4, 0.75, 0.5).normalize() };
+const HAND_OFF = V(-0.1, -0.14, 0.02);
+
+// isqueiro
+const lighter = new THREE.Group(); char.add(lighter);
+add(lighter, new THREE.BoxGeometry(0.2, 0.36, 0.12), mat(0x5a9a10, { roughness: 0.35, metalness: 0.3 }), V(0, -0.27, 0));
+add(lighter, new THREE.BoxGeometry(0.2, 0.09, 0.12), M.gold, V(0, -0.045, 0));
+const flame = new THREE.Group(); lighter.add(flame);
+add(flame, sphere(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff9a1f }), V(0, 0.14, 0), V(0.065, 0.15, 0.065));
+add(flame, sphere(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffec8a }), V(0, 0.1, 0.01), V(0.035, 0.085, 0.035));
+const flameLight = new THREE.PointLight(0xff9a3c, 0, 5, 1.6); flameLight.position.set(0, 0.2, 0.15); lighter.add(flameLight);
+const L_REST = V(1.0, 0.05, 0.7), L_ACTIVE = V();
+
+/* ------------------------------------------------------------------ *
+ *  FUMACA (sprites) – trajetoria reta da boca ate o centro da tela
+ * ------------------------------------------------------------------ */
+function puffTexture(seed) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 16; i++) {
+    const a = rnd() * 6.283, r = rnd() * 26, px = 64 + Math.cos(a) * r, py = 64 + Math.sin(a) * r, rad = 20 + rnd() * 18;
+    const g = x.createRadialGradient(px, py, 0, px, py, rad);
+    g.addColorStop(0, 'rgba(255,255,255,0.22)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  }
+  return new THREE.CanvasTexture(c);
+}
+const puffTex = [puffTexture(11), puffTexture(47), puffTexture(93)];
+let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const puffs = [];
+for (let i = 0; i < CFG.puffs; i++) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex[i % 3], color: CFG.smokeColor, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
+  sp.renderOrder = 10; scene.add(sp);
+  const lead = i < 6;
+  const b = lead ? 0 : Math.pow(rand(), 1.25) * 0.26;
+  puffs.push({ sp, b, life: Math.min(lead ? 0.66 : 0.5 + rand() * 0.24, 1 - b - 0.02), Lf: lead ? 1 - i * 0.03 : 0.42 + 0.58 * Math.pow(rand(), 0.6),
+    off: (rand() - 0.5) * 2, size: 0.17 + rand() * 0.2, rot: rand() * 6.283, rotv: (rand() - 0.5) * 2.4, alpha: 0.2 + rand() * 0.22, ph: rand() * 6.283 });
+}
+const smoke = { M: V(), dir: V(1, 0, 0), n: V(0, 1, 0), Lmax: 1, aL: 0, aR: 1 };
+const FRONT_LIFE = 0.62;
+const easeOut3 = u => 1 - Math.pow(1 - u, 3);
+
+/* ------------------------------------------------------------------ *
+ *  ESTADO ANIMADO PELO GSAP
+ * ------------------------------------------------------------------ */
+const P = { y: -4.4 };          // deslocamento vertical do personagem (entrada)
+const J = { m: 0, h: 0 };       // joint: 0 descanso -> 1 na boca ; h: boca -> mao abaixada
+const L = { k: 0 };             // isqueiro: descanso -> aceso junto a ponta
+const F = { on: 0 };            // chama
+const E = { glow: 0 };          // brasa
+const S = { t: 0 };             // progresso da fumaca 0..1
+
+let Ww = 1, Hw = 1, unit = 1; const home = V();
+const qRest = new THREE.Quaternion(), qMouth = new THREE.Quaternion(), qHold = new THREE.Quaternion(), qA = new THREE.Quaternion();
+qRest.setFromUnitVectors(UP, J_REST.d); qMouth.setFromUnitVectors(UP, J_MOUTH.d); qHold.setFromUnitVectors(UP, J_HOLD.d);
+
+function layout() {
+  const w = loaderEl.clientWidth, hgt = loaderEl.clientHeight;
+  renderer.setSize(w, hgt, false);
+  camera.aspect = w / hgt; camera.updateProjectionMatrix();
+  Hw = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); Ww = Hw * camera.aspect;
+  unit = 0.132 * Math.min(Hw, Ww * 1.15);
+  char.scale.setScalar(unit);
+  char.rotation.y = 0.5;
+  home.set(-Ww / 2 + 1.5 * unit, -Hw / 2 - 0.85 * unit, 0);
+  // posicao do isqueiro aceso: chama encostando na ponta do joint (cabeca em pose neutra)
+  char.position.copy(home); char.updateMatrixWorld(true);
+  const m = char.worldToLocal(mouthMarker.getWorldPosition(V()));
+  L_ACTIVE.copy(m).addScaledVector(J_MOUTH.d, JLEN).add(V(0, -0.27, 0));
+}
+
+function aimSmoke() {           // origem = boca ; direcao = linha reta ate o centro da tela
+  const v = mouthMarker.getWorldPosition(V()).project(camera);
+  smoke.M.set(v.x * Ww / 2, v.y * Hw / 2, 0);
+  const Dc = smoke.M.length();
+  smoke.dir.copy(smoke.M).multiplyScalar(-1 / Dc); smoke.n.set(-smoke.dir.y, smoke.dir.x, 0);
+  const r = wordmark.getBoundingClientRect(), W = loaderEl.clientWidth;
+  const toWorld = px => (px / W * 2 - 1) * Ww / 2;
+  const dx = Math.max(smoke.dir.x, 0.05);
+  const aLx = (toWorld(r.left) - smoke.M.x) / dx, aRx = (toWorld(r.right) - smoke.M.x) / dx;
+  smoke.Lmax = Math.min(aRx / 0.8, 2.3 * Dc);
+  smoke.aR = Math.min(aRx, 0.85 * smoke.Lmax);
+  smoke.aL = THREE.MathUtils.clamp(aLx, 0.15 * Dc, 0.75 * Dc);
+}
+
+function updateSmoke(t) {
+  for (const p of puffs) {
+    const u = (t - p.b) / p.life, m = p.sp.material;
+    if (u <= 0 || u >= 1) { m.opacity = 0; p.sp.visible = false; continue; }
+    p.sp.visible = true;
+    const e = easeOut3(u);
+    const along = smoke.Lmax * p.Lf * e;
+    const perp = p.off * 0.15 * Hw * (0.5 + 0.5 * p.Lf) * Math.pow(e, 1.15) + Math.sin(u * 5 + p.ph) * 0.025 * Hw * e;
+    p.sp.position.copy(smoke.M).addScaledVector(smoke.dir, along).addScaledVector(smoke.n, perp);
+    const sz = Hw * (0.035 + p.size * Math.pow(e, 0.8) + 0.08 * u);
+    p.sp.scale.set(sz, sz, 1);
+    m.rotation = p.rot + p.rotv * u;
+    m.opacity = p.alpha * Math.min(1, u / 0.07) * Math.pow(1 - u, 1.35);
+  }
+  // letreiro surge logo atras da frente da fumaca
+  let r = 0;
+  if (t > 0) {
+    const front = smoke.Lmax * easeOut3(Math.min(1, t / FRONT_LIFE));
+    r = (front - 0.12 * smoke.Lmax - smoke.aL) / (smoke.aR - smoke.aL);
+    if (t >= 1) r = 1;
+  }
+  r = Math.max(0, Math.min(1, r));
+  const b = r * 122 - 0.5, a = b - 22;
+  const g = `linear-gradient(90deg, #000 ${a.toFixed(2)}%, transparent ${b.toFixed(2)}%)`;
+  wordmark.style.webkitMaskImage = g; wordmark.style.maskImage = g;
+}
+
+const jp = V(), jd = V();
+function frame(time) {
+  char.position.set(home.x, home.y + (P.y + Math.sin(time * 1.7) * 0.012) * unit, 0);
+  char.updateMatrixWorld(true);
+  // joint: descanso -> boca -> mao abaixada
+  J_MOUTH.p.copy(char.worldToLocal(mouthMarker.getWorldPosition(jp)));
+  joint.position.lerpVectors(J_REST.p, J_MOUTH.p, J.m).lerp(J_HOLD.p, J.h);
+  qA.slerpQuaternions(qRest, qMouth, J.m).slerp(qHold, J.h); joint.quaternion.copy(qA);
+  jd.set(0, 1, 0).applyQuaternion(qA);
+  armJoint.target.copy(joint.position).addScaledVector(jd, 0.2).add(HAND_OFF);
+  lighter.position.lerpVectors(L_REST, L_ACTIVE, L.k);
+  armLighter.target.copy(lighter.position).add(V(0.07, -0.32, -0.02));
+  solveArm(armJoint); solveArm(armLighter);
+  // chama e brasa
+  const fl = F.on * (0.88 + 0.12 * Math.sin(time * 38) + 0.06 * Math.sin(time * 61));
+  flame.scale.set(Math.max(fl, 0.0001), Math.max(fl * (1 + 0.12 * Math.sin(time * 27)), 0.0001), Math.max(fl, 0.0001));
+  flameLight.intensity = F.on * 6;
+  ember.material.emissiveIntensity = E.glow * (0.85 + 0.15 * Math.sin(time * 17));
+  ember.material.color.lerpColors(PAPER, FIRE, Math.min(1, E.glow));
+  if (S.t <= 0.0005) aimSmoke();
+  updateSmoke(S.t);
+  renderer.render(scene, camera);
+}
+
+/* ------------------------------------------------------------------ *
+ *  TIMELINE
+ * ------------------------------------------------------------------ */
+const tl = gsap.timeline({ paused: true, onComplete: () => {
+  loaderEl.setAttribute('aria-busy', 'false');
+  window.dispatchEvent(new CustomEvent('stonedgym:intro-done'));
+} });
+const T_EXHALE = 3.45;
+tl
+  // 1. surgimento rapido no canto inferior esquerdo
+  .to(P, { y: 0, duration: 0.6, ease: 'back.out(1.5)' }, 0)
+  .fromTo(char.rotation, { z: -0.14 }, { z: 0, duration: 0.75, ease: 'power2.out' }, 0)
+  // 2. leva o joint a boca e acende
+  .to(J, { m: 1, duration: 0.55, ease: 'power2.inOut' }, 0.5)
+  .to(L, { k: 1, duration: 0.5, ease: 'power2.out' }, 0.75)
+  .to(head.rotation, { x: 0.1, duration: 0.4, ease: 'sine.inOut' }, 0.8)
+  .to(F, { on: 1, duration: 0.1 }, 1.25)
+  .to(E, { glow: 1, duration: 0.5, ease: 'power1.in' }, 1.45)
+  .to(F, { on: 0, duration: 0.08 }, 2.0)
+  .to(L, { k: 0, duration: 0.45, ease: 'power2.in' }, 2.05)
+  // 3. traga
+  .to(body.scale, { x: 1.05, y: 1.06, z: 1.1, duration: 0.9, ease: 'sine.inOut' }, 2.05)
+  .to(head.rotation, { x: -0.08, duration: 0.9, ease: 'sine.inOut' }, 2.05)
+  .to(E, { glow: 2.8, duration: 0.6, ease: 'sine.in' }, 2.1)
+  .to(E, { glow: 0.9, duration: 0.4 }, 2.75)
+  // 4. abaixa a mao, vira o rosto para o centro
+  .to(J, { h: 1, duration: 0.5, ease: 'power2.inOut' }, 2.95)
+  .to(head.rotation, { x: -0.2, y: 0.3, duration: 0.4, ease: 'power2.out' }, 3.0)
+  // 5. solta a fumaca; o letreiro aparece no rastro
+  .to(mouth.scale, { x: 1.25, y: 1, z: 0.6, duration: 0.14 }, T_EXHALE - 0.06)
+  .to(body.scale, { x: 1, y: 1, z: 1, duration: 1.2, ease: 'power2.out' }, T_EXHALE)
+  .to(S, { t: 1, duration: CFG.smokeDuration, ease: 'none' }, T_EXHALE)
+  .to(mouth.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.2 }, T_EXHALE + 1.25)
+  .to(head.rotation, { x: 0, y: 0.12, duration: 0.9, ease: 'sine.inOut' }, T_EXHALE + 1.5)
+  // 6. brilho final no letreiro
+  .fromTo('#wm-shine', { attr: { x: -140 } }, { attr: { x: 1120 }, duration: 1.1, ease: 'power2.inOut' }, T_EXHALE + CFG.smokeDuration - 0.5);
+
+layout();
+window.addEventListener('resize', layout);
+gsap.ticker.add(frame);
+
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) tl.progress(1); else tl.play(0);
+
+/* ------------------------------------------------------------------ *
+ *  API para o sistema
+ *   StonedLoader.finish()  -> chame quando o app terminar de carregar
+ *   evento 'stonedgym:intro-done' -> disparado ao fim da animacao
+ * ------------------------------------------------------------------ */
+let introDone = false, wantFinish = false;
+window.addEventListener('stonedgym:intro-done', () => { introDone = true; if (wantFinish) hide(); });
+function hide() {
+  gsap.to(loaderEl, { autoAlpha: 0, duration: 0.6, ease: 'power2.out', onComplete: () => {
+    gsap.ticker.remove(frame); window.removeEventListener('resize', layout);
+    renderer.dispose(); loaderEl.remove();
+  } });
+}
+window.StonedLoader = {
+  timeline: tl,
+  renderFrame: frame,
+  replay() { tl.restart(); },
+  finish({ waitIntro = true } = {}) { if (!waitIntro || introDone) hide(); else wantFinish = true; }
+};
+document.getElementById('replay').addEventListener('click', () => window.StonedLoader.replay());
+</script>
+</body>
+</html>
