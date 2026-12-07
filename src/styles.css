@@ -10,7 +10,7 @@
   --body: 'Manrope', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
 }
-:root, .body3d, .video-wrap {
+:root, .body3d, .video-wrap, .auth-panel {
   --bg: #07090d;
   --bg2: #0c0f15;
   --panel: #10141b;
@@ -52,6 +52,8 @@
   --route-dash: #2a3648;
   --ref-fill: rgba(255, 255, 255, 0.07);
   --ref-line: rgba(255, 255, 255, 0.25);
+  --void: #000;
+  --auth-green: #5a9a10;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
@@ -97,6 +99,37 @@
   --ref-fill: rgba(15, 22, 32, 0.06);
   --ref-line: rgba(15, 22, 32, 0.25);
   color-scheme: light;
+}
+/* login: letreiro (--wm-*), faixa de vidro (--glass-*), ícones de vidro (--gi-*) e manchas atrás do vidro */
+:root {
+  --auth-hero: #0c0f15;
+  --wm-s1: #ffffff; --wm-s2: #c9d3df; --wm-s3: #7d8ba0;
+  --wm-g1: #e8ff8a; --wm-g2: #b6e82a; --wm-g3: #6e9c0a;
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
+  --glass-line: rgba(255, 255, 255, 0.16);
+  --glass-hi: rgba(255, 255, 255, 0.24);
+  --glass-shadow: rgba(0, 0, 0, 0.6);
+  --gi-top: rgba(255, 255, 255, 0.5); --gi-bot: rgba(212, 255, 58, 0.1);
+  --gi-edge-top: rgba(255, 255, 255, 0.95); --gi-edge-bot: rgba(190, 215, 235, 0.45);
+  --gi-hi: rgba(255, 255, 255, 0.7);
+  --gi-drop: rgba(0, 0, 0, 0.6);
+  --gi-glow: rgba(212, 255, 58, 0.3);
+  --blob-a: rgba(212, 255, 58, 0.2); --blob-b: rgba(110, 231, 255, 0.16);
+}
+:root[data-theme="light"] {
+  --auth-hero: #f3f4f7;
+  --wm-s1: #4a5868; --wm-s2: #18202a; --wm-s3: #07090c;
+  --wm-g1: #a6e23c; --wm-g2: #5a9a10; --wm-g3: #2f5a04;
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.22));
+  --glass-line: rgba(255, 255, 255, 0.85);
+  --glass-hi: rgba(255, 255, 255, 0.95);
+  --glass-shadow: rgba(15, 22, 32, 0.2);
+  --gi-top: rgba(255, 255, 255, 0.92); --gi-bot: rgba(150, 166, 186, 0.32);
+  --gi-edge-top: rgba(120, 134, 152, 0.7); --gi-edge-bot: rgba(62, 76, 94, 0.85);
+  --gi-hi: rgba(255, 255, 255, 0.95);
+  --gi-drop: rgba(15, 22, 32, 0.26);
+  --gi-glow: rgba(90, 154, 16, 0.22);
+  --blob-a: rgba(166, 226, 60, 0.38); --blob-b: rgba(110, 231, 255, 0.3);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; -webkit-font-smoothing: antialiased; }
@@ -187,22 +220,60 @@ html:has(.loader), html:has(.loader) body, html.sg-boot, html.sg-boot body { ove
 
 /* ---------- boot / auth ---------- */
 .boot { height: 100vh; display: grid; place-items: center; font-family: var(--display); font-weight: 900; letter-spacing: 0.2em; color: var(--dim); }
-.auth { min-height: 100vh; display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 60px; padding: 6vw; position: relative; overflow: hidden; }
-.orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.35; pointer-events: none; }
-.orb.a { width: 520px; height: 520px; background: radial-gradient(circle, var(--cyan), transparent 70%); top: -160px; right: 10%; }
-.orb.b { width: 460px; height: 460px; background: radial-gradient(circle, var(--lime), transparent 70%); bottom: -200px; left: -100px; opacity: 0.2; }
-.ring { position: absolute; width: 900px; height: 900px; right: -300px; top: 50%; margin-top: -450px; opacity: 0.12; pointer-events: none; }
-.ring circle { fill: none; stroke: var(--cyan); stroke-width: 0.6; stroke-dasharray: 2 6; }
-.auth-left { position: relative; }
-.auth-title { font-family: var(--display); font-weight: 900; font-size: clamp(48px, 8.5vw, 120px); line-height: 0.88; letter-spacing: -0.03em; margin: 0 0 18px; display: flex; flex-wrap: wrap; max-width: 6.2em; }
-.ch-wrap { display: inline-block; overflow: hidden; }
-.ch { display: inline-block; background: linear-gradient(180deg, var(--title-hi) 30%, var(--title-lo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.auth-title .ch-wrap:nth-child(n+8) .ch { background: linear-gradient(180deg, var(--lime), var(--lime-lo)); -webkit-background-clip: text; background-clip: text; }
-.auth-sub { font-size: 18px; color: var(--muted); margin: 0 0 28px; }
-.auth-feats { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-.auth-feat { display: flex; align-items: center; gap: 12px; color: var(--text2); }
+/* Login: duas metades. Esquerda (.auth-hero) segue o tema; direita (.auth-panel) é ilha escura nos dois temas. */
+.auth { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+.auth-hero { position: relative; overflow: hidden; isolation: isolate; background: var(--auth-hero); padding: clamp(32px, 6vw, 96px) clamp(24px, 5vw, 80px); display: flex; flex-direction: column; justify-content: center; }
+.blob { position: absolute; z-index: -1; border-radius: 50%; filter: blur(60px); pointer-events: none; }
+.blob.a { width: 340px; height: 340px; background: var(--blob-a); top: 34%; left: 6%; }
+.blob.b { width: 300px; height: 300px; background: var(--blob-b); top: 44%; left: 46%; }
+.auth-wm { margin: 0 0 clamp(26px, 5vh, 48px); width: min(100%, 560px); display: grid; gap: clamp(6px, 1vw, 14px); }
+.wm-line { display: block; height: auto; overflow: hidden; }
+.wm-stoned { width: 100%; }
+.wm-gym { width: 58.74%; margin-left: 1.6%; }
+.wm-ghost { opacity: 0.45; }
+/* faixa de vidro (estilo iOS): fundo translúcido + blur do que está atrás + borda de luz */
+.glass-strip { position: relative; width: min(100%, 560px); margin-bottom: clamp(28px, 5vh, 52px); padding: 8px 12px; border-radius: 18px;
+  background: var(--glass-bg); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 18px 40px -20px var(--glass-shadow); }
+.glass-fx { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.glass-sheen { position: absolute; top: -20%; bottom: -20%; left: -25%; width: 20%; opacity: 0.6; transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, var(--glass-hi) 50%, transparent); }
+.glass-strip ul { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: center; }
+.gi-item { position: relative; display: grid; place-items: center; padding: 6px 0; }
+.gi-item::before { content: ''; position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 14px; opacity: 0; scale: 0.7;
+  background: var(--glass-bg); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); transition: opacity 0.25s, scale 0.25s; }
+/* .gi-wrap leva o hover; o GSAP anima só o .gi (onda) e o .gi-item (entrada) — nunca o mesmo elemento que uma transição CSS */
+.gi-wrap { position: relative; display: block; transition: transform 0.3s; }
+.gi { display: block; overflow: visible; filter: drop-shadow(0 2px 2px var(--gi-drop)) drop-shadow(0 0 6px var(--gi-glow)); }
+.gi-label { position: absolute; z-index: 2; top: calc(100% + 6px); left: 50%; translate: -50% 4px; opacity: 0; pointer-events: none; white-space: nowrap;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2);
+  padding: 4px 8px; border-radius: 8px; background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--line2); transition: opacity 0.2s, translate 0.2s; }
+.gi-item:hover::before { opacity: 1; scale: 1; }
+.gi-item:hover .gi-wrap { transform: translateY(-2px) scale(1.1); }
+.gi-item:hover .gi-label { opacity: 1; translate: -50% 0; }
+.auth-sub { font-size: 15px; color: var(--muted); margin: 0 0 16px; }
+.auth-feats { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.auth-feat { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
 .auth-feat svg { color: var(--lime); flex: none; }
-.auth-card { position: relative; background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--line2); border-radius: 24px; padding: 28px; display: grid; gap: 16px; max-width: 420px; width: 100%; justify-self: center; box-shadow: 0 40px 80px -30px var(--shadow-card); }
+.auth-panel { position: relative; background: var(--void); color: var(--text); padding: clamp(32px, 6vw, 88px) clamp(24px, 5vw, 72px); display: flex; flex-direction: column; justify-content: center; }
+.auth-tabs { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: clamp(28px, 5vh, 44px); font-size: clamp(24px, 2.4vw, 34px); font-weight: 800; }
+.auth-tab { border: 0; background: none; padding: 0; font-size: inherit; font-weight: inherit; color: var(--muted); transition: color 0.25s; }
+.auth-tab:hover { color: var(--text2); }
+.auth-tab.on { color: var(--title-hi); }
+.auth-slash { color: var(--title-hi); }
+.auth-form { display: flex; flex-direction: column; gap: 22px; min-height: 360px; }
+.auth-field { display: grid; gap: 8px; }
+.auth-field span { font-size: 17px; font-weight: 800; color: var(--title-hi); }
+.auth-field input { background: var(--void); border: 1px solid var(--text2); border-radius: 8px; padding: 12px 14px; }
+.auth-field input:focus { border-color: var(--lime); }
+.auth-submit { margin-top: auto; border: 0; border-radius: 6px; padding: 13px 18px; background: var(--auth-green); color: var(--title-hi); font-size: 20px; font-weight: 800; transition: filter 0.2s; }
+/* sem transition de transform no botão: o GSAP anima a entrada dele, e uma transição CSS por cima trava o valor final */
+.auth-submit:hover:not(:disabled) { filter: brightness(1.12); }
+.auth-submit:active:not(:disabled) { transform: scale(0.99); }
+.auth-submit:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .gi-wrap, .gi-item::before, .gi-label, .auth-tab, .auth-submit { transition: none; }
+}
 .err { color: var(--red); margin: 0; font-size: 14px; font-weight: 600; }
 
 /* ---------- shell ---------- */
@@ -568,7 +639,6 @@ main { min-width: 0; }
 
 /* ---------- tema claro: brilhos neon viram sombras discretas ---------- */
 :root[data-theme="light"] body::before { opacity: 0.6; }
-:root[data-theme="light"] .orb { opacity: 0.22; }
 :root[data-theme="light"] .week-badge b,
 :root[data-theme="light"] .block-bar h2 { text-shadow: none; }
 :root[data-theme="light"] .panel,
@@ -593,7 +663,11 @@ main { min-width: 0; }
   .side nav { grid-template-columns: repeat(5, 1fr); width: 100%; }
   .side nav button { flex-direction: column; gap: 4px; font-size: 11px; padding: 8px; }
   .page { padding-bottom: 110px; }
-  .auth { grid-template-columns: 1fr; gap: 30px; }
+  .auth { grid-template-columns: 1fr; }
+  .auth-form { min-height: 0; }
+  .auth-submit { margin-top: 6px; }
+  .auth-feats { display: none; }
+  .auth-tabs { padding-right: 44px; }   /* espaço para o botão de tema no canto do painel */
   .day-actions:not(.compact), .today-strip .day-actions { grid-template-columns: 1fr; }
   .form-grid, .form-grid.three { grid-template-columns: 1fr; }
   .form-grid > * { grid-column: auto !important; }

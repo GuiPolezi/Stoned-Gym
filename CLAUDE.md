@@ -89,9 +89,10 @@ src/
 │   ├── DayPanel.jsx         # DayActions (cards "treino/corrida do dia" + concluir), DayModal, RunDoneForm
 │   ├── Planner.jsx          # editor genérico de blocos semanais — usado por musculação (area="gym") e corrida (area="run")
 │   ├── Exercise.jsx         # MuscleThumb (SVG), ExerciseThumb, VideoModal, ExerciseForm
+│   ├── GlassIcons.jsx       # ícones de vidro da faixa do login (ordem = história planta → treino → descanso) + GlassDefs
 │   └── Stats.jsx            # gymMonth/runMonth (agregações), GymStats, RunStats, RunRoute (percurso)
 └── pages/
-    ├── Auth.jsx             # login / criar conta (animação GSAP de entrada)
+    ├── Auth.jsx             # login / criar conta: metade esquerda (letreiro do Loader + faixa de vidro) segue o tema, painel direito é ilha escura
     ├── Home.jsx             # boneco 3D, "Hoje", estado muscular, KPIs, calendário, atalhos
     ├── Training.jsx         # exporta <Gym/> e <Run/>
     ├── Diet.jsx             # plano alimentar: refeições, alimentos, totais × meta calórica/proteína
@@ -264,7 +265,7 @@ Fontes listadas na página de Perfil (`SOURCES`). Nunca apresente esses números
 - **Tema claro e escuro**: tokens em `styles.css` — escuro em `:root` (padrão), claro em `:root[data-theme="light"]`. Escuro: `--bg #07090d`, `--panel #10141b`, `--lime #d4ff3a` (musculação / ação principal), `--cyan #6ee7ff` (corrida / raio-x), `--red #ff3b55` (recuperando), `--amber #ffae3d` (semana / calorias), `--violet #b693ff` (descanso / VO₂).
   - `lib/theme.js` (`useTheme`, `toggleTheme`, `initTheme`) aplica `data-theme` no `<html>` e salva em `localStorage` (`sg:theme`, por dispositivo — não vai para `data`). Sem escolha salva, segue `prefers-color-scheme`. Um script inline no `index.html` aplica o tema antes do primeiro paint. Botão `<ThemeToggle/>` (ui.jsx) no rodapé da sidebar, no topo do Perfil e na tela de login.
   - `--lime`/`--cyan`/… são para **texto, traço e barras** (no claro viram tons escuros legíveis); fundos neon de botões/pílulas usam `--lime-fill`/`--cyan-fill`. Cor de bloco (`--c`, vinda do usuário) usada como texto passa por `color-mix(in srgb, var(--c), #000 var(--ink))`.
-  - **Não use cores fixas** (`#fff`, `#0a0d13`…) para fundo/texto: crie um token nos dois blocos. `.body3d` e `.video-wrap` redeclaram os tokens escuros ("ilhas escuras"): o raio-x e o player ficam escuros nos dois temas.
+  - **Não use cores fixas** (`#fff`, `#0a0d13`…) para fundo/texto: crie um token nos dois blocos. `.body3d`, `.video-wrap` e `.auth-panel` redeclaram os tokens escuros ("ilhas escuras"): o raio-x, o player e o painel do login ficam escuros nos dois temas. Tokens do login: `--wm-*` (letreiro), `--glass-*` (vidro), `--gi-*` (ícones de vidro).
 - Convenção de cor: **lime = musculação**, **cyan = corrida**, **violeta = descanso**, **vermelho = precisa descansar**, **âmbar = dieta/calorias** (na dieta, macros: proteína cyan, carboidratos lime, gorduras violeta).
 - Tipografia: títulos em Unbounded, texto em Manrope, números/eyebrows em JetBrains Mono.
 - Animações **sempre com GSAP** (nada de libs de animação React): entrada de páginas (`useReveal` + classe `.reveal`), troca de página no `Shell`, stagger do calendário, modais, contadores, barras, percurso de corrida, câmera do 3D, partículas ao concluir. Use `gsap.context(..., ref)` + `ctx.revert()` em `useLayoutEffect` para limpar.
