@@ -88,6 +88,7 @@ src/
 │   │   └── MuscleCard.jsx   # card do músculo selecionado (estado + exercícios do plano)
 │   ├── Calendar.jsx         # calendário mensal com coluna de semanas S1–S5
 │   ├── DayPanel.jsx         # DayActions (cards "treino/corrida do dia" + concluir), DayModal, RunDoneForm
+│   ├── Backdrop.jsx         # fundo do app: gradiente + manchas de luz que derivam (GSAP) + grão (feTurbulence)
 │   ├── TopNav.jsx           # menu fixo no topo (todas as páginas): página atual, marca, tema, sair, lista de páginas
 │   ├── home/Today.jsx       # cards "treino de hoje" e "corrida de hoje" da Home (concluir/desfazer, Ver Detalhes)
 │   ├── Planner.jsx          # editor genérico de blocos semanais — usado por musculação (area="gym") e corrida (area="run")
@@ -268,7 +269,8 @@ Fontes listadas na página de Perfil (`SOURCES`). Nunca apresente esses números
 
 ## 8. Design e animação
 
-- **Tema claro e escuro**: tokens em `styles.css` — escuro em `:root` (padrão), claro em `:root[data-theme="light"]`. Escuro: `--bg #07090d`, `--panel #10141b`, `--lime #d4ff3a` (musculação / ação principal), `--cyan #6ee7ff` (corrida / raio-x), `--red #ff3b55` (recuperando), `--amber #ffae3d` (semana / calorias), `--violet #b693ff` (descanso / VO₂).
+- **Tema claro e escuro**: tokens em `styles.css` — escuro em `:root` (padrão), claro em `:root[data-theme="light"]`. O claro é uma paleta "pedra": off-white quente (`--bg #f1eee8`, cartões `--panel #fbfaf7`/`--card-soft #f8f6f2`, cinzas quentes no texto secundário; contraste dos textos ≥ 4,5:1). Escuro: `--bg #07090d`, `--panel #10141b`, `--lime #d4ff3a` (musculação / ação principal), `--cyan #6ee7ff` (corrida / raio-x), `--red #ff3b55` (recuperando), `--amber #ffae3d` (semana / calorias), `--violet #b693ff` (descanso / VO₂).
+  - **Fundo** (`<Backdrop/>`, renderizado no `Shell`): camada `position: fixed; z-index: -1` dentro do `#root` (atrás de todo o conteúdo; o canvas transparente do corpo 3D mostra ela). Gradiente `--bd-top → --bd-bot`, três manchas radiais `--aur-a/b/c` (lima, ciano, pêssego no claro) que derivam devagar com GSAP — só `transform`, sem animação com movimento reduzido — e grão SVG (`feTurbulence`) em `soft-light` com `--grain-op`. Fora do app logado (login) o fundo é o de cada tela.
   - `lib/theme.js` (`useTheme`, `toggleTheme`, `initTheme`) aplica `data-theme` no `<html>` e salva em `localStorage` (`sg:theme`, por dispositivo — não vai para `data`). Sem escolha salva, segue `prefers-color-scheme`. Um script inline no `index.html` aplica o tema antes do primeiro paint. Botão `<ThemeToggle/>` (ui.jsx) no menu do topo, no topo do Perfil e na tela de login.
   - `--lime`/`--cyan`/… são para **texto, traço e barras** (no claro viram tons escuros legíveis); fundos neon de botões/pílulas usam `--lime-fill`/`--cyan-fill`. Cor de bloco (`--c`, vinda do usuário) usada como texto passa por `color-mix(in srgb, var(--c), #000 var(--ink))`.
   - **Não use cores fixas** (`#fff`, `#0a0d13`…) para fundo/texto: crie um token nos dois blocos. `.body3d`, `.video-wrap` e `.auth-panel` redeclaram os tokens escuros ("ilhas escuras"): o raio-x, o player e o painel do login ficam escuros nos dois temas. Tokens do login: `--wm-*` (letreiro), `--glass-*` (vidro), `--gi-*` (ícones de vidro). `--pg-text/--pg-muted/--pg-chip/--pg-line/--pg-bg` são declarados só no `:root` e guardam o valor do tema **da página** mesmo dentro de uma ilha escura (usados pelo corpo `float` da Home). Home: `--chip-bg`, `--card-soft`, `--card-shadow`, `--run-btn`, `--on-fill`.
