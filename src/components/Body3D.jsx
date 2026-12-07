@@ -203,6 +203,12 @@ export default function Body3D({
     controls.target.set(0, 0.92, 0)
     controls.enableDamping = true
     controls.enablePan = false
+    // float (Início): sem zoom — a distância é a do enquadramento (corpo inteiro) e a roda do mouse
+    // rola a página (o OrbitControls só chama preventDefault no wheel com o zoom ligado)
+    controls.enableZoom = !floating
+    // float no toque: deslizar na vertical sobre o corpo rola a página (o OrbitControls põe touch-action: none);
+    // arrastar na horizontal continua girando o corpo
+    if (floating) renderer.domElement.style.touchAction = 'pan-y'
     controls.minDistance = 1.6
     controls.maxDistance = 5
     controls.autoRotate = spinOn && !stillRef.current
