@@ -57,17 +57,17 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #f4f6f9;
-  --bg2: #eef1f5;
-  --panel: #ffffff;
-  --panel2: #f1f4f8;
-  --line: #e2e7ee;
-  --line2: #d2d9e3;
-  --text: #0f1620;
-  --text2: #34404f;
-  --label: #34404f;
-  --muted: #5b6779;
-  --dim: #5c6779;
+  --bg: #f1eee8;
+  --bg2: #ebe7e0;
+  --panel: #fbfaf7;
+  --panel2: #f4f2ed;
+  --line: #e4dfd6;
+  --line2: #d5cfc4;
+  --text: #15161a;
+  --text2: #3a3934;
+  --label: #3a3934;
+  --muted: #625e57;
+  --dim: #66625b;
   --lime: #477100;
   --cyan: #046e92;
   --red: #c71c37;
@@ -85,12 +85,12 @@
   --overlay: rgba(20, 26, 36, 0.42);
   --shadow: rgba(15, 22, 32, 0.35);
   --shadow-card: rgba(15, 22, 32, 0.22);
-  --title-hi: #0f1620;
-  --title-lo: #4a5a70;
-  --curwk: #e5eaf1;
+  --title-hi: #15161a;
+  --title-lo: #57534c;
+  --curwk: #e9e4db;
   --missed: #b23a4d;
-  --rest-stripe: #eef1f6;
-  --thumb-bg: #e9edf2;
+  --rest-stripe: #efebe4;
+  --thumb-bg: #ebe7e0;
   --fig: #dfe5ed;
   --fig-line: #bfc9d6;
   --mus: #cbd4df;
@@ -117,7 +117,7 @@
   --blob-a: rgba(212, 255, 58, 0.2); --blob-b: rgba(110, 231, 255, 0.16);
 }
 :root[data-theme="light"] {
-  --auth-hero: #f3f4f7;
+  --auth-hero: #f1eee8;
   --wm-s1: #4a5868; --wm-s2: #18202a; --wm-s3: #07090c;
   --wm-g1: #a6e23c; --wm-g2: #5a9a10; --wm-g3: #2f5a04;
   --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.22));
@@ -140,8 +140,8 @@
   --on-fill: #fff;
 }
 :root[data-theme="light"] {
-  --chip-bg: #eceef1;
-  --card-soft: #ebedf0;
+  --chip-bg: #e7e3db;
+  --card-soft: #f8f6f2;
   --card-shadow: rgba(15, 22, 32, 0.2);
 }
 /* tokens da PÁGINA para usar dentro da ilha escura .body3d (o corpo "float" da Home segue o tema):

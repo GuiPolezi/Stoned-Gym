@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from 'react'
 
 const KEY = 'sg:theme'
-const META = { dark: '#07090d', light: '#f4f6f9' }
+const META = { dark: '#07090d', light: '#f1eee8' }
 const listeners = new Set()
 
 function stored() {
