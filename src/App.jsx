@@ -6,16 +6,17 @@ import Home from './pages/Home'
 import Diet from './pages/Diet'
 import Profile from './pages/Profile'
 import { Gym, Run } from './pages/Training'
-import { Icon, ThemeToggle } from './components/ui'
+import { Icon } from './components/ui'
+import TopNav from './components/TopNav'
 import Loader from './components/Loader'
 import { onSyncStatus } from './lib/storage'
 
 const NAV = [
-  ['home', 'Início', 'home'],
-  ['gym', 'Treinos', 'dumbbell'],
-  ['run', 'Corrida', 'run'],
-  ['diet', 'Dieta', 'apple'],
-  ['profile', 'Perfil', 'user'],
+  ['home', 'Início'],
+  ['gym', 'Treinos'],
+  ['run', 'Corrida'],
+  ['diet', 'Dieta'],
+  ['profile', 'Perfil'],
 ]
 
 function SyncBadge() {
@@ -33,7 +34,7 @@ function SyncBadge() {
 }
 
 function Shell() {
-  const { user, data, booting } = useStore()
+  const { user, data, booting, logout } = useStore()
   const [page, setPage] = useState('home')
   const main = useRef(null)
   useEffect(() => { setPage('home') }, [user])
@@ -41,7 +42,8 @@ function Shell() {
 
   useLayoutEffect(() => {
     if (!main.current) return
-    gsap.fromTo(main.current, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' })
+    // clearProps: um transform que sobra no <main> quebraria o position: fixed/sticky de quem está dentro
+    gsap.fromTo(main.current, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', clearProps: 'transform' })
     window.scrollTo({ top: 0 })
   }, [page, user])
 
@@ -50,19 +52,8 @@ function Shell() {
 
   return (
     <div className="shell">
-      <aside className="side">
-        <div className="logo"><span>STONED</span><b>GYM</b></div>
-        <nav>
-          {NAV.map(([k, l, ic]) => (
-            <button key={k} className={page === k && !needsProfile ? 'on' : ''} disabled={needsProfile} onClick={() => setPage(k)}><Icon name={ic} size={20} /><span>{l}</span></button>
-          ))}
-        </nav>
-        <div className="side-foot">
-          <div className="me"><i>{(data.profile.name || user)[0]?.toUpperCase()}</i><div><b>{data.profile.name || user}</b><span>@{user}</span></div></div>
-          <div className="side-tools"><SyncBadge /><ThemeToggle /></div>
-        </div>
-      </aside>
-      <main ref={main} key={page + String(needsProfile)}>
+      <TopNav nav={NAV} page={needsProfile ? 'profile' : page} onGo={setPage} locked={needsProfile} user={user} onLogout={logout} status={<SyncBadge />} />
+      <main ref={main} key={page + String(needsProfile)} className={page === 'home' && !needsProfile ? 'main-home' : ''}>
         {needsProfile ? <Profile onboarding onDone={() => setPage('home')} />
           : page === 'home' ? <Home go={setPage} />
           : page === 'gym' ? <Gym />

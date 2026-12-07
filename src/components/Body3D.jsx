@@ -8,16 +8,18 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { OutlinePass } from 'three/examples/jsm/postprocessing/OutlinePass.js'
 import gsap from 'gsap'
 import { MUSCLES } from '../lib/muscles'
-import { xray } from './body3d/xray'
+import { xray, setInk } from './body3d/xray'
 import { buildBody } from './body3d/procedural'
 import { loadAnatomy, disposeAnatomy } from './body3d/anatomy'
 import { setupLighting, applyFleshStatus, paintFlesh, createModeSwitch } from './body3d/flesh'
 import { createPicking } from './body3d/picking'
 import { heatColor, HEAT_CSS, heatPos } from './body3d/heat'
 import MuscleCard, { StatusLines } from './body3d/MuscleCard'
+import { useTheme } from '../lib/theme'
 
 const COLORS = { fresh: '#2fa8ff', week: '#ffae3d', recovering: '#ff2d4b' }
 const FLESH_DOT = '#b84e44' // "pronto" no modo Anatômico = cor natural do músculo
+const INK_FRESH = '#237cbd' // "pronto" no raio-x em tinta (fresh × 0,74 do shader)
 const MODE_KEY = 'sg:body3d-mode' // preferência do dispositivo, como o tema
 
 function savedMode() {
@@ -111,12 +113,16 @@ const ALL_LAYERS = { sup: true, deep: true, tendon: true }
  * still (reduced motion: sem giro, sem varredura animada, entradas e câmera instantâneas),
  * highlight (chave de grupo a contornar quando não há hover/seleção), onHoverGroup(chave|null),
  * modelUrl (caminho do .glb quando a página não está na raiz).
+ * surface: 'card' (cartão escuro, padrão) | 'float' (Home: sem cartão, a cena usa o fundo da página e
+ * acompanha o tema — no claro o raio-x vira "tinta"; legenda + Raio-X/Anatômico sempre visíveis e
+ * os demais controles aparecem ao passar o mouse).
  */
 export default function Body3D({
   status = NO_STATUS, exercises = NO_STATUS, onPlan, height = 520, sex = 'm',
   className = '', clearColor = '#05070b', autoRotate = true, still = false, highlight = null, onHoverGroup, modelUrl,
   startMode, // 'xray' | 'anatomy': abre neste modo sem gravar a preferência (padrão: a salva no aparelho)
   persistMode = true, // false: trocar o modo vale só nesta montagem (prévias não gravam a preferência do app)
+  surface = 'card',
 }) {
   const wrap = useRef(null)
   const api = useRef(null)
@@ -124,13 +130,18 @@ export default function Body3D({
   const stillRef = useRef(still)
   const highlightRef = useRef(highlight)
   const onHoverGroupRef = useRef(onHoverGroup)
+  const theme = useTheme()
+  const themeRef = useRef(theme)
+  const float = surface === 'float'
+  const dockRef = useRef(null) // controles extras do modo float (aparecem no hover)
   // props lidas pela cena a cada quadro (refs atualizados depois do render, não durante)
   useLayoutEffect(() => {
     stillRef.current = still
     highlightRef.current = highlight
     onHoverGroupRef.current = onHoverGroup
+    themeRef.current = theme
   })
-  const opts = useRef({ clearColor, autoRotate, modelUrl }) // lidos só ao montar a cena
+  const opts = useRef({ clearColor, autoRotate, modelUrl, float }) // lidos só ao montar a cena
   const [gen, setGen] = useState(0) // recria a cena depois de uma perda de contexto WebGL
   // null | { kind: 'lost' (o navegador liberou a GPU) | 'nogl' (sem WebGL), poster: dataURL | null }
   const [lost, setLost] = useState(() => (hasWebGL() ? null : { kind: 'nogl', poster: null }))
@@ -159,12 +170,13 @@ export default function Body3D({
 
   useEffect(() => {
     const el = wrap.current
-    const { clearColor: bg, autoRotate: spinOn, modelUrl: url } = opts.current
+    const { clearColor: bg, autoRotate: spinOn, modelUrl: url, float: floating } = opts.current
     const dur = (d) => (stillRef.current ? 0 : d) // reduced motion: estado final na hora
     if (!hasWebGL()) return undefined // aviso já está na tela (estado inicial)
     let renderer
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+      // float: canvas transparente, a página aparece atrás (ver applyTheme)
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: floating, powerPreference: 'high-performance' })
     } catch (err) {
       console.warn('[Body3D] WebGL indisponível:', err)
       queueMicrotask(() => setLost({ kind: 'nogl', poster: null }))
@@ -251,9 +263,29 @@ export default function Body3D({
     composer.addPass(new OutputPass())
     // no celular o bloom pesa demais: desliga em telas estreitas
     const narrow = window.matchMedia('(max-width: 860px)')
-    const syncBloom = () => { bloom.enabled = !narrow.matches }
+    let ink = false // float + tema claro: raio-x em tinta, sem bloom (o bloom estoura o fundo branco)
+    const syncBloom = () => { bloom.enabled = !narrow.matches && !ink }
     syncBloom()
     narrow.addEventListener('change', syncBloom)
+
+    // Superfície "float" (Home): sem cartão, o canvas é transparente e a página aparece atrás (limpar com a
+    // cor da página não serve: depois do pós-processamento ela sai mais clara que o fundo e mostra a borda).
+    // No tema claro o brilho aditivo do raio-x sumiria no branco: os materiais viram "tinta" (mistura normal)
+    // e grade/partículas/bloom saem. O contorno troca para traço escuro com mistura normal pelo mesmo motivo.
+    const applyTheme = (t) => {
+      if (!floating) return
+      ink = t === 'light'
+      const pageBg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || bg
+      renderer.setClearColor(pageBg, 0)
+      scene.traverse((o) => setInk(o.material, ink))
+      grid.visible = !ink
+      particles.visible = !ink
+      outline.overlayMaterial.blending = ink ? THREE.NormalBlending : THREE.AdditiveBlending
+      outline.visibleEdgeColor.set(ink ? '#0d1117' : '#d8fbff')
+      outline.hiddenEdgeColor.set(ink ? '#5b6779' : '#3f8fb0')
+      syncBloom()
+    }
+    applyTheme(themeRef.current)
 
     // enquadramento: corpo inteiro (com a cabeça) na área livre abaixo do HUD,
     // recalculado quando o card muda de tamanho ou o HUD quebra em duas linhas
@@ -362,6 +394,7 @@ export default function Body3D({
       hlKey = null // destaque passa a apontar para as malhas do modelo anatômico
       applyAll(body, statusRef.current, 0)
       scene.add(a.root)
+      if (ink) a.root.traverse((o) => setInk(o.material, true)) // chegou depois do applyTheme
       // a varredura parte do topo do corpo masculino (o mais alto): cobre os dois sexos
       modes = createModeSwitch({ renderer, scene, bloom, lighting, anatomy: a, span: a.top + HEAD, onChange: setMode })
       // preferência salva: entra no Anatômico depois da animação de entrada, se o usuário
@@ -443,6 +476,7 @@ export default function Body3D({
 
     api.current = {
       controls, body, anim,
+      setTheme: applyTheme,
       setMode: (to) => modes?.set(to, !stillRef.current),
       select: picking.select,
       setLayers: (l) => { picking.setLayers(l); hlKey = null },
@@ -503,6 +537,22 @@ export default function Body3D({
     setPaint('state') // a cena nova nasce em Estado e de frente: o HUD acompanha
     setView('front')
     setGen((g) => g + 1)
+  }
+
+  // tema da página mudou: a superfície float acompanha (no cartão o applyTheme não faz nada)
+  useEffect(() => { api.current?.setTheme(theme) }, [theme])
+
+  // float: controles extras aparecem ao passar o mouse (ou com foco do teclado) e somem ao sair.
+  // Escondidos só por opacidade + pointer-events: continuam no Tab (visibility: hidden os tiraria).
+  // Em telas sem hover (toque) o CSS os mantém visíveis.
+  const showDock = (on) => {
+    if (!float || !dockRef.current || window.matchMedia('(hover: none)').matches) return
+    gsap.set(dockRef.current, { pointerEvents: on ? 'auto' : 'none' })
+    gsap.to(dockRef.current, { opacity: on ? 1 : 0, y: on ? 0 : 8, duration: still ? 0 : 0.35, ease: 'power2.out', overwrite: true })
+  }
+  // foco saiu do corpo (e o mouse não está em cima): esconde de novo
+  const dockBlur = (e) => {
+    if (!e.currentTarget.contains(e.relatedTarget) && !e.currentTarget.matches(':hover')) showDock(false)
   }
 
   // avisa quem está fora (ex.: lista do estado muscular) qual grupo está sob o ponteiro
@@ -590,8 +640,71 @@ export default function Body3D({
   const st = hover ? status[hover.key] : null
   const group = hover && MUSCLES[hover.key]
   const side = hover?.side === 'L' ? 'esquerdo' : hover?.side === 'R' ? 'direito' : ''
+  const anatomyOn = mode === 'anatomy' && load.state === 'ready'
+  const hudTag = (
+    <span className="hud-tag">
+      {anatomyOn ? 'ANATÔMICO' : 'SCAN · RAIO-X'}
+      {load.state === 'loading' && <em> · anatomia {load.pct}%</em>}
+      {load.state === 'error' && <em title="Não foi possível carregar o modelo anatômico"> · modo simplificado</em>}
+    </span>
+  )
+  const modeSeg = load.state !== 'error' && (
+    <div className="seg mode-seg" title={load.state === 'ready' ? '' : 'Disponível quando o modelo carregar'}>
+      {[['xray', 'Raio-X'], ['anatomy', 'Anatômico']].map(([k, l]) => (
+        <button key={k} className={mode === k ? 'on' : ''} disabled={load.state !== 'ready'} onClick={() => changeMode(k)}>{l}</button>
+      ))}
+    </div>
+  )
+  const viewSeg = (
+    <div className="seg">
+      {[['front', 'Frente'], ['back', 'Costas'], ['side', 'Lado']].map(([k, l]) => (
+        <button key={k} className={view === k ? 'on' : ''} onClick={() => turn(k)}>{l}</button>
+      ))}
+      <button className={view === 'spin' ? 'on' : ''} onClick={spin} title="Girar">⟲</button>
+    </div>
+  )
+  // "pronto" segue o material: natural do músculo no Anatômico; no raio-x, o azul (mais escuro na tinta)
+  const freshDot = anatomyOn ? FLESH_DOT : float && theme === 'light' ? INK_FRESH : COLORS.fresh
+  const legend = paint === 'volume' ? (
+    <div className="body3d-legend heat">
+      <span>Séries nesta semana · faixa 10–20</span>
+      <i className="heat-bar" style={{ background: HEAT_CSS }} />
+      <span className="heat-scale">
+        {[0, 10, 20, 30].map((n) => <em key={n} style={{ left: heatPos(n) }}>{n === 30 ? '30+' : n}</em>)}
+      </span>
+    </div>
+  ) : (
+    <div className="body3d-legend">
+      <span><i style={{ background: COLORS.recovering }} />Recuperando — descanse</span>
+      <span><i style={{ background: COLORS.week }} />Treinado nesta semana</span>
+      <span><i style={{ background: freshDot }} />Pronto para treinar</span>
+    </div>
+  )
+  const tools = (
+    <div className="body3d-tools">
+      <div className="seg small" role="group" aria-label="Colorir por">
+        {[['state', 'Estado'], ['volume', 'Volume']].map(([k, l]) => (
+          <button key={k} className={paint === k ? 'on' : ''} onClick={() => changePaint(k)}>{l}</button>
+        ))}
+      </div>
+      {load.state === 'ready' && (
+        <div className="layer-chips" role="group" aria-label="Camadas">
+          {LAYERS.map(([k, l, t]) => (
+            <button key={k} className={layers[k] ? 'on' : ''} aria-pressed={layers[k]} title={t} onClick={() => toggleLayer(k)}>{l}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
   return (
-    <div className={'body3d ' + className} style={{ height }}>
+    <div
+      className={'body3d ' + (float ? 'body3d-float ' : '') + className}
+      style={{ height }}
+      onPointerEnter={float ? () => showDock(true) : undefined}
+      onPointerLeave={float ? (e) => { if (!e.currentTarget.contains(document.activeElement)) showDock(false) } : undefined}
+      onFocusCapture={float ? () => showDock(true) : undefined}
+      onBlurCapture={float ? dockBlur : undefined}
+    >
       <div ref={wrap} className="body3d-canvas" />
       {lost && (
         <div className="body3d-lost" role="status" style={lost.poster ? { backgroundImage: `url(${lost.poster})` } : undefined}>
@@ -602,59 +715,35 @@ export default function Body3D({
           </div>
         </div>
       )}
-      <div className="body3d-hud">
-        <div className="hud-left">
-          <span className="hud-tag">
-            {mode === 'anatomy' && load.state === 'ready' ? 'ANATÔMICO' : 'SCAN · RAIO-X'}
-            {load.state === 'loading' && <em> · anatomia {load.pct}%</em>}
-            {load.state === 'error' && <em title="Não foi possível carregar o modelo anatômico"> · modo simplificado</em>}
-          </span>
-          {load.state !== 'error' && (
-            <div className="seg mode-seg" title={load.state === 'ready' ? '' : 'Disponível quando o modelo carregar'}>
-              {[['xray', 'Raio-X'], ['anatomy', 'Anatômico']].map(([k, l]) => (
-                <button key={k} className={mode === k ? 'on' : ''} disabled={load.state !== 'ready'} onClick={() => changeMode(k)}>{l}</button>
-              ))}
+      {float ? (
+        <>
+          {/* controles extras: no hover (ou sempre, em telas de toque) */}
+          <div className="body3d-dock" ref={dockRef}>
+            {hudTag}
+            {viewSeg}
+            {tools}
+          </div>
+          <div className="body3d-foot">
+            {load.state === 'loading' && <span className="b3d-load">anatomia {load.pct}%</span>}
+            {legend}
+            {modeSeg}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="body3d-hud">
+            <div className="hud-left">
+              {hudTag}
+              {modeSeg}
             </div>
-          )}
-        </div>
-        <div className="seg">
-          {[['front', 'Frente'], ['back', 'Costas'], ['side', 'Lado']].map(([k, l]) => (
-            <button key={k} className={view === k ? 'on' : ''} onClick={() => turn(k)}>{l}</button>
-          ))}
-          <button className={view === 'spin' ? 'on' : ''} onClick={spin} title="Girar">⟲</button>
-        </div>
-      </div>
-      <div className="body3d-foot">
-        {paint === 'volume' ? (
-          <div className="body3d-legend heat">
-            <span>Séries nesta semana · faixa 10–20</span>
-            <i className="heat-bar" style={{ background: HEAT_CSS }} />
-            <span className="heat-scale">
-              {[0, 10, 20, 30].map((n) => <em key={n} style={{ left: heatPos(n) }}>{n === 30 ? '30+' : n}</em>)}
-            </span>
+            {viewSeg}
           </div>
-        ) : (
-          <div className="body3d-legend">
-            <span><i style={{ background: COLORS.recovering }} />Recuperando — descanse</span>
-            <span><i style={{ background: COLORS.week }} />Treinado nesta semana</span>
-            <span><i style={{ background: mode === 'anatomy' && load.state === 'ready' ? FLESH_DOT : COLORS.fresh }} />Pronto para treinar</span>
+          <div className="body3d-foot">
+            {legend}
+            {tools}
           </div>
-        )}
-        <div className="body3d-tools">
-          <div className="seg small" role="group" aria-label="Colorir por">
-            {[['state', 'Estado'], ['volume', 'Volume']].map(([k, l]) => (
-              <button key={k} className={paint === k ? 'on' : ''} onClick={() => changePaint(k)}>{l}</button>
-            ))}
-          </div>
-          {load.state === 'ready' && (
-            <div className="layer-chips" role="group" aria-label="Camadas">
-              {LAYERS.map(([k, l, t]) => (
-                <button key={k} className={layers[k] ? 'on' : ''} aria-pressed={layers[k]} title={t} onClick={() => toggleLayer(k)}>{l}</button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+        </>
+      )}
       {sel && <MuscleCard info={sel} st={status[sel.key]} exercises={exercises[sel.key]} onClose={closeSel} onPlan={onPlan} />}
       {hover && hover.id !== sel?.id && (
         <div className="body3d-tip" ref={tipRef} style={tipPos(hover)}>

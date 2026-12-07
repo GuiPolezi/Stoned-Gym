@@ -15,10 +15,12 @@ void main(){
 // As estrias somem quando ficam mais finas que um pixel (fwidth), para não gerar moiré.
 // uClip = (y, lado): na troca de modo, esconde o que está acima (lado -1) ou abaixo (+1) da
 // linha de varredura; lado 0 = sem corte.
+// uInk = 1: variante "tinta" para fundo claro (tema claro da Home). O brilho aditivo some sobre
+// o branco; aqui o mesmo fresnel vira traço colorido translúcido com mistura normal (ver setInk).
 const FRAG = /* glsl */ `
 uniform vec3 uColor; uniform float uPower; uniform float uBase; uniform float uIntensity;
 uniform float uTime; uniform float uScanY; uniform float uPulse; uniform float uHover;
-uniform vec3 uPerp; uniform float uFiber; uniform vec2 uClip;
+uniform vec3 uPerp; uniform float uFiber; uniform vec2 uClip; uniform float uInk;
 varying vec3 vN; varying vec3 vV; varying vec3 vW;
 void main(){
   if (uClip.y * (vW.y - uClip.x) < 0.0) discard;
@@ -31,7 +33,8 @@ void main(){
     float fade = clamp(1.0 - fwidth(s) / 2.5, 0.0, 1.0);
     a *= 1.0 - uFiber * fade * (0.5 + 0.5 * sin(s));
   }
-  gl_FragColor = vec4(uColor * a, a);
+  if (uInk > 0.5) gl_FragColor = vec4(uColor * 0.74, clamp(a * 1.5, 0.0, 0.9));
+  else gl_FragColor = vec4(uColor * a, a);
 }`
 
 export function xray(color, { power = 2.2, base = 0.03, intensity = 0.6, pulse = 0, fiber = 0, perp = [1, 0, 0] } = {}) {
@@ -54,8 +57,16 @@ export function xray(color, { power = 2.2, base = 0.03, intensity = 0.6, pulse =
       uPerp: { value: new THREE.Vector3(...perp) },
       uFiber: { value: fiber },
       uClip: { value: new THREE.Vector2(0, 0) },
+      uInk: { value: 0 },
     },
   })
+}
+
+/** Liga/desliga a variante "tinta" (fundo claro) num material raio-x: troca o shader e a mistura. */
+export function setInk(mat, on) {
+  if (!mat?.uniforms?.uInk) return
+  mat.uniforms.uInk.value = on ? 1 : 0
+  mat.blending = on ? THREE.NormalBlending : THREE.AdditiveBlending
 }
 
 /** Perpendicular ao eixo das fibras, para as estrias correrem ao longo do músculo. */

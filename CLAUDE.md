@@ -61,7 +61,7 @@ Fontes são self-hosted via `@fontsource` (subset `latin-*`): **Unbounded** (dis
 ```
 src/
 ├── main.jsx                 # entrada: importa fontes, styles.css, renderiza <App/>
-├── App.jsx                  # StoreProvider + Shell (sidebar/bottom-nav, troca de página, onboarding)
+├── App.jsx                  # StoreProvider + Shell (TopNav, troca de página, onboarding)
 ├── store.jsx                # React Context: user, data, login/register/logout, update(fn), replaceData
 ├── styles.css               # TODO o CSS (tokens em :root, sem CSS modules)
 ├── lib/
@@ -71,6 +71,7 @@ src/
 │   ├── model.js             # modelo de dados, seed inicial, resolução de plano por data, logs, estado muscular, sequência
 │   ├── storage.js           # localStorage + sync em nuvem (db do artifact) + IndexedDB (vídeos) + hash de senha
 │   ├── theme.js             # tema claro/escuro (useTheme, toggleTheme, initTheme)
+│   ├── burst.js             # partículas GSAP ao concluir treino/corrida
 │   └── anatomyMap.json      # gerado pelo build:anatomy (nome no FBX → grupo/nome PT-BR/camada); só referência
 ├── components/
 │   ├── ui.jsx               # Icon, Modal, Counter, Stat, Bars, Field, Toggle, useReveal, ask/notify, inArtifact
@@ -87,13 +88,15 @@ src/
 │   │   └── MuscleCard.jsx   # card do músculo selecionado (estado + exercícios do plano)
 │   ├── Calendar.jsx         # calendário mensal com coluna de semanas S1–S5
 │   ├── DayPanel.jsx         # DayActions (cards "treino/corrida do dia" + concluir), DayModal, RunDoneForm
+│   ├── TopNav.jsx           # menu fixo no topo (todas as páginas): página atual, marca, tema, sair, lista de páginas
+│   ├── home/Today.jsx       # cards "treino de hoje" e "corrida de hoje" da Home (concluir/desfazer, Ver Detalhes)
 │   ├── Planner.jsx          # editor genérico de blocos semanais — usado por musculação (area="gym") e corrida (area="run")
 │   ├── Exercise.jsx         # MuscleThumb (SVG), ExerciseThumb, VideoModal, ExerciseForm
 │   ├── GlassIcons.jsx       # ícones de vidro da faixa do login (ordem = história planta → treino → descanso) + GlassDefs
 │   └── Stats.jsx            # gymMonth/runMonth (agregações), GymStats, RunStats, RunRoute (percurso)
 └── pages/
     ├── Auth.jsx             # login / criar conta: metade esquerda (letreiro do Loader + faixa de vidro) segue o tema, painel direito é ilha escura
-    ├── Home.jsx             # boneco 3D, "Hoje", estado muscular, KPIs, calendário, atalhos
+    ├── Home.jsx             # duas colunas: conteúdo que rola (Hoje, estado muscular, estatísticas, calendário, atalhos) + corpo 3D fixo
     ├── Training.jsx         # exporta <Gym/> e <Run/>
     ├── Diet.jsx             # plano alimentar: refeições, alimentos, totais × meta calórica/proteína
     └── Profile.jsx          # perfil/onboarding, números derivados, zonas de FC, histórico de peso, backup
@@ -104,7 +107,9 @@ src/
 ## 5. Arquitetura
 
 ### 5.1 Navegação
-Não há roteador. `Shell` (em `App.jsx`) mantém `page` em `useState` (`'home' | 'gym' | 'run' | 'diet' | 'profile'`). Se o perfil não tem nome/idade/peso/altura, força a tela de **onboarding** (`<Profile onboarding/>`). Ao trocar de usuário, volta para `home`. Desktop: sidebar fixa; ≤860px vira bottom-nav (5 colunas).
+Não há roteador. `Shell` (em `App.jsx`) mantém `page` em `useState` (`'home' | 'gym' | 'run' | 'diet' | 'profile'`). Se o perfil não tem nome/idade/peso/altura, força a tela de **onboarding** (`<Profile onboarding/>`). Ao trocar de usuário, volta para `home`.
+
+**Menu (`TopNav`)**: fixo no topo em todas as páginas (`position: fixed`, não some ao rolar). À esquerda, a página atual + `SyncBadge` (ganham vidro quando o conteúdo rola por baixo); à direita, "Stoned Gym", `ThemeToggle`, sair e a lista de páginas alinhada à direita. Ao focar um item (mouse ou teclado), ele cresce e os outros encolhem — altura de cada `.tn-row` e `fontSize` animados com GSAP num único `useLayoutEffect` (o estado decide, o GSAP só anima até lá). Fora da Home, ao rolar (> 40px) a lista recolhe e mostra só a página atual sobre vidro; volta a abrir no hover. ≤860px a lista fica escondida e abre pelo botão de menu (`.tn-burger`). Durante o onboarding os itens ficam desabilitados. Páginas internas têm `padding-top: 92px` (72px ≤860px) e `.page-head` reserva 200px à direita para o menu.
 
 ### 5.2 Estado
 - `StoreProvider` (`store.jsx`) guarda `user` (username minúsculo) e `data` (objeto inteiro do usuário).
@@ -201,7 +206,8 @@ Chaves: `chest, shoulders, biceps, triceps, forearms, abs, obliques, traps, lats
 ## 6. Componentes principais
 
 ### Body3D (`components/Body3D.jsx` + `components/body3d/`)
-Props: `status` (`muscleStatus`), `exercises` (`exercisesByMuscle`), `onPlan` (abre Treinos), `height`, `sex` (`'m'|'f'`, do perfil). A Home importa com `lazy()`: Three.js só carrega quando a Home abre.
+Props: `status` (`muscleStatus`), `exercises` (`exercisesByMuscle`), `onPlan` (abre Treinos), `height`, `sex` (`'m'|'f'`, do perfil), `highlight` (chave de músculo contornada, vinda do hover na lista "Estado Muscular"), `surface` (`'card'` padrão | `'float'`). A Home importa com `lazy()`: Three.js só carrega quando a Home abre.
+- **Superfície `float`** (a Home usa): sem cartão — o canvas é **transparente** (`alpha: true`, clear alpha 0) e a página aparece atrás. Não limpe com a cor da página: depois do pós-processamento ela sai mais clara que o fundo e mostra a borda do retângulo. As bordas do canvas esmaecem por `mask-image` (grade/partículas/brilho não terminam num corte reto). Segue o tema da página (`useTheme` → `applyTheme`): no **claro** o raio-x vira "tinta" (`setInk` em `xray.js`: `uInk` + `NormalBlending`, já que o brilho aditivo some no branco), sem bloom, grade e partículas, e o contorno vira traço escuro com mistura normal. Layout: legenda + Raio-X/Anatômico embaixo à direita; tag do modo, Frente/Costas/Lado e Estado/Volume/camadas num `.body3d-dock` embaixo à esquerda, que aparece com GSAP ao passar o mouse (sempre visível em `hover: none`). A bolinha "Pronto para treinar" muda de cor por modo (raio-x claro `#237cbd`, raio-x escuro `COLORS.fresh`, anatômico `FLESH_DOT`). O tooltip/card continuam ilhas escuras; dentro da ilha, use os tokens `--pg-*` para cores que devem seguir o tema da página.
 - **Modelo**: músculos individuais do **Z-Anatomy** (CC BY-SA 4.0, derivado do BodyParts3D) em `public/models/anatomy.glb` — ~215 meshes (incluindo ~50 músculos da face e do pescoço, `HEAD_MAP`, todos `neutral`), ~280 mil triângulos, quantizado (`KHR_mesh_quantization`) e comprimido com meshopt (`MeshoptDecoder`). Gerado por `scripts/build-anatomy.mjs` (FBX em commit fixo + SHA-256, cache em `scripts/.cache/`, fora do git). Cada nó traz em `extras` → `userData`: `muscle` (chave de `MUSCLES`, `'neutral'` = fora dos grupos, `'tendon'`), `part` (nome PT-BR), `side` (`L`/`R`), `layer` (`sup`/`deep`/`tendon`), `axis` (eixo das fibras). Créditos em `public/models/ATTRIBUTION.md` e no Perfil ("Como calculamos").
 - **Topologia**: o lado esquerdo do Z-Anatomy é o direito espelhado. O pipeline (`fixWinding`) e o `fixTopology` de `anatomy.js` (na carga) dão a cada malha um índice **próprio** (o `computeBoundsTree` reordena o índice no lugar; índice compartilhado corrompe a BVH da outra malha) e viram os triângulos de malhas com volume negativo. Sem isso o hover atravessa os músculos de um dos lados.
 - **Rosto**: músculos faciais reais do Z-Anatomy (camada `sup`, fora dos 15 grupos) + olhos procedurais (`eyes.js`, posicionados pela parte palpebral do orbicular do olho). Os olhos entram em `meshes` (seguem a camada superficial), não são selecionáveis, e seus materiais realistas vão em `fleshExtra` (só para o corte da varredura).
@@ -263,13 +269,15 @@ Fontes listadas na página de Perfil (`SOURCES`). Nunca apresente esses números
 ## 8. Design e animação
 
 - **Tema claro e escuro**: tokens em `styles.css` — escuro em `:root` (padrão), claro em `:root[data-theme="light"]`. Escuro: `--bg #07090d`, `--panel #10141b`, `--lime #d4ff3a` (musculação / ação principal), `--cyan #6ee7ff` (corrida / raio-x), `--red #ff3b55` (recuperando), `--amber #ffae3d` (semana / calorias), `--violet #b693ff` (descanso / VO₂).
-  - `lib/theme.js` (`useTheme`, `toggleTheme`, `initTheme`) aplica `data-theme` no `<html>` e salva em `localStorage` (`sg:theme`, por dispositivo — não vai para `data`). Sem escolha salva, segue `prefers-color-scheme`. Um script inline no `index.html` aplica o tema antes do primeiro paint. Botão `<ThemeToggle/>` (ui.jsx) no rodapé da sidebar, no topo do Perfil e na tela de login.
+  - `lib/theme.js` (`useTheme`, `toggleTheme`, `initTheme`) aplica `data-theme` no `<html>` e salva em `localStorage` (`sg:theme`, por dispositivo — não vai para `data`). Sem escolha salva, segue `prefers-color-scheme`. Um script inline no `index.html` aplica o tema antes do primeiro paint. Botão `<ThemeToggle/>` (ui.jsx) no menu do topo, no topo do Perfil e na tela de login.
   - `--lime`/`--cyan`/… são para **texto, traço e barras** (no claro viram tons escuros legíveis); fundos neon de botões/pílulas usam `--lime-fill`/`--cyan-fill`. Cor de bloco (`--c`, vinda do usuário) usada como texto passa por `color-mix(in srgb, var(--c), #000 var(--ink))`.
-  - **Não use cores fixas** (`#fff`, `#0a0d13`…) para fundo/texto: crie um token nos dois blocos. `.body3d`, `.video-wrap` e `.auth-panel` redeclaram os tokens escuros ("ilhas escuras"): o raio-x, o player e o painel do login ficam escuros nos dois temas. Tokens do login: `--wm-*` (letreiro), `--glass-*` (vidro), `--gi-*` (ícones de vidro).
+  - **Não use cores fixas** (`#fff`, `#0a0d13`…) para fundo/texto: crie um token nos dois blocos. `.body3d`, `.video-wrap` e `.auth-panel` redeclaram os tokens escuros ("ilhas escuras"): o raio-x, o player e o painel do login ficam escuros nos dois temas. Tokens do login: `--wm-*` (letreiro), `--glass-*` (vidro), `--gi-*` (ícones de vidro). `--pg-text/--pg-muted/--pg-chip/--pg-line/--pg-bg` são declarados só no `:root` e guardam o valor do tema **da página** mesmo dentro de uma ilha escura (usados pelo corpo `float` da Home). Home: `--chip-bg`, `--card-soft`, `--card-shadow`, `--run-btn`, `--on-fill`.
 - Convenção de cor: **lime = musculação**, **cyan = corrida**, **violeta = descanso**, **vermelho = precisa descansar**, **âmbar = dieta/calorias** (na dieta, macros: proteína cyan, carboidratos lime, gorduras violeta).
 - Tipografia: títulos em Unbounded, texto em Manrope, números/eyebrows em JetBrains Mono.
 - Animações **sempre com GSAP** (nada de libs de animação React): entrada de páginas (`useReveal` + classe `.reveal`), troca de página no `Shell`, stagger do calendário, modais, contadores, barras, percurso de corrida, câmera do 3D, partículas ao concluir. Use `gsap.context(..., ref)` + `ctx.revert()` em `useLayoutEffect` para limpar.
-- Responsivo: breakpoints 1100px (colunas viram uma) e 860px (bottom-nav, forms em 1 coluna).
+- Responsivo: breakpoints 1100px (colunas viram uma) e 860px (menu do topo abre por botão, forms em 1 coluna; na Home o corpo 3D fica no topo com 62vh e o conteúdo rola abaixo).
+- **Home**: só a coluna da esquerda rola; o corpo fica em `.home2-body` (`position: sticky; height: 100vh`). Cada `.h-sec` entra com ScrollTrigger (`once`, `top 85%`): título em máscara (`.h-mask > .h-rise`), `.h-sub`, `.h-anim` em stagger e as barras `.recov-fill`. A lista "Estado Muscular" cresce com o número de músculos recuperando.
+- **GSAP × CSS**: não ponha `transition` de `transform`/`translate`/`scale` num elemento que o GSAP também anima (o GSAP escreve `translate/rotate/scale` inline e a transição quebra o valor final). Faça o efeito de hover num wrapper, pseudo-elemento ou outra propriedade (ex.: `.cal-cell:hover` usa `top`).
 - Valores vindos do usuário são renderizados como texto pelo React; URLs só são usadas em `src`/`href` se começarem com `https://` (`safeUrl`). O único `innerHTML` (marcadores do `RunRoute`) usa apenas números de data.
 
 ---
