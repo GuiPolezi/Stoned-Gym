@@ -9,8 +9,8 @@ import { Icon } from '../ui'
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 
-/** Treino e corrida de hoje na Home: concluir/desfazer e o atalho "Ver Detalhes" de cada área. */
-export default function Today({ go }) {
+/** Treino e corrida de hoje na Início: concluir/desfazer e "Ver Detalhes" (popup do dia só com aquela área). */
+export default function Today({ onDetails }) {
   const { data, update } = useStore()
   const [runForm, setRunForm] = useState(false)
   const date = today()
@@ -65,7 +65,7 @@ export default function Today({ go }) {
           </>
         )}
       </article>
-      <p className="tcard-link h-anim"><span>Treino</span><button type="button" onClick={() => go('gym')}>Ver Detalhes</button></p>
+      <p className="tcard-link h-anim"><span>Treino</span><button type="button" onClick={() => onDetails('gym')}>Ver Detalhes</button></p>
 
       <article className={'tcard run h-anim' + (log.run ? ' done' : '')}>
         {runPlanned || log.run ? (
@@ -92,7 +92,7 @@ export default function Today({ go }) {
           </>
         )}
       </article>
-      <p className="tcard-link h-anim"><span>Corrida</span><button type="button" onClick={() => go('run')}>Ver Detalhes</button></p>
+      <p className="tcard-link h-anim"><span>Corrida</span><button type="button" onClick={() => onDetails('run')}>Ver Detalhes</button></p>
 
       {runForm && <RunDoneForm date={date} plan={p.run} existing={log.run} onSave={saveRun} onClose={() => setRunForm(false)} />}
     </div>

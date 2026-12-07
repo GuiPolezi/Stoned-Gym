@@ -42,7 +42,8 @@ const QUICK = [
 export default function Home({ go }) {
   const { data } = useStore()
   const t = today()
-  const [day, setDay] = useState(null)
+  const [day, setDay] = useState(null) // dia clicado no calendário
+  const [detail, setDetail] = useState(null) // "Ver Detalhes" de hoje: 'gym' | 'run'
   const [month, setMonth] = useState({ y: t.getFullYear(), m: t.getMonth() })
   const [hl, setHl] = useState(null) // músculo sob o ponteiro na lista → contorno no corpo
   const main = useRef(null)
@@ -87,7 +88,7 @@ export default function Home({ go }) {
             {weekOfMonth(t)}ª Semana do Mês:
             {gb && <span className="h-pill" style={{ '--c': gb.color }}>{gb.name}</span>}
           </p>
-          <Today go={go} />
+          <Today onDetails={setDetail} />
         </section>
 
         <section className="h-sec">
@@ -145,6 +146,7 @@ export default function Home({ go }) {
         </Suspense>
       </aside>
       <DayModal date={day} onClose={() => setDay(null)} />
+      <DayModal date={detail ? t : null} only={detail} onClose={() => setDetail(null)} />
     </div>
   )
 }

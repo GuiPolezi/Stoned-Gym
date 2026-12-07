@@ -34,7 +34,8 @@ export function RunDoneForm({ date, plan, existing, onSave, onClose }) {
 }
 
 /** Cartões "treino do dia" + "corrida do dia" com ação de concluir. */
-export function DayActions({ date, compact }) {
+/** only: 'gym' | 'run' mostra só um dos cartões (ex.: "Ver Detalhes" da Início); sem only, os dois. */
+export function DayActions({ date, compact, only }) {
   const { data, update } = useStore()
   const [runForm, setRunForm] = useState(false)
   const [video, setVideo] = useState(null)
@@ -68,7 +69,8 @@ export function DayActions({ date, compact }) {
   const runPlanned = hasRun(p.run)
 
   return (
-    <div className={'day-actions' + (compact ? ' compact' : '')}>
+    <div className={'day-actions' + (compact ? ' compact' : '') + (only ? ' single' : '')}>
+      {only !== 'run' && (
       <div className={'day-card gym' + (log.gym ? ' done' : '')}>
         <div className="day-card-head">
           <span className="tag" style={{ '--c': p.gymBlock?.color }}>{p.gymBlock?.name}</span>
@@ -96,7 +98,9 @@ export function DayActions({ date, compact }) {
           <div className="rest-box"><Icon name="moon" size={22} /><div><b>Descanso</b><span>Recuperação também é treino.</span></div></div>
         )}
       </div>
+      )}
 
+      {only !== 'gym' && (
       <div className={'day-card run' + (log.run ? ' done' : '')}>
         <div className="day-card-head">
           <span className="tag" style={{ '--c': p.runBlock?.color }}>{p.runBlock?.name}</span>
@@ -125,17 +129,20 @@ export function DayActions({ date, compact }) {
           </div>
         )}
       </div>
+      )}
       {runForm && <RunDoneForm date={date} plan={p.run} existing={log.run} onSave={saveRun} onClose={() => setRunForm(false)} />}
       {video && <VideoModal ex={video} onClose={() => setVideo(null)} />}
     </div>
   )
 }
 
-export function DayModal({ date, onClose }) {
+const ONLY_LABEL = { gym: 'Treino', run: 'Corrida' }
+
+export function DayModal({ date, only, onClose }) {
   if (!date) return null
   return (
-    <Modal open onClose={onClose} title={`${DAYS[dow(date)]}, ${fmtDate(date)}`} wide>
-      <DayActions date={date} />
+    <Modal open onClose={onClose} title={`${only ? ONLY_LABEL[only] + ' · ' : ''}${DAYS[dow(date)]}, ${fmtDate(date)}`} wide={!only}>
+      <DayActions date={date} only={only} />
     </Modal>
   )
 }
