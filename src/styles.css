@@ -149,12 +149,29 @@
 :root { --pg-text: var(--text); --pg-muted: var(--muted); --pg-chip: var(--chip-bg); --pg-line: var(--line2); --pg-bg: var(--bg); }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; -webkit-font-smoothing: antialiased; }
-body::before {
-  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background:
-    radial-gradient(900px 500px at 85% -10%, rgba(110, 231, 255, 0.07), transparent 60%),
-    radial-gradient(700px 500px at -10% 110%, rgba(212, 255, 58, 0.05), transparent 60%);
+/* fundo do app (Backdrop.jsx): gradiente de base + manchas de luz que derivam (GSAP) + grão fino.
+   z-index -1 dentro do #root: fica atrás de todo o conteúdo e o canvas transparente do corpo 3D mostra ele. */
+:root {
+  --bd-top: #0b0e14; --bd-bot: #07090d;
+  --aur-a: rgba(212, 255, 58, 0.07); --aur-b: rgba(110, 231, 255, 0.08); --aur-c: rgba(182, 147, 255, 0.05);
+  --grain-op: 0.32;
 }
+/* claro: manchas fracas de propósito — no pior caso (manchas sobrepostas) o texto de destaque direto no fundo
+   (lima/ciano/âmbar…) fica ≥ 4,5:1; subir os alfas ou escurecer --bd-bot derruba esse contraste */
+:root[data-theme="light"] {
+  --bd-top: #f7f5f0; --bd-bot: #f1eee8;
+  --aur-a: rgba(200, 245, 58, 0.16); --aur-b: rgba(95, 220, 247, 0.12); --aur-c: rgba(255, 196, 140, 0.13);
+  --grain-op: 0.55;
+}
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(170deg, var(--bd-top), var(--bd-bot)); }
+.bd-blob { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; will-change: transform; }
+.bd-a { left: -22vmax; top: -30vmax; background: radial-gradient(closest-side, var(--aur-a), transparent); }
+.bd-b { right: -26vmax; top: 18vh; background: radial-gradient(closest-side, var(--aur-b), transparent); }
+.bd-c { left: 12vw; bottom: -38vmax; background: radial-gradient(closest-side, var(--aur-c), transparent); }
+/* grão: ruído fractal (feTurbulence) em tons de cinza, misturado em soft-light (textura sem sujar a cor) */
+.backdrop::after { content: ''; position: absolute; inset: 0; opacity: var(--grain-op); mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px; }
 #root { position: relative; z-index: 1; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: 0.5; }
@@ -737,7 +754,6 @@ main { min-width: 0; }
 .weight-line text { fill: var(--muted); font-family: var(--mono); font-size: 10px; }
 
 /* ---------- tema claro: brilhos neon viram sombras discretas ---------- */
-:root[data-theme="light"] body::before { opacity: 0.6; }
 :root[data-theme="light"] .week-badge b,
 :root[data-theme="light"] .block-bar h2 { text-shadow: none; }
 :root[data-theme="light"] .panel,

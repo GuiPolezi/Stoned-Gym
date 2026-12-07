@@ -8,6 +8,7 @@ import Profile from './pages/Profile'
 import { Gym, Run } from './pages/Training'
 import { Icon } from './components/ui'
 import TopNav from './components/TopNav'
+import Backdrop from './components/Backdrop'
 import Loader from './components/Loader'
 import { onSyncStatus } from './lib/storage'
 
@@ -52,6 +53,7 @@ function Shell() {
 
   return (
     <div className="shell">
+      <Backdrop />
       <TopNav nav={NAV} page={needsProfile ? 'profile' : page} onGo={setPage} locked={needsProfile} user={user} onLogout={logout} status={<SyncBadge />} />
       <main ref={main} key={page + String(needsProfile)} className={page === 'home' && !needsProfile ? 'main-home' : ''}>
         {needsProfile ? <Profile onboarding onDone={() => setPage('home')} />
