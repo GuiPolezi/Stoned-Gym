@@ -238,10 +238,15 @@ h4 { font-size: 14px; font-weight: 600; }
 .tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--lime-fill)); box-shadow: 0 0 10px var(--c, var(--lime-fill)); }
 
 /* ---------- tela de carregamento (Loader) ----------
-   Ilha clara nos dois temas (cores fixas de propósito, como o desenho original). */
+   Ilha clara nos dois temas (letreiro escuro e fumaça cinza pedem fundo claro): usa o mesmo <Backdrop/> do app,
+   com os tokens do fundo "pedra" do tema claro redeclarados aqui. O .backdrop (z-index -1) fica atrás do
+   letreiro e do canvas, dentro do contexto de empilhamento do .loader. */
 .loader { position: fixed; inset: 0; overflow: hidden; z-index: 9999; touch-action: none; overscroll-behavior: none;
   user-select: none; -webkit-user-select: none;
-  background: radial-gradient(120% 90% at 50% 45%, #fbfcfd 0%, #eef1f4 60%, #e3e8ec 100%); }
+  --bd-top: #f7f5f0; --bd-bot: #f1eee8;
+  --aur-a: rgba(200, 245, 58, 0.16); --aur-b: rgba(95, 220, 247, 0.12); --aur-c: rgba(255, 196, 140, 0.13);
+  --grain-op: 0.55;
+  background: var(--bd-bot); }
 /* trava o scroll da página enquanto a tela de carregamento existe (sg-boot cobre o instante antes do React montar) */
 html:has(.loader), html:has(.loader) body, html.sg-boot, html.sg-boot body { overflow: hidden; overscroll-behavior: none; }
 .loader-title { position: absolute; left: 50%; top: 50%; width: min(54vw, 820px); transform: translate(-50%, -50%); }

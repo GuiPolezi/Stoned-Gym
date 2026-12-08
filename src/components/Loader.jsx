@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useStore } from '../store'
+import Backdrop from './Backdrop'
 
 // Tela de carregamento: o personagem acende o joint e a fumaça "escreve" o letreiro.
 // Fica por cima do app até a animação terminar E o store sair do boot; depois some e chama onDone.
@@ -49,6 +50,7 @@ export default function Loader({ onDone }) {
 
   return (
     <div className="loader" ref={root} role="status" aria-live="polite" aria-busy={!(introDone && !booting)} aria-label="Carregando Stoned Gym">
+      <Backdrop />
       <div className="loader-title">
         <svg className="loader-wordmark" ref={wordmark} viewBox="-6 -92 973 100" role="img" aria-label="Stoned Gym">
           <defs>
