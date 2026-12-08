@@ -235,11 +235,13 @@ export default function Body3D({
 
     // plataforma
     const ringMat = xray('#7fdcff', { power: 0.5, base: 0.2, intensity: 0.25 })
+    const rings = []
     for (const [r, w] of [[0.42, 0.006], [0.55, 0.003], [0.7, 0.002]]) {
       const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + w, 96), ringMat)
       ring.rotation.x = -Math.PI / 2
       ring.position.y = 0.001
       scene.add(ring)
+      rings.push(ring)
     }
     const grid = new THREE.GridHelper(4, 40, '#123048', '#0b1a28')
     grid.material.transparent = true
@@ -277,15 +279,20 @@ export default function Body3D({
     // Superfície "float" (Home): sem cartão, o canvas é transparente e a página aparece atrás (limpar com a
     // cor da página não serve: depois do pós-processamento ela sai mais clara que o fundo e mostra a borda).
     // No tema claro o brilho aditivo do raio-x sumiria no branco: os materiais viram "tinta" (mistura normal)
-    // e grade/partículas/bloom saem. O contorno troca para traço escuro com mistura normal pelo mesmo motivo.
+    // e o bloom sai. O contorno troca para traço escuro com mistura normal pelo mesmo motivo.
+    // Grade e partículas ficam desligadas no float nos DOIS temas: sobre a página elas viravam ruído
+    // (no escuro, pontos e linhas azuis em volta do corpo). Os anéis do chão saem no escuro pelo mesmo
+    // motivo (brilho aditivo tracejado) e ficam no claro, onde viram um traço fino de tinta.
+    // Tudo continua na superfície "card".
     const applyTheme = (t) => {
       if (!floating) return
       ink = t === 'light'
       const pageBg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || bg
       renderer.setClearColor(pageBg, 0)
       scene.traverse((o) => setInk(o.material, ink))
-      grid.visible = !ink
-      particles.visible = !ink
+      grid.visible = false
+      particles.visible = false
+      for (const ring of rings) ring.visible = ink
       outline.overlayMaterial.blending = ink ? THREE.NormalBlending : THREE.AdditiveBlending
       outline.visibleEdgeColor.set(ink ? '#0d1117' : '#d8fbff')
       outline.hiddenEdgeColor.set(ink ? '#5b6779' : '#3f8fb0')
