@@ -361,68 +361,88 @@ main { min-width: 0; }
 
 /* ---------- home ---------- */
 /* ---------- Home: conteúdo rola à esquerda, corpo 3D fixo à direita ---------- */
-.home2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 0.85fr); }
-.home2-main { padding: 92px clamp(24px, 4vw, 64px) 140px; min-width: 0; }
+/* Escala da Início: --u vale 1px até 1440px de largura e cresce junto com a tela até ~1,34px (1920px).
+   Tamanhos escritos como calc(N * var(--u)) ficam iguais aos de antes em telas até 1440px (e no celular)
+   e crescem na mesma proporção em monitores maiores, sem quebrar o layout. */
+.home2 { --u: clamp(1px, 100vw / 1440, 1.34px); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.85fr); }
+/* direita menor que a esquerda: o conteúdo vai até perto do corpo */
+.home2-main { padding: 92px clamp(24px, 2.4vw, 48px) 140px clamp(24px, 4vw, 64px); min-width: 0; }
 .home2-main > * { max-width: 600px; }
 .home2-body { position: sticky; top: 0; height: 100vh; min-height: 520px; }
-.h-sec { margin-bottom: clamp(72px, 12vh, 120px); }
-.h-title { margin: 0 0 22px; font-family: var(--body); font-weight: 800; font-size: clamp(38px, 4vw, 56px); line-height: 1; letter-spacing: -0.035em; color: var(--text); }
+.h-sec { margin-bottom: clamp(72px, 12vh, calc(120 * var(--u))); }
+.h-title { margin: 0 0 calc(22 * var(--u)); font-family: var(--body); font-weight: 800; font-size: clamp(38px, 4vw, calc(56 * var(--u))); line-height: 1; letter-spacing: -0.035em; color: var(--text); }
 .h-title.xl { font-size: clamp(64px, 7vw, 104px); line-height: 0.9; letter-spacing: -0.045em; margin-bottom: 16px; }
 .h-mask { display: block; overflow: hidden; padding-bottom: 0.06em; }
 .h-rise { display: inline-block; }
-.h-date { margin: 0 0 8px; font-size: 16px; color: var(--text2); display: flex; align-items: center; gap: 8px; }
-.h-date i, .tcard-meta i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; display: inline-block; }
-.h-week { margin: 0 0 26px; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
-.h-pill { font-size: 10px; font-weight: 800; letter-spacing: 0.02em; padding: 3px 8px; border-radius: 6px; color: var(--on-fill);
+.h-date { margin: 0 0 calc(8 * var(--u)); font-size: calc(16 * var(--u)); color: var(--text2); display: flex; align-items: center; gap: calc(8 * var(--u)); }
+.h-date i, .tcard-meta i { width: calc(4 * var(--u)); height: calc(4 * var(--u)); border-radius: 50%; background: currentColor; display: inline-block; }
+.h-week { margin: 0 0 calc(26 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 800; display: flex; align-items: center; gap: calc(10 * var(--u)); }
+.h-pill { font-size: calc(10 * var(--u)); font-weight: 800; letter-spacing: 0.02em; padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: 6px; color: var(--on-fill);
   background: color-mix(in srgb, var(--c, var(--amber)), #000 12%); box-shadow: 0 0 14px -2px var(--c, var(--amber)); }
-.h-card { background: var(--card-soft); border-radius: 16px; padding: 20px 22px; box-shadow: 0 8px 18px -10px var(--card-shadow); }
-.h-empty { margin: 0; color: var(--muted); }
+.h-card { background: var(--card-soft); border-radius: 16px; padding: calc(20 * var(--u)) calc(22 * var(--u)); box-shadow: 0 8px 18px -10px var(--card-shadow); }
+.h-empty { margin: 0; color: var(--muted); font-size: calc(15 * var(--u)); }
 /* hoje: treino e corrida */
 .today { display: grid; }
-.tcard { background: var(--card-soft); border-radius: 16px; padding: 18px 20px 20px; box-shadow: 0 8px 18px -10px var(--card-shadow); display: grid; gap: 4px; }
-.tcard h3 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.tcard-meta { margin: 0 0 14px; font-size: 14px; color: var(--muted); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.tcard { background: var(--card-soft); border-radius: 16px; padding: calc(18 * var(--u)) calc(20 * var(--u)) calc(20 * var(--u)); box-shadow: 0 8px 18px -10px var(--card-shadow); display: grid; gap: calc(4 * var(--u)); }
+.tcard h3 { margin: 0; font-size: calc(21 * var(--u)); font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.tcard-meta { margin: 0 0 calc(14 * var(--u)); font-size: calc(14 * var(--u)); color: var(--muted); display: flex; align-items: center; flex-wrap: wrap; gap: calc(8 * var(--u)); }
 .tcard.run .tcard-meta b { color: var(--cyan); font-weight: 800; }
-.tbtn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 10px;
-  font-size: 15px; font-weight: 700; color: var(--on-fill); background: var(--auth-green); transition: filter 0.2s, background 0.25s, color 0.25s; }
+.tbtn { display: flex; align-items: center; justify-content: center; gap: calc(8 * var(--u)); width: 100%; min-height: calc(44 * var(--u)); padding: calc(10 * var(--u)) calc(16 * var(--u)); border: 0; border-radius: 10px;
+  font-size: calc(15 * var(--u)); font-weight: 700; color: var(--on-fill); background: var(--auth-green); transition: filter 0.2s, background 0.25s, color 0.25s; }
+.tbtn svg, .tbtn-undo svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
 .tbtn.run { background: var(--run-btn); }
 .tbtn:hover { filter: brightness(1.1); }
 .tbtn.is-done { background: transparent; color: var(--lime); box-shadow: inset 0 0 0 1.5px currentColor; }
 .tbtn.run.is-done { color: var(--cyan); }
 .tbtn.ghost { background: transparent; color: var(--cyan); box-shadow: inset 0 0 0 1.5px currentColor; }
 .tbtn:focus-visible, .tbtn-undo:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
-.tcard-row { display: flex; gap: 8px; }
-.tbtn-undo { flex: none; width: 44px; border: 0; border-radius: 10px; background: var(--chip-bg); color: var(--muted); display: grid; place-items: center; }
+.tcard-row { display: flex; gap: calc(8 * var(--u)); }
+.tbtn-undo { flex: none; width: calc(44 * var(--u)); border: 0; border-radius: 10px; background: var(--chip-bg); color: var(--muted); display: grid; place-items: center; }
 .tbtn-undo:hover { color: var(--red); }
-.tcard-link { margin: 10px 0 30px 18px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
-.tcard-link span { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; color: var(--dim); padding-right: 8px; border-right: 1.5px solid var(--text); line-height: 1; }
-.tcard-link button { border: 0; background: none; padding: 0; color: var(--text); font-size: 14px; }
+.tcard-link { margin: calc(10 * var(--u)) 0 calc(30 * var(--u)) calc(18 * var(--u)); font-size: calc(14 * var(--u)); display: flex; align-items: center; gap: calc(8 * var(--u)); }
+.tcard-link span { font-size: calc(13 * var(--u)); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; color: var(--dim); padding-right: calc(8 * var(--u)); border-right: 1.5px solid var(--text); line-height: 1; }
+.tcard-link button { border: 0; background: none; padding: 0; color: var(--text); font-size: calc(14 * var(--u)); }
 .tcard-link button:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* estado muscular */
-.recov2 { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.recov2 li { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) 52px; align-items: center; gap: 16px; font-size: 13px; }
+.recov2 { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(14 * var(--u)); }
+.recov2 li { display: grid; grid-template-columns: minmax(96px, calc(150 * var(--u))) minmax(0, 1fr) calc(52 * var(--u)); align-items: center; gap: calc(16 * var(--u)); font-size: calc(13 * var(--u)); }
 .recov2 li span { overflow-wrap: anywhere; }
-.recov-track { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; }
+.recov-track { height: calc(8 * var(--u)); border-radius: 8px; background: var(--line); overflow: hidden; }
 .recov-fill { display: block; height: 100%; border-radius: 8px; background: var(--red); }
-.recov2 em { font-style: normal; font-weight: 800; font-size: 13px; color: var(--red); text-align: right; }
+.recov2 em { font-style: normal; font-weight: 800; font-size: calc(13 * var(--u)); color: var(--red); text-align: right; }
 /* estatísticas */
-.h-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-.kpi { display: grid; gap: 4px; align-content: start; background: var(--card-soft); border-radius: 14px; padding: 18px 18px 18px 22px; border-left: 7px solid var(--k); box-shadow: 0 8px 18px -10px var(--card-shadow); min-width: 0; }
-.kpi-label { font-size: 13px; color: var(--muted); }
-.kpi-value { font-size: clamp(26px, 2.4vw, 32px); font-weight: 800; letter-spacing: -0.02em; color: var(--k); line-height: 1.15; overflow-wrap: anywhere; }
-.kpi-hint { font-size: 13px; color: var(--muted); }
+.h-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(22 * var(--u)); }
+.kpi { display: grid; gap: calc(4 * var(--u)); align-content: start; background: var(--card-soft); border-radius: 14px; padding: calc(18 * var(--u)) calc(18 * var(--u)) calc(18 * var(--u)) calc(22 * var(--u)); border-left: 7px solid var(--k); box-shadow: 0 8px 18px -10px var(--card-shadow); min-width: 0; }
+.kpi-label { font-size: calc(13 * var(--u)); color: var(--muted); }
+.kpi-value { font-size: clamp(26px, 2.4vw, calc(32 * var(--u))); font-weight: 800; letter-spacing: -0.02em; color: var(--k); line-height: 1.15; overflow-wrap: anywhere; }
+.kpi-hint { font-size: calc(13 * var(--u)); color: var(--muted); }
 /* calendário */
-.h-cal { padding: 16px; }
+.h-cal { padding: calc(16 * var(--u)); }
+/* Início no desktop (≥861px). Fica fora das regras base para o celular continuar como antes:
+   - conteúdo sem o limite de 600px, até perto do corpo;
+   - HOJE maior e robusto (o maior peso da Manrope é 800; o text-stroke engrossa a letra);
+   - textos do calendário acompanham a escala (seletores .h-cal … venceriam os do celular por especificidade). */
+@media (min-width: 861px) {
+  .home2-main > * { max-width: calc(1000 * var(--u)); }
+  .h-title.xl { font-size: clamp(64px, 9vw, calc(132 * var(--u))); letter-spacing: -0.05em; margin-bottom: calc(18 * var(--u));
+    -webkit-text-stroke: 0.035em currentColor; paint-order: stroke fill; }
+  .h-title.xl .h-mask { padding: 0 0.04em 0.08em; margin-left: -0.04em; }   /* o traço passa da caixa da letra: não corta na máscara */
+  .h-cal .cal-head h3 { font-size: calc(20 * var(--u)); }
+  .h-cal .cal-dow, .h-cal .cal-wk-h, .h-cal .cal-wk { font-size: calc(11 * var(--u)); }
+  .h-cal .cal-n { font-size: calc(14 * var(--u)); }
+  .h-cal .cal-cell { padding: calc(8 * var(--u)); }
+  .h-cal .cal-legend { font-size: calc(12 * var(--u)); }
+}
 /* atalhos */
-.h-quick { display: grid; gap: 14px; }
-.qcard { position: relative; text-align: left; display: grid; gap: 4px; padding: 16px 48px 16px 20px; border: 0; border-left: 4px solid var(--q); border-radius: 14px; background: var(--card-soft); box-shadow: 0 8px 18px -10px var(--card-shadow); color: var(--text); transition: background 0.25s; }
-.qcard b { font-size: 16px; font-weight: 800; }
-.qcard span { font-size: 14px; color: var(--muted); }
-.qcard::after { content: '→'; position: absolute; right: 20px; top: 50%; translate: 0 -50%; font-size: 18px; color: var(--q); opacity: 0; transition: opacity 0.25s, translate 0.25s; }
+.h-quick { display: grid; gap: calc(14 * var(--u)); }
+.qcard { position: relative; text-align: left; display: grid; gap: calc(4 * var(--u)); padding: calc(16 * var(--u)) calc(48 * var(--u)) calc(16 * var(--u)) calc(20 * var(--u)); border: 0; border-left: 4px solid var(--q); border-radius: 14px; background: var(--card-soft); box-shadow: 0 8px 18px -10px var(--card-shadow); color: var(--text); transition: background 0.25s; }
+.qcard b { font-size: calc(16 * var(--u)); font-weight: 800; }
+.qcard span { font-size: calc(14 * var(--u)); color: var(--muted); }
+.qcard::after { content: '→'; position: absolute; right: calc(20 * var(--u)); top: 50%; translate: 0 -50%; font-size: calc(18 * var(--u)); color: var(--q); opacity: 0; transition: opacity 0.25s, translate 0.25s; }
 .qcard:hover { background: var(--panel2); }
 .qcard:hover::after { opacity: 1; translate: 4px -50%; }
 .qcard:focus-visible { outline: 2px solid var(--q); outline-offset: 3px; }
-.qtip { margin: 4px 0 0; font-size: 14px; color: var(--muted); padding: 14px 18px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--violet), transparent 50%); background: color-mix(in srgb, var(--violet), transparent 93%); }
+.qtip { margin: calc(4 * var(--u)) 0 0; font-size: calc(14 * var(--u)); color: var(--muted); padding: calc(14 * var(--u)) calc(18 * var(--u)); border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--violet), transparent 50%); background: color-mix(in srgb, var(--violet), transparent 93%); }
 .qtip b { color: var(--text); }
 
 /* ---------- corpo 3D ---------- */
