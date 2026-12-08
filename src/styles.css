@@ -54,7 +54,27 @@
   --ref-line: rgba(255, 255, 255, 0.25);
   --void: #000;
   --auth-green: #5a9a10;
+  --field-line: #2a3342;
   color-scheme: dark;
+}
+/* escuro da PÁGINA: superfícies, bordas e textos mais destacados sobre o fundo quase preto (cartões e painéis
+   sumiam no fundo; --dim reprovava como texto). Fica fora do bloco acima de propósito: as ilhas escuras
+   (.body3d, .video-wrap, .auth-panel) seguem com os valores de lá nos dois temas — mudar aquele bloco mudaria
+   as ilhas também no tema claro. Razões WCAG:
+   --panel 1,16:1 contra --bd-top #0b0e14 · --dim 4,6–5,3:1 sobre --panel2/--card-soft/--panel/--curwk
+   (5,8:1 direto no fundo) · --field-line 3,6:1 contra --bg2 e ≥ 3:1 contra --panel (borda de campo, WCAG 1.4.11).
+   Templates (src/templates/*) que redeclaram --line2 também redeclaram --field-line. */
+:root {
+  --panel: #181e29;
+  --panel2: #1e2532;
+  --line: #262e3c;
+  --line2: #343e50;
+  --muted: #9aa6b8;
+  --dim: #808ea2;
+  --panel-fade: rgba(24, 30, 41, 0.85);
+  --curwk: #131925;
+  --rest-stripe: #1e2531;
+  --field-line: #606b7f;
 }
 :root[data-theme="light"] {
   --bg: #f1eee8;
@@ -98,6 +118,7 @@
   --route-dash: #c3ccd8;
   --ref-fill: rgba(15, 22, 32, 0.06);
   --ref-line: rgba(15, 22, 32, 0.25);
+  --field-line: #d5cfc4;
   color-scheme: light;
 }
 /* login: letreiro (--wm-*), faixa de vidro (--glass-*), ícones de vidro (--gi-*) e manchas atrás do vidro */
@@ -131,18 +152,28 @@
   --gi-glow: rgba(90, 154, 16, 0.22);
   --blob-a: rgba(166, 226, 60, 0.38); --blob-b: rgba(110, 231, 255, 0.3);
 }
-/* Home e menu do topo */
+/* Home e menu do topo.
+   Escuro: a sombra preta não aparece sobre o fundo quase preto, então os cartões ganham um anel claro
+   (--card-line, inset) e um fundo mais claro. --gym-btn/--run-btn: texto branco ≥ 4,5:1 também no hover
+   (brightness 1.1). No claro, --card-line é transparente e os demais repetem os valores de antes. */
 :root {
-  --chip-bg: #1a202b;
-  --card-soft: #121720;
+  --chip-bg: #252d3b;
+  --card-soft: #1a202b;
   --card-shadow: rgba(0, 0, 0, 0.55);
-  --run-btn: #0f8f99;
+  --card-line: rgba(255, 255, 255, 0.09);
+  --card-hover: #222a37;
+  --gym-btn: #3d7708;
+  --run-btn: #0b7680;
   --on-fill: #fff;
 }
 :root[data-theme="light"] {
   --chip-bg: #e7e3db;
   --card-soft: #f8f6f2;
   --card-shadow: rgba(15, 22, 32, 0.2);
+  --card-line: transparent;
+  --card-hover: #f4f2ed;
+  --gym-btn: #5a9a10;
+  --run-btn: #0f8f99;
 }
 /* tokens da PÁGINA para usar dentro da ilha escura .body3d (o corpo "float" da Home segue o tema):
    declarados no :root, guardam o valor do tema atual mesmo onde a ilha redeclara --text etc. */
@@ -176,7 +207,7 @@ html, body { margin: 0; background: var(--bg); color: var(--text); font-family: 
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: 0.5; }
 input, select, textarea {
-  font: inherit; color: var(--text); background: var(--bg2); border: 1px solid var(--line2);
+  font: inherit; color: var(--text); background: var(--bg2); border: 1px solid var(--field-line);
   border-radius: 12px; padding: 11px 13px; width: 100%; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--lime); box-shadow: 0 0 0 3px rgba(212, 255, 58, 0.12); }
@@ -379,16 +410,16 @@ main { min-width: 0; }
 .h-week { margin: 0 0 calc(26 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 800; display: flex; align-items: center; gap: calc(10 * var(--u)); }
 .h-pill { font-size: calc(10 * var(--u)); font-weight: 800; letter-spacing: 0.02em; padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: 6px; color: var(--on-fill);
   background: color-mix(in srgb, var(--c, var(--amber)), #000 12%); box-shadow: 0 0 14px -2px var(--c, var(--amber)); }
-.h-card { background: var(--card-soft); border-radius: 16px; padding: calc(20 * var(--u)) calc(22 * var(--u)); box-shadow: 0 8px 18px -10px var(--card-shadow); }
+.h-card { background: var(--card-soft); border-radius: 16px; padding: calc(20 * var(--u)) calc(22 * var(--u)); box-shadow: inset 0 0 0 1px var(--card-line), 0 8px 18px -10px var(--card-shadow); }
 .h-empty { margin: 0; color: var(--muted); font-size: calc(15 * var(--u)); }
 /* hoje: treino e corrida */
 .today { display: grid; }
-.tcard { background: var(--card-soft); border-radius: 16px; padding: calc(18 * var(--u)) calc(20 * var(--u)) calc(20 * var(--u)); box-shadow: 0 8px 18px -10px var(--card-shadow); display: grid; gap: calc(4 * var(--u)); }
+.tcard { background: var(--card-soft); border-radius: 16px; padding: calc(18 * var(--u)) calc(20 * var(--u)) calc(20 * var(--u)); box-shadow: inset 0 0 0 1px var(--card-line), 0 8px 18px -10px var(--card-shadow); display: grid; gap: calc(4 * var(--u)); }
 .tcard h3 { margin: 0; font-size: calc(21 * var(--u)); font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .tcard-meta { margin: 0 0 calc(14 * var(--u)); font-size: calc(14 * var(--u)); color: var(--muted); display: flex; align-items: center; flex-wrap: wrap; gap: calc(8 * var(--u)); }
 .tcard.run .tcard-meta b { color: var(--cyan); font-weight: 800; }
 .tbtn { display: flex; align-items: center; justify-content: center; gap: calc(8 * var(--u)); width: 100%; min-height: calc(44 * var(--u)); padding: calc(10 * var(--u)) calc(16 * var(--u)); border: 0; border-radius: 10px;
-  font-size: calc(15 * var(--u)); font-weight: 700; color: var(--on-fill); background: var(--auth-green); transition: filter 0.2s, background 0.25s, color 0.25s; }
+  font-size: calc(15 * var(--u)); font-weight: 700; color: var(--on-fill); background: var(--gym-btn); transition: filter 0.2s, background 0.25s, color 0.25s; }
 .tbtn svg, .tbtn-undo svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
 .tbtn.run { background: var(--run-btn); }
 .tbtn:hover { filter: brightness(1.1); }
@@ -412,7 +443,7 @@ main { min-width: 0; }
 .recov2 em { font-style: normal; font-weight: 800; font-size: calc(13 * var(--u)); color: var(--red); text-align: right; }
 /* estatísticas */
 .h-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(22 * var(--u)); }
-.kpi { display: grid; gap: calc(4 * var(--u)); align-content: start; background: var(--card-soft); border-radius: 14px; padding: calc(18 * var(--u)) calc(18 * var(--u)) calc(18 * var(--u)) calc(22 * var(--u)); border-left: 7px solid var(--k); box-shadow: 0 8px 18px -10px var(--card-shadow); min-width: 0; }
+.kpi { display: grid; gap: calc(4 * var(--u)); align-content: start; background: var(--card-soft); border-radius: 14px; padding: calc(18 * var(--u)) calc(18 * var(--u)) calc(18 * var(--u)) calc(22 * var(--u)); border-left: 7px solid var(--k); box-shadow: inset 0 0 0 1px var(--card-line), 0 8px 18px -10px var(--card-shadow); min-width: 0; }
 .kpi-label { font-size: calc(13 * var(--u)); color: var(--muted); }
 .kpi-value { font-size: clamp(26px, 2.4vw, calc(32 * var(--u))); font-weight: 800; letter-spacing: -0.02em; color: var(--k); line-height: 1.15; overflow-wrap: anywhere; }
 .kpi-hint { font-size: calc(13 * var(--u)); color: var(--muted); }
@@ -441,11 +472,11 @@ main { min-width: 0; }
 }
 /* atalhos */
 .h-quick { display: grid; gap: calc(14 * var(--u)); }
-.qcard { position: relative; text-align: left; display: grid; gap: calc(4 * var(--u)); padding: calc(16 * var(--u)) calc(48 * var(--u)) calc(16 * var(--u)) calc(20 * var(--u)); border: 0; border-left: 4px solid var(--q); border-radius: 14px; background: var(--card-soft); box-shadow: 0 8px 18px -10px var(--card-shadow); color: var(--text); transition: background 0.25s; }
+.qcard { position: relative; text-align: left; display: grid; gap: calc(4 * var(--u)); padding: calc(16 * var(--u)) calc(48 * var(--u)) calc(16 * var(--u)) calc(20 * var(--u)); border: 0; border-left: 4px solid var(--q); border-radius: 14px; background: var(--card-soft); box-shadow: inset 0 0 0 1px var(--card-line), 0 8px 18px -10px var(--card-shadow); color: var(--text); transition: background 0.25s; }
 .qcard b { font-size: calc(16 * var(--u)); font-weight: 800; }
 .qcard span { font-size: calc(14 * var(--u)); color: var(--muted); }
 .qcard::after { content: '→'; position: absolute; right: calc(20 * var(--u)); top: 50%; translate: 0 -50%; font-size: calc(18 * var(--u)); color: var(--q); opacity: 0; transition: opacity 0.25s, translate 0.25s; }
-.qcard:hover { background: var(--panel2); }
+.qcard:hover { background: var(--card-hover); }
 .qcard:hover::after { opacity: 1; translate: 4px -50%; }
 .qcard:focus-visible { outline: 2px solid var(--q); outline-offset: 3px; }
 .qtip { margin: calc(4 * var(--u)) 0 0; font-size: calc(14 * var(--u)); color: var(--muted); padding: calc(14 * var(--u)) calc(18 * var(--u)); border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--violet), transparent 50%); background: color-mix(in srgb, var(--violet), transparent 93%); }

@@ -29,6 +29,7 @@
   --panel2: var(--t2-void2);
   --line: var(--t2-line);
   --line2: var(--t2-line2);
+  --field-line: var(--line2); /* borda de input/select/textarea (styles.css) segue a paleta do template */
   --text: var(--t2-ink);
   --text2: #c5d6d3;
   --label: #c5d6d3;

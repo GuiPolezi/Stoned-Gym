@@ -25,6 +25,7 @@
   --panel2: #1f1b16;
   --line: #2a251f;
   --line2: #3a342c;
+  --field-line: var(--line2); /* borda de input/select/textarea (styles.css) segue a paleta do template */
   --text: var(--paper);
   --text2: #d8d0c3;
   --label: #c9c0b2;
@@ -61,6 +62,7 @@
   --panel2: #ebe4d8;
   --line: #d9d0c2;
   --line2: #c7bdad;
+  --field-line: var(--line2); /* borda de input/select/textarea (styles.css) segue a paleta do template */
   --text: var(--ink);
   --text2: #3a332b;
   --label: #4a4238;

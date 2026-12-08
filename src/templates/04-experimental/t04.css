@@ -41,6 +41,7 @@
   --panel2: var(--t4-bg2);
   --line: color-mix(in srgb, var(--t4-ink) 22%, transparent);
   --line2: color-mix(in srgb, var(--t4-ink) 40%, transparent);
+  --field-line: var(--line2); /* borda de input/select/textarea (styles.css) segue a paleta do template */
   --text: var(--t4-ink);
   --text2: var(--t4-ink);
   --label: var(--t4-ink);
