@@ -556,6 +556,12 @@ export default function Body3D({
     gsap.set(dockRef.current, { pointerEvents: on ? 'auto' : 'none' })
     gsap.to(dockRef.current, { opacity: on ? 1 : 0, y: on ? 0 : 8, duration: still ? 0 : 0.35, ease: 'power2.out', overwrite: true })
   }
+  // mouse saiu: esconde, a menos que o foco do TECLADO esteja dentro do corpo (Tab).
+  // Foco deixado por um clique (ex.: botão "Costas") não segura o dock: ele não fica :focus-visible.
+  const dockLeave = (e) => {
+    const a = document.activeElement
+    if (!(e.currentTarget.contains(a) && a.matches(':focus-visible'))) showDock(false)
+  }
   // foco saiu do corpo (e o mouse não está em cima): esconde de novo
   const dockBlur = (e) => {
     if (!e.currentTarget.contains(e.relatedTarget) && !e.currentTarget.matches(':hover')) showDock(false)
@@ -707,7 +713,7 @@ export default function Body3D({
       className={'body3d ' + (float ? 'body3d-float ' : '') + className}
       style={{ height }}
       onPointerEnter={float ? () => showDock(true) : undefined}
-      onPointerLeave={float ? (e) => { if (!e.currentTarget.contains(document.activeElement)) showDock(false) } : undefined}
+      onPointerLeave={float ? dockLeave : undefined}
       onFocusCapture={float ? () => showDock(true) : undefined}
       onBlurCapture={float ? dockBlur : undefined}
     >
