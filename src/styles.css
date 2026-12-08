@@ -433,6 +433,12 @@ main { min-width: 0; }
   .h-cal .cal-cell { padding: calc(8 * var(--u)); }
   .h-cal .cal-legend { font-size: calc(12 * var(--u)); }
 }
+/* 861–1000px: a coluna da esquerda fica mais estreita que a largura mínima da grade (~455px) e o calendário
+   passava da borda (ou comia o respiro do cartão). Usa a mesma compactação do celular; minmax(0, …) deixa as colunas encolherem. */
+@media (min-width: 861px) and (max-width: 1000px) {
+  .h-cal .cal-grid { grid-template-columns: 34px repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .h-cal .cal-cell { padding: 5px; }
+}
 /* atalhos */
 .h-quick { display: grid; gap: calc(14 * var(--u)); }
 .qcard { position: relative; text-align: left; display: grid; gap: calc(4 * var(--u)); padding: calc(16 * var(--u)) calc(48 * var(--u)) calc(16 * var(--u)) calc(20 * var(--u)); border: 0; border-left: 4px solid var(--q); border-radius: 14px; background: var(--card-soft); box-shadow: 0 8px 18px -10px var(--card-shadow); color: var(--text); transition: background 0.25s; }
