@@ -54,7 +54,7 @@ function Shell() {
   return (
     <div className="shell">
       <Backdrop />
-      <TopNav nav={NAV} page={needsProfile ? 'profile' : page} onGo={setPage} locked={needsProfile} user={user} onLogout={logout} status={<SyncBadge />} />
+      <TopNav nav={NAV} page={needsProfile ? 'profile' : page} onGo={setPage} locked={needsProfile} user={user} onLogout={logout} /*status={<SyncBadge />} */ />
       <main ref={main} key={page + String(needsProfile)} className={page === 'home' && !needsProfile ? 'main-home' : ''}>
         {needsProfile ? <Profile onboarding onDone={() => setPage('home')} />
           : page === 'home' ? <Home go={setPage} />

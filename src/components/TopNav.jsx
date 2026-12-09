@@ -14,7 +14,7 @@ const ROW = 1.3 // altura da linha = fonte × ROW
  * Fora da Home, ao rolar a lista recolhe e mostra só a página atual (expande de novo no hover).
  * No celular a lista abre por um botão.
  */
-export default function TopNav({ nav, page, onGo, locked, user, onLogout, status }) {
+export default function TopNav({ nav, page, onGo, locked, user, onLogout,/* status */}) {
   const root = useRef(null)
   const list = useRef(null)
   const burger = useRef(null)
@@ -74,7 +74,9 @@ export default function TopNav({ nav, page, onGo, locked, user, onLogout, status
       <div className="tn-left">
         <span className="tn-glass tn-left-glass" aria-hidden="true" />
         <span className="tn-crumb">{locked ? 'Primeiro passo' : nav[active][1]}</span>
-        {status}
+       {/*
+        {status} 
+       */}
       </div>
       <div className="tn-right" onMouseLeave={() => setHover(null)} onBlur={leave}>
         <span className="tn-glass" aria-hidden="true" />
