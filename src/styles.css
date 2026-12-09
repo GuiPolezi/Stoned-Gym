@@ -349,7 +349,7 @@ html:has(.loader), html:has(.loader) body, html.sg-boot, html.sg-boot body { ove
 .shell { min-height: 100vh; }
 .topnav { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 16px clamp(16px, 3vw, 44px) 0; pointer-events: none; }
 .topnav > * { pointer-events: auto; }
-.tn-left { position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px 12px 6px 6px; margin: -6px 0 0 -6px; border-radius: 12px;}
+.tn-left { position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px 6px 6px 6px; margin: -6px 0 0 -6px; border-radius: 12px;}
 .tn-crumb { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: var(--chip-bg); color: var(--text2); white-space: nowrap; }
 .tn-left .sync { font-size: 10px; }
 .tn-right { position: relative; isolation: isolate; display: grid; justify-items: end; gap: 8px; padding: 8px 12px 10px; margin: -8px -12px 0 0; border-radius: 16px; }
