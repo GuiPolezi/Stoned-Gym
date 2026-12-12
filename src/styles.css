@@ -1170,12 +1170,18 @@ main { min-width: 0; }
    Desktop: linha do tempo de refeições à esquerda + resumo do dia sticky à direita; observações embaixo.
    ≤860px: uma coluna, hora acima do nome, faixa fixa (.dt-strip) com o resumo quando o cartão sai da tela.
    Tokens só da página (nunca no bloco das ilhas). Barras no claro usam a tinta escura: o neon (--*-fill) reprova
-   contra o cartão (#c8f53a 1,17:1). Barras ≥ 3:1 sobre --dt-trk nos dois temas; --dt-over 7,3:1 / 6,5:1 como texto. */
+   contra o cartão (#c8f53a 1,17:1). Barras ≥ 3:1 sobre --dt-trk nos dois temas; --dt-over 7,3:1 / 6,5:1 como texto.
+   Auditoria do escuro: --dt-trk #3a4456 → #414c60 (o "quanto falta" do anel/barra sumia: 1,67 → 1,89:1 contra o cartão;
+   âmbar 4,7 · cyan 6,0 · excedente 3,9 · faixa-alvo 3,5:1 sobre ele). --dt-ok: o --ok do claro dava 4,49:1 no chip do selo
+   (→ 5,1:1). --dt-edge: contorno na cor do cartão — o excedente (rosa × âmbar 1,22:1 / 1,24:1) e as marcas da faixa de
+   proteína sobre a barra cheia (1,7:1 / 1,1:1) se perdiam; com o contorno, 8,9–11:1 / 5,3:1. */
 :root {
   --dt-kcal-bar: #ffae3d; --dt-prot-bar: #6ee7ff; --dt-carb-bar: #d4ff3a; --dt-fat-bar: #b693ff;
-  --dt-trk: #3a4456;
+  --dt-trk: #414c60;
   --dt-ref: #9aa6b8;
   --dt-over: #ff8a99;
+  --dt-ok: var(--ok);
+  --dt-edge: var(--card-soft);
   --dt-save: #ffae3d; --dt-save-hover: #ffbe62; --dt-save-on: #1b1306;
   --dt-glow: drop-shadow(0 0 6px rgba(255, 174, 61, 0.35));
 }
@@ -1184,6 +1190,7 @@ main { min-width: 0; }
   --dt-trk: #ddd8ce;
   --dt-ref: #625e57;
   --dt-over: #a32b3f;
+  --dt-ok: #176c38;
   --dt-save: #9f5200; --dt-save-hover: #8a4700; --dt-save-on: #fff;
   --dt-glow: none;
 }
@@ -1207,15 +1214,15 @@ main { min-width: 0; }
 .dt-ring { display: block; width: 100%; height: 100%; overflow: visible; }
 .dt-ring-trk { fill: none; stroke: var(--dt-trk); }
 .dt-ring-arc { fill: none; stroke: var(--dt-kcal-bar); stroke-linecap: round; filter: var(--dt-glow); }
-.dt-ring-over { fill: none; stroke: var(--dt-over); stroke-linecap: round; }
+.dt-ring-over { fill: none; stroke: var(--dt-over); stroke-linecap: round; filter: drop-shadow(0 0 1px var(--dt-edge)) drop-shadow(0 0 1px var(--dt-edge)); }
 .dt-ring-ref { fill: none; stroke: var(--dt-ref); stroke-width: 3; }
 .dt-ring-c { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; }
 .dt-ring-c b { font-size: clamp(32px, calc(40 * var(--u)), 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text); }
 .dt-ring-c > span { font-size: calc(13 * var(--u)); color: var(--muted); }
 .dt-state { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 10px; border-radius: 99px; background: var(--chip-bg); font-style: normal; font-size: calc(12 * var(--u)); font-weight: 700; color: var(--text2); white-space: nowrap; }
 .dt-state i { width: 7px; height: 7px; border-radius: 50%; background: var(--dt-kcal-bar); }
-.dt-state.ok i { background: var(--ok); }
-.dt-state.ok { color: var(--ok); }
+.dt-state.ok i { background: var(--dt-ok); }
+.dt-state.ok { color: var(--dt-ok); }
 .dt-state.over i { background: var(--dt-over); }
 .dt-state.over { color: var(--dt-over); }
 .dt-sum-body { display: grid; gap: calc(22 * var(--u)); min-width: 0; }
@@ -1225,7 +1232,8 @@ main { min-width: 0; }
 .dt-meter-head em { font-style: normal; font-weight: 700; color: var(--muted); }
 .dt-bar { position: relative; height: max(8px, calc(10 * var(--u))); border-radius: 6px; background: var(--dt-trk); overflow: hidden; }
 .dt-bar-fill { display: block; height: 100%; border-radius: 6px; background: var(--bar); transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1); }   /* o GSAP só anima scaleX */
-.dt-ref { position: absolute; top: 0; bottom: 0; z-index: 1; border-inline: 2px dashed var(--dt-ref); background: color-mix(in srgb, var(--dt-ref) 16%, transparent); }
+.dt-ref { position: absolute; top: 0; bottom: 0; z-index: 1; border-inline: 2px dashed var(--dt-ref); background: color-mix(in srgb, var(--dt-ref) 16%, transparent);
+  box-shadow: -1px 0 0 var(--dt-edge), 1px 0 0 var(--dt-edge); }   /* marca legível também sobre a barra cheia */
 .dt-meter-st { font-size: calc(12.5 * var(--u)); color: var(--muted); }
 .dt-split { display: flex; gap: 3px; height: max(10px, calc(12 * var(--u))); }   /* o vão mostra o cartão: vizinhos quase iguais no claro */
 .dt-seg { display: block; flex-basis: 0; min-width: 4px; border-radius: 5px; background: var(--bar); transition: flex-grow 0.6s ease; }
@@ -1286,6 +1294,7 @@ main { min-width: 0; }
 .dt-new:hover { color: var(--amber); border-color: var(--amber); background: color-mix(in srgb, var(--amber) 6%, transparent); }
 .dt-slot.add .dt-dot { margin-top: calc(22 * var(--u)); }
 .dt-ic:focus-visible, .dt-food-main:focus-visible, .dt-food-act button:focus-visible, .dt-add:focus-visible, .dt-new:focus-visible, .dt-link:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.dt-food-main:focus-visible, .dt-food-act button:focus-visible { outline-offset: -2px; }   /* .dt-food corta o que sai (overflow: hidden) */
 
 /* observações */
 .dt-notes-card.h-card { padding: calc(22 * var(--u)); }
