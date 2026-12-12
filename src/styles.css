@@ -1457,7 +1457,11 @@ main { min-width: 0; }
    ≥ 4,8:1 com qualquer cor da paleta); --c-edge = borda/indicador (claro 50% preto: ≥ 3,48:1). Pílula cheia: fundo --c e
    texto --tr-on-c (≥ 6:1 em toda a paleta; nunca branco). Concluir/salvar: --pf-save (o --gym-btn claro dava 3,46:1).
    Barras de volume = tintas da Dieta (≥ 3:1 sobre --dt-trk nos dois temas); acima da faixa --dt-over (o --red dava 2,48:1).
-   MuscleThumb dentro de .tr e dos modais: tokens próprios (os globais --fig/--mus somem no cartão: 1,12:1). */
+   MuscleThumb dentro de .tr e dos modais: tokens próprios (os globais --fig/--mus somem no cartão: 1,12:1). Contorno da silhueta
+   ≥ 3:1 contra o fundo da miniatura (escuro 4,0:1 · claro 3,2:1; antes 2,99 / 2,39), músculo aceso ≥ 3:1 contra o apagado e a
+   silhueta, músculo apagado ~1,6:1 contra a silhueta (só detalhe). Excluir (--tr-del) sobre --chip-bg/hover: o --danger claro
+   dava 4,50:1 → --danger-hover 5,8:1. Ações do exercício no toque sobre --tr-act-bg (o --chip-bg sumia no cartão aberto).
+   Título editável do dia: traço tracejado --pf-field-line (≥ 3,5:1; o --line2 dava 1,5:1 e o campo não se mostrava editável). */
 :root {
   --tr-go: var(--pf-save); --tr-go-hover: var(--pf-save-hover); --tr-go-on: #fff;
   --tr-tx-to: #fff; --tr-tx-amt: 12%; --tr-edge-amt: 0%;
@@ -1466,7 +1470,8 @@ main { min-width: 0; }
   --tr-rest-bg: #1d1e2e;
   --tr-rest-ring: rgba(182, 147, 255, 0.22);
   --tr-ex-bg: #202734; --tr-ex-hover: #283041;
-  --tr-thumb-bg: #11161f; --tr-fig: #2b3546; --tr-fig-line: #56637a; --tr-mus: #3b475b; --tr-mus-on: #d4ff3a;
+  --tr-thumb-bg: #11161f; --tr-fig: #252f3f; --tr-fig-line: #6a7790; --tr-mus: #3f4c62; --tr-mus-on: #d4ff3a;
+  --tr-del: var(--danger); --tr-act-bg: var(--card-soft);
   --tr-chip-on-bg: var(--lime-fill); --tr-chip-on-tx: var(--pf-on-neon);
   --tr-done-bg: color-mix(in srgb, #d4ff3a 7%, var(--card-soft));
 }
@@ -1476,7 +1481,8 @@ main { min-width: 0; }
   --tr-rest-bg: #f2eff8;
   --tr-rest-ring: rgba(107, 66, 214, 0.2);
   --tr-ex-bg: #f1eee8; --tr-ex-hover: #e9e5dd;
-  --tr-thumb-bg: #e9e5dd; --tr-fig: #d9d3c7; --tr-fig-line: #9c9486; --tr-mus: #c3bbac; --tr-mus-on: #477100;
+  --tr-thumb-bg: #e9e5dd; --tr-fig: #f8f6f2; --tr-fig-line: #857e72; --tr-mus: #cbc3b5; --tr-mus-on: #477100;
+  --tr-del: var(--danger-hover); --tr-act-bg: var(--panel);
   --tr-chip-on-bg: #477100; --tr-chip-on-tx: #fff;
   --tr-done-bg: color-mix(in srgb, #c8f53a 16%, var(--card-soft));
 }
@@ -1546,7 +1552,7 @@ main { min-width: 0; }
   padding: 0 calc(16 * var(--u)); border: 0; border-radius: 10px; background: none; font-size: calc(15 * var(--u)); font-weight: 800; color: var(--muted); white-space: nowrap; transition: color 0.2s; }
 .tr-tab:hover, .tr-tab.on { color: var(--text); }
 .tr-tab i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1.5px var(--c-edge); }
-.tr-tab em { font-style: normal; font-size: calc(10.5 * var(--u)); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.tr-tab em { font-style: normal; font-size: calc(10.5 * var(--u)); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }   /* --dim sobre o indicador (--chip-bg) dava 4,16:1 no escuro */
 .tr-tab-now { position: absolute; top: 7px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
 .tr-tab:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
 .tr-newblock { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: max(44px, calc(50 * var(--u))); padding: 0 calc(16 * var(--u)); border: 1.5px dashed var(--muted); border-radius: 12px;
@@ -1565,7 +1571,7 @@ main { min-width: 0; }
 .tr-bb-acts button, .tr-menu button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 calc(12 * var(--u)); border: 0; border-radius: 10px; background: none;
   font-size: calc(13.5 * var(--u)); font-weight: 700; color: var(--text2); white-space: nowrap; transition: color 0.2s, background 0.2s; }
 .tr-bb-acts button:hover, .tr-menu button:hover { background: var(--chip-bg); color: var(--text); }
-.tr-bb-acts button.del, .tr-menu button.del { color: var(--danger); }
+.tr-bb-acts button.del, .tr-menu button.del { color: var(--tr-del); }
 .tr-bb-more { display: none; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--chip-bg); color: var(--text2); }
 .tr-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 25; min-width: 210px; display: grid; gap: 2px; padding: 6px; border-radius: 14px; background: var(--panel);
   box-shadow: 0 0 0 1px var(--line2), 0 24px 48px -18px var(--shadow); }
@@ -1584,7 +1590,7 @@ main { min-width: 0; }
 .tr-day.is-today .tr-dow { color: var(--text); }
 .tr-hojepill { font-style: normal; padding: 2px 8px; border-radius: 6px; background: var(--tr-chip-on-bg); color: var(--tr-chip-on-tx); font-size: calc(10.5 * var(--u)); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 .tr-donedot { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--tr-chip-on-bg); color: var(--tr-chip-on-tx); }
-.tr-title-in { display: block; width: 100%; min-height: 0; resize: none; overflow: hidden; field-sizing: content; line-height: 1.25; padding: 2px 0 6px; border: 0; border-bottom: 1.5px dashed var(--line2); border-radius: 0; background: transparent; font-size: max(16px, calc(19 * var(--u))); font-weight: 800; letter-spacing: -0.01em; color: var(--text); text-overflow: ellipsis; }
+.tr-title-in { display: block; width: 100%; min-height: 0; resize: none; overflow: hidden; field-sizing: content; line-height: 1.25; padding: 2px 0 6px; border: 0; border-bottom: 1.5px dashed var(--pf-field-line); border-radius: 0; background: transparent; font-size: max(16px, calc(19 * var(--u))); font-weight: 800; letter-spacing: -0.01em; color: var(--text); text-overflow: ellipsis; }
 .tr-title-in:hover { border-bottom-color: var(--muted); }
 .tr-title-in:focus { border-bottom: 1.5px solid var(--lime); box-shadow: none; }
 .tr-title-in::placeholder { color: var(--dim); }
@@ -1622,7 +1628,7 @@ main { min-width: 0; }
 .tr-ex:hover .tr-ex-act, .tr-ex:focus-within .tr-ex-act { opacity: 1; pointer-events: auto; }
 .tr-ex-act button { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); transition: color 0.2s, background 0.2s; }
 .tr-ex-act button:hover:not(:disabled) { color: var(--text); background: var(--chip-bg); }
-.tr-ex-act button.del, .tr-ex-act button.del:hover { color: var(--danger); }
+.tr-ex-act button.del, .tr-ex-act button.del:hover { color: var(--tr-del); }
 .tr-ex-act button:disabled { opacity: 0.3; }
 .tr-ex-act span { display: none; }
 .tr-ex-addli { display: flex; min-width: 0; }
@@ -1825,7 +1831,7 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible, .tr-sw:focus-visible,
   .tr-ex-act { position: static; display: none; flex-basis: 100%; gap: 6px; padding: 8px 0 2px; border-radius: 0; background: none; box-shadow: none; opacity: 1; pointer-events: auto; overflow: hidden; }
   .tr-ex.open .tr-ex-act { display: flex; justify-content: flex-end; }
   .tr-ex-act button { flex: 1 1 0; min-width: 0; max-width: 168px; width: auto; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px;
-    border-radius: 12px; background: var(--chip-bg); font-size: 13.5px; font-weight: 700; color: var(--text2); }
+    border-radius: 12px; background: var(--tr-act-bg); font-size: 13.5px; font-weight: 700; color: var(--text2); }
   .tr-ex-act span { display: inline; white-space: nowrap; }
   .tr-ex-act svg { flex: none; }
   button.tr-mchip { min-height: 44px; }
