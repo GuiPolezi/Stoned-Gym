@@ -188,6 +188,8 @@
   --pf-ring: color-mix(in srgb, var(--lime) 30%, transparent);
   --pf-input: var(--bg2);
   --pf-on-neon: #0b0e05;   /* texto sobre --lime-fill (neon nos dois temas) */
+  /* ação destrutiva: --danger = texto/ícone (5,9:1 no cartão, 5,3:1 no hover — o --red cai p/ 4,1), --danger-bg/-on = botão (6,4:1) */
+  --danger: #ff6b7d; --danger-bg: #ff5a6e; --danger-on: #0b0e05; --danger-hover: #ff7a8a;
   /* Primeiro passo: botão "falta algo" (chip + texto, 12:1) × "pronto" (--pf-save com brilho); check do checklist */
   --pf-wait-bg: var(--chip-bg);
   --pf-wait-text: var(--text);
@@ -212,6 +214,7 @@
   --pf-field-line: #857e72;
   --pf-save: #467f0b;
   --pf-err: #c71c37;
+  --danger: #c71c37; --danger-bg: #c71c37; --danger-on: #fff; --danger-hover: #a8172e;
   --pf-input: #fffefb;
   --pf-wait-bg: #e7e3db;
   --pf-wait-text: #15161a;
@@ -278,6 +281,8 @@ h4 { font-size: 14px; font-weight: 600; }
 .btn.primary { background: var(--lime-fill); color: #0b0e05; box-shadow: 0 8px 30px -10px rgba(212, 255, 58, 0.6); }
 .btn.primary:hover { box-shadow: 0 10px 36px -8px rgba(212, 255, 58, 0.8); }
 .btn.cyan { background: var(--cyan-fill); color: #04161b; box-shadow: 0 8px 30px -10px rgba(110, 231, 255, 0.6); }
+.btn.danger-fill { background: var(--danger-bg); color: var(--danger-on); }
+.btn.danger-fill:hover { background: var(--danger-hover); }
 .btn.ghost { background: transparent; border-color: var(--line2); color: var(--text); }
 .btn.ghost:hover { background: var(--panel2); }
 .btn.ghost.danger:hover { border-color: var(--red); color: var(--red); }

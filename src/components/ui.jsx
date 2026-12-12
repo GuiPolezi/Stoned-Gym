@@ -203,7 +203,7 @@ export function Toggle({ checked, onChange, label }) {
 }
 
 /** Substitutos de confirm()/alert() — o sandbox do artifact bloqueia os nativos. */
-export function ask(message, { ok = 'Confirmar', cancel = 'Cancelar', title = 'Confirmar' } = {}) {
+export function ask(message, { ok = 'Confirmar', cancel = 'Cancelar', title = 'Confirmar', danger = false } = {}) {
   return new Promise((res) => {
     const host = document.createElement('div')
     document.body.appendChild(host)
@@ -214,7 +214,7 @@ export function ask(message, { ok = 'Confirmar', cancel = 'Cancelar', title = 'C
         <p style={{ margin: 0, lineHeight: 1.5 }}>{message}</p>
         <div className="form-actions" style={{ marginTop: 18 }}>
           {cancel && <button className="btn ghost" onClick={() => done(false)}>{cancel}</button>}
-          <button className="btn primary" onClick={() => done(true)}>{ok}</button>
+          <button className={danger ? 'btn danger-fill' : 'btn primary'} onClick={() => done(true)}>{ok}</button>
         </div>
       </Modal>,
     )
