@@ -50,8 +50,10 @@ function Shell() {
     if (!main.current) return
     // clearProps: um transform que sobra no <main> quebraria o position: fixed/sticky de quem está dentro
     gsap.fromTo(main.current, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', clearProps: 'transform' })
-    window.scrollTo({ top: 0 })
-  }, [page, user])
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    // needsProfile: ao sair do Primeiro passo `page` já era 'home' (não muda) — sem ele a Início abria
+    // com a rolagem que o usuário tinha no formulário
+  }, [page, user, needsProfile])
 
   if (booting) return <div className="boot"><span>STONED GYM</span></div>
   if (!user || !data) return <Auth />

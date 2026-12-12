@@ -87,7 +87,7 @@ export default function TopNav({ nav, page, onGo, locked, user, onLogout,/* stat
           <span className="tn-brand">Stoned <b>Gym</b></span>
           <i className="tn-line" aria-hidden="true" />
           <ThemeToggle className="tn-btn" />
-          <button type="button" className="icon-btn tn-btn" onClick={onLogout} title={`Sair (@${user})`} aria-label="Sair">
+          <button type="button" className="icon-btn tn-btn tn-logout" onClick={onLogout} title={`Sair (@${user})`} aria-label="Sair">
             <Icon name="logout" size={13} />
           </button>
           <button type="button" ref={burger} className="icon-btn tn-btn tn-burger" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="tn-list" aria-label={open ? 'Fechar menu' : 'Abrir menu'}>

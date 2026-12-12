@@ -403,6 +403,10 @@ html:has(.loader), html:has(.loader) body, html.sg-boot, html.sg-boot body { ove
 .tn-line { width: 32px; height: 1.5px; border-radius: 2px; background: var(--text); }
 .topnav .tn-btn { width: 24px; height: 20px; border-radius: 5px; border: 0; background: var(--chip-bg); color: var(--text); }
 .topnav .tn-btn:hover { background: var(--line2); }
+/* sair = ação destrutiva: vermelho (ícone ≥ 3:1 sobre o fundo tingido nos dois temas; no hover, preenchido) */
+.topnav .tn-btn.tn-logout { color: var(--red); background: color-mix(in srgb, var(--red) 16%, var(--chip-bg)); }
+.topnav .tn-btn.tn-logout:hover { color: var(--on-fill); background: var(--red); }
+.topnav .tn-btn.tn-logout:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .topnav .tn-burger { display: none; }
 /* faixa de vidro de ponta a ponta atrás do menu (só no celular, com a página rolada; o GSAP liga a opacidade) */
 .topnav > .tn-band { position: absolute; left: 0; right: 0; top: 0; height: 56px; z-index: -1; opacity: 0; pointer-events: none; display: none; background: var(--glass);
