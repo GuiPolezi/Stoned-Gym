@@ -18,7 +18,7 @@ Prefixo de classe: `pf-`. Toda medida da página usa a escala da Início `--u` (
 | "Seus números" | Renomeado para **Números** | pedido |
 | "Como calculamos?" centralizado | Link discreto alinhado ao botão → abre `Modal` | pedido |
 | Botão verde 4px | `.tbtn` (raio 10, `--gym-btn` → token `--pf-save`) | verde da Início |
-| `ThemeToggle` e "Sair" no Perfil | Removidos (já estão no TopNav); backup vira links discretos | minimalismo |
+| `ThemeToggle` e "Sair" no Perfil | Removidos (já estão no TopNav); rodapé de backup ("Seus dados") removido a pedido | minimalismo |
 
 ## 1. Estrutura
 
@@ -26,7 +26,7 @@ Prefixo de classe: `pf-`. Toda medida da página usa a escala da Início `--u` (
 .page.pf
 ├─ header.pf-head        → h1.h-title.xl.pf-title "Meus Dados"  + p.pf-sub
 ├─ .pf-top (grid: aside | form)
-│   ├─ aside.pf-aside    → nav.pf-nav[role=tablist] (5 abas + .pf-ind) · .tbtn.pf-save · .pf-links (Como calculamos? · backup)
+│   ├─ aside.pf-aside    → nav.pf-nav[role=tablist] (5 abas + .pf-ind) · .tbtn.pf-save · .pf-links (Como calculamos?)
 │   └─ section.pf-form   → .pf-form-head (título da seção, descrição, .pf-autosave) · .pf-fields · .pf-next
 └─ .pf-bottom (grid)
     ├─ section.h-sec "Zonas Cardíacas" → faixa contínua .pf-zband + lista .pf-zlist
@@ -122,7 +122,7 @@ Modal "Como calculamos" ≤600px vira painel que sobe do rodapé (`88dvh`).
 ## 7. Primeiro passo (onboarding)
 
 Mesma página com variações: crumb "Primeiro passo"; título "Bem-vindo" + subtítulo convidativo; menu do TopNav travado;
-sem links de backup; botão "Salvar e entrar" desabilitado até os obrigatórios + dica do que falta;
+botão "Salvar e entrar" desabilitado até os obrigatórios + dica do que falta;
 Zonas/Números aparecem conforme os dados entram (pré-visualização ao vivo).
 
 ## 8. Ordem de execução

@@ -118,7 +118,7 @@ Não há roteador. `Shell` (em `App.jsx`) mantém `page` em `useState` (`'home' 
   ```js
   update((d) => { d.gym.blocks.push(novoBloco) })
   ```
-- `replaceData(d)` substitui tudo (usado na importação de backup).
+- `replaceData(d)` substitui tudo (usado pela importação de backup — hoje sem botão na UI).
 - Não há memoização global; componentes derivam o que precisam de `data` com `useMemo`.
 
 ### 5.3 Persistência (`lib/storage.js`)
@@ -307,4 +307,4 @@ Fontes listadas na página de Perfil (`SOURCES`). Nunca apresente esses números
 - **Sem registro de cargas/pesos por exercício** — progressão de força ainda não é medida. Bom próximo passo: logar carga × reps por série e calcular 1RM estimado (Epley/Brzycki) e volume-carga.
 - **Corpo 3D**: o modelo não tem pele nem esqueleto (o rosto tem músculos e olhos, sem crânio). O estado ainda é por **grupo** (15 chaves), não por parte do músculo (ex.: deltoide anterior × posterior) — um próximo passo seria registrar sub-regiões por exercício.
 - Sem testes automatizados; bundle único de ~1,6 MB (Three.js + fontes inline) — com o `Body3D` em `lazy()`, ao sair do modo arquivo único o Three.js já vira um chunk separado.
-- Exportar backup: fora do Claude baixa um `.json`; dentro do artifact copia para a área de transferência (downloads são bloqueados no sandbox).
+- Exportar/importar backup: o rodapé "Seus dados" do Perfil foi removido; não há mais botão na UI. Se voltar, fora do Claude baixe um `.json` e dentro do artifact copie para a área de transferência (downloads são bloqueados no sandbox).

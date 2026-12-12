@@ -2,7 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useStore } from '../store'
-import { Icon, Kpi, Modal, Title, ask, inArtifact, notify } from '../components/ui'
+import { Icon, Kpi, Modal, Title } from '../components/ui'
 import { ACTIVITY, GOALS, bmi, bmiLabel, bmr, bodyFatNavy, calorieTarget, fmt, hrMax, hrZones, parseDuration, tdee, vdot, vo2Class, vo2Cooper, vo2Uth } from '../lib/calc'
 import { ymd } from '../lib/dates'
 import { burst } from '../lib/burst'
@@ -78,7 +78,7 @@ function cleanProfile(p, saved) {
 }
 
 export default function Profile({ onboarding, onDone }) {
-  const { data, update, replaceData, user } = useStore()
+  const { data, update } = useStore()
   const [p, setP] = useState(data.profile)
   const [sec, setSec] = useState(0)
   const [status, setStatus] = useState(() => (isReady(data.profile) ? 'saved' : 'pending')) // 'saved' | 'saving' | 'pending' (falta obrigatório)
@@ -221,35 +221,6 @@ export default function Profile({ onboarding, onDone }) {
     return () => ctx.revert()
   }, [sec])
 
-  const exportJson = async () => {
-    if (inArtifact()) {
-      try {
-        await navigator.clipboard.writeText(JSON.stringify(data))
-        notify('Backup copiado! Cole num arquivo .json (ou nas suas notas) para guardar.', 'Backup')
-      } catch { notify('Não foi possível copiar. Tente de novo.') }
-      return
-    }
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `stoned-gym-${user}-${ymd(new Date())}.json`
-    a.click()
-  }
-  const importJson = (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-    file.text().then((txt) => {
-      try {
-        const d = JSON.parse(txt)
-        if (!d.gym || !d.run || !d.logs) throw new Error()
-        ask('Substituir todos os seus dados por este backup?', { ok: 'Substituir' }).then((ok) => {
-          if (ok) { savedRef.current = d.profile; replaceData(d); setP(d.profile) }
-        })
-      } catch { notify('Arquivo inválido.') }
-    })
-  }
-
   const err = (k) => ((showErr || touched[k]) ? fieldError(k, p[k]) : '')
   const blur = (k) => () => {
     setTouched((t) => (t[k] ? t : { ...t, [k]: true }))
@@ -357,14 +328,6 @@ export default function Profile({ onboarding, onDone }) {
         <Zones p={calcP} preview={onboarding} />
         <Numbers p={calcP} weights={data.weights} preview={onboarding} />
       </div>
-
-      {!onboarding && (
-        <footer className="pf-foot">
-          <span>Seus dados</span>
-          <button type="button" onClick={exportJson}><Icon name="download" size={14} /> {inArtifact() ? 'Copiar backup' : 'Exportar backup'}</button>
-          <label><Icon name="upload" size={14} /> Importar backup<input type="file" accept="application/json" hidden onChange={importJson} /></label>
-        </footer>
-      )}
 
       <Modal open={how} onClose={() => setHow(false)} title="Como calculamos">
         <div className="pf-how">
