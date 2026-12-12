@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MUSCLES, MUSCLE_KEYS, detectMuscles } from '../lib/muscles'
 import { getMedia, putMedia, uid } from '../lib/storage'
+import { resizeImage, safeUrl } from '../lib/media'
 import { Field, Icon, Modal, inArtifact, notify } from './ui'
 
 /* ------- mini silhueta com músculos destacados (imagem automática) ------- */
@@ -49,7 +50,6 @@ export function youtubeId(url = '') {
   return m ? m[1] : null
 }
 const vimeoId = (url = '') => url.match(/vimeo\.com\/(?:video\/)?(\d+)/)?.[1]
-const safeUrl = (u) => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : null)
 
 export function ExerciseThumb({ ex, onClick }) {
   const [broken, setBroken] = useState(false)
@@ -105,23 +105,6 @@ export function VideoModal({ ex, onClose }) {
       {ex.notes && <p className="muted" style={{ marginTop: 12 }}>{ex.notes}</p>}
     </Modal>
   )
-}
-
-function resizeImage(file, max = 360) {
-  return new Promise((res, rej) => {
-    const img = new Image()
-    img.onload = () => {
-      const s = Math.min(1, max / Math.max(img.width, img.height))
-      const c = document.createElement('canvas')
-      c.width = Math.round(img.width * s)
-      c.height = Math.round(img.height * s)
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-      res(c.toDataURL('image/jpeg', 0.78))
-      URL.revokeObjectURL(img.src)
-    }
-    img.onerror = rej
-    img.src = URL.createObjectURL(file)
-  })
 }
 
 export function ExerciseForm({ initial, onSave, onClose }) {
