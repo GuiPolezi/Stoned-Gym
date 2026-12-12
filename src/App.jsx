@@ -39,7 +39,12 @@ function Shell() {
   const [page, setPage] = useState('home')
   const main = useRef(null)
   useEffect(() => { setPage('home') }, [user])
-  const needsProfile = data && !(data.profile.name && data.profile.age && data.profile.weight && data.profile.height)
+  const missing = !!data && !(data.profile.name && data.profile.age && data.profile.weight && data.profile.height)
+  // O Perfil salva sozinho: assim que nome/idade/peso/altura são gravados, `missing` vira false no meio do
+  // preenchimento. A trava mantém o Primeiro passo aberto até o usuário clicar em "Salvar e entrar" (onDone).
+  const [onbUser, setOnbUser] = useState(null) // usuário que está no Primeiro passo
+  if (missing && user && onbUser !== user) setOnbUser(user) // ajuste durante o render (padrão do React), sem effect
+  const needsProfile = missing || (!!user && onbUser === user)
 
   useLayoutEffect(() => {
     if (!main.current) return
@@ -56,7 +61,7 @@ function Shell() {
       <Backdrop />
       <TopNav nav={NAV} page={needsProfile ? 'profile' : page} onGo={setPage} locked={needsProfile} user={user} onLogout={logout} /*status={<SyncBadge />} */ />
       <main ref={main} key={page + String(needsProfile)} className={page === 'home' && !needsProfile ? 'main-home' : ''}>
-        {needsProfile ? <Profile onboarding onDone={() => setPage('home')} />
+        {needsProfile ? <Profile onboarding onDone={() => { setOnbUser(null); setPage('home') }} />
           : page === 'home' ? <Home go={setPage} />
           : page === 'gym' ? <Gym />
           : page === 'run' ? <Run />

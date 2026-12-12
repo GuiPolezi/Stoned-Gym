@@ -5,7 +5,7 @@ import { useStore } from '../store'
 import Calendar from '../components/Calendar'
 import { DayModal } from '../components/DayPanel'
 import Today from '../components/home/Today'
-import { Counter } from '../components/ui'
+import { Kpi, Title } from '../components/ui'
 import { gymMonth, runMonth } from '../components/Stats'
 import { DAYS, MONTHS, dow, today, weekOfMonth } from '../lib/dates'
 import { blockFor, exercisesByMuscle, muscleStatus, streak } from '../lib/model'
@@ -16,21 +16,6 @@ gsap.registerPlugin(ScrollTrigger)
 
 // Three.js + modelo anatômico só carregam quando a Home abre
 const Body3D = lazy(() => import('../components/Body3D'))
-
-/** Título de seção com o texto dentro de uma máscara (sobe de baixo ao entrar na tela). */
-function Title({ as: Tag = 'h2', className = '', children }) {
-  return <Tag className={'h-title ' + className}><span className="h-mask"><span className="h-rise">{children}</span></span></Tag>
-}
-
-function Kpi({ label, value, decimals = 0, suffix = '', hint, color }) {
-  return (
-    <div className="kpi h-anim" style={{ '--k': color }}>
-      <span className="kpi-label">{label}</span>
-      <b className="kpi-value"><Counter value={value} decimals={decimals} suffix={suffix} /></b>
-      <span className="kpi-hint">{hint}</span>
-    </div>
-  )
-}
 
 const QUICK = [
   ['gym', 'Rotina de musculação', 'Editar blocos, exercícios e vídeos', 'var(--lime)'],

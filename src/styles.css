@@ -178,6 +178,48 @@
 /* tokens da PÁGINA para usar dentro da ilha escura .body3d (o corpo "float" da Home segue o tema):
    declarados no :root, guardam o valor do tema atual mesmo onde a ilha redeclara --text etc. */
 :root { --pg-text: var(--text); --pg-muted: var(--muted); --pg-chip: var(--chip-bg); --pg-line: var(--line2); --pg-bg: var(--bg); }
+/* Perfil (só na página — nunca no bloco compartilhado com as ilhas). Razões WCAG sobre --card-soft:
+   --pf-field-line 3,5:1 (escuro) / 3,7:1 (claro) · branco sobre --pf-save 5,5:1 / 4,9:1 (o #5a9a10 dava 3,5:1 no claro)
+   · zonas como texto ≥ 4,9:1 nos dois temas (Z5 #ff5a6e no escuro: o #ff3b55 ficava no limite). --pf-zN-fill = barra/ponto. */
+:root {
+  --pf-field-line: #6a7589;
+  --pf-save: var(--gym-btn);
+  --pf-err: #ff6b7d;
+  --pf-ring: color-mix(in srgb, var(--lime) 30%, transparent);
+  --pf-input: var(--bg2);
+  --pf-on-neon: #0b0e05;   /* texto sobre --lime-fill (neon nos dois temas) */
+  /* Primeiro passo: botão "falta algo" (chip + texto, 12:1) × "pronto" (--pf-save com brilho); check do checklist */
+  --pf-wait-bg: var(--chip-bg);
+  --pf-wait-text: var(--text);
+  --pf-ready-glow: rgba(212, 255, 58, 0.28);
+  --pf-ok-on: #0b0e05;     /* sobre --ok #7fdc9a */
+  --pf-z1: #6ee7ff; --pf-z2: #3dffb5; --pf-z3: #d4ff3a; --pf-z4: #ffae3d; --pf-z5: #ff5a6e;
+  --pf-z1-fill: #6ee7ff; --pf-z2-fill: #3dffb5; --pf-z3-fill: #d4ff3a; --pf-z4-fill: #ffae3d; --pf-z5-fill: #ff5a6e;
+  /* hover do salvar sem filter (o brightness(1.1) do .tbtn levava o claro a 4,1:1): branco 4,7:1 / 6,1:1;
+     check da aba (fundo + traço) ≥ 3:1 contra o cartão; trilho dos anéis ~2,2:1 (o --line2 some: 1,5:1) */
+  --pf-save-hover: #438309;
+  --pf-wait-hover: #2c3546;
+  --pf-check-bg: var(--lime-fill);
+  --pf-check-on: var(--pf-on-neon);
+  --pf-trk: #4a5568;
+}
+:root[data-theme="light"] {
+  --pf-save-hover: #3c6e09;
+  --pf-wait-hover: #ddd8ce;
+  --pf-check-bg: #477100;  /* o neon claro (#c8f53a) dava 1,2:1 contra o cartão; branco sobre ele 5,8:1 */
+  --pf-check-on: #fff;
+  --pf-trk: #b3ab9e;
+  --pf-field-line: #857e72;
+  --pf-save: #467f0b;
+  --pf-err: #c71c37;
+  --pf-input: #fffefb;
+  --pf-wait-bg: #e7e3db;
+  --pf-wait-text: #15161a;
+  --pf-ready-glow: rgba(70, 127, 11, 0.34);
+  --pf-ok-on: #fff;        /* sobre --ok #1a753d */
+  --pf-z1: #046e92; --pf-z2: #0f7a5a; --pf-z3: #477100; --pf-z4: #9f5200; --pf-z5: #c71c37;
+  --pf-z1-fill: #5fdcf7; --pf-z2-fill: #5ee8b8; --pf-z3-fill: #c8f53a; --pf-z4-fill: #ffae3d; --pf-z5-fill: #ff8a9a;
+}
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; -webkit-font-smoothing: antialiased; }
 /* fundo do app (Backdrop.jsx): gradiente de base + manchas de luz que derivam (GSAP) + grão fino.
@@ -362,6 +404,9 @@ html:has(.loader), html:has(.loader) body, html.sg-boot, html.sg-boot body { ove
 .topnav .tn-btn { width: 24px; height: 20px; border-radius: 5px; border: 0; background: var(--chip-bg); color: var(--text); }
 .topnav .tn-btn:hover { background: var(--line2); }
 .topnav .tn-burger { display: none; }
+/* faixa de vidro de ponta a ponta atrás do menu (só no celular, com a página rolada; o GSAP liga a opacidade) */
+.topnav > .tn-band { position: absolute; left: 0; right: 0; top: 0; height: 56px; z-index: -1; opacity: 0; pointer-events: none; display: none; background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); border-bottom: 1px solid var(--line); }
 .tn-list { display: grid; justify-items: end; }
 .tn-row { height: 22px; overflow: hidden; display: flex; align-items: center; justify-content: flex-end; }
 .tn-item { border: 0; background: none; padding: 0 1px; font-size: 17px; line-height: 1.2; font-weight: 400; color: var(--text); white-space: nowrap; letter-spacing: -0.01em; }
@@ -774,7 +819,7 @@ main { min-width: 0; }
 
 /* ---------- forms / modal ---------- */
 .modal-bg { position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(6px); display: grid; place-items: center; z-index: 100; padding: 20px; overflow-y: auto; }
-.modal { width: min(560px, 100%); background: var(--panel); border: 1px solid var(--line2); border-radius: 22px; box-shadow: 0 50px 100px -30px var(--shadow); max-height: calc(100vh - 40px); display: flex; flex-direction: column; }
+.modal { width: min(560px, 100%); background: var(--panel); border: 1px solid var(--line2); border-radius: 22px; box-shadow: 0 50px 100px -30px var(--shadow); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); display: flex; flex-direction: column; }
 .modal.wide { width: min(900px, 100%); }
 .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); }
 .modal-head h3 { font-size: 17px; }
@@ -808,19 +853,289 @@ main { min-width: 0; }
 .video-empty { color: var(--muted); text-align: center; padding: 30px; line-height: 1.6; font-size: 14px; }
 .video-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 
-/* ---------- perfil ---------- */
-.profile-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
-.profile-side { display: grid; gap: 20px; }
-.zones { display: grid; gap: 6px; }
-.zone { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 10px; background: var(--bg2); border-left: 3px solid; font-size: 13px; }
-.zone b { font-family: var(--display); }
-.zone em { font-style: normal; font-family: var(--mono); color: var(--muted); }
-.zone.z1 { border-color: #6ee7ff; } .zone.z2 { border-color: #3dffb5; } .zone.z3 { border-color: #d4ff3a; } .zone.z4 { border-color: #ffae3d; } .zone.z5 { border-color: #ff3b55; }
-.sources { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; }
-.weight-line { width: 100%; }
-.weight-line polyline { fill: none; stroke: var(--lime); stroke-width: 2; }
-.weight-line circle { fill: var(--bg); stroke: var(--lime); stroke-width: 2; }
-.weight-line text { fill: var(--muted); font-family: var(--mono); font-size: 10px; }
+/* ---------- Perfil ("Meus Dados") e Primeiro passo ----------
+   Mesmo vocabulário da Início: Manrope 800, título com máscara (.h-rise), cartões .h-card/.kpi e a escala --u
+   (1px até 1440px, ~1,34px em 1920px). Roteiro completo em docs/roteiro-perfil.md.
+   Desktop: menu de seções + salvar à esquerda (sticky), formulário à direita; Zonas e Números embaixo.
+   ≤860px: abas viram faixa horizontal sticky e o salvar vira barra fixa no rodapé. */
+.pf { --u: clamp(1px, 100vw / 1440, 1.34px); overflow-x: clip; }   /* clip (não hidden): não quebra o sticky */
+.page.pf { max-width: calc(1500 * var(--u)); padding-bottom: 120px; }
+.pf-head { margin-bottom: calc(30 * var(--u)); }
+.pf-title { margin-bottom: calc(14 * var(--u)); overflow-wrap: anywhere; }
+.pf-sub { margin: 0; max-width: calc(640 * var(--u)); font-size: calc(16 * var(--u)); line-height: 1.5; color: var(--text2); }
+
+.pf-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.pf-aside { display: grid; gap: calc(16 * var(--u)); align-content: start; min-width: 0; }
+
+/* menu de seções: o indicador (.pf-ind) fica atrás das abas e só o GSAP o move (sem transition) */
+.pf-nav.h-card { position: relative; display: grid; gap: calc(2 * var(--u)); padding: calc(8 * var(--u)); }
+.pf-ind { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 11px; background: var(--card-hover); pointer-events: none; }
+.pf-ind::before { content: ''; position: absolute; left: 0; top: 24%; bottom: 24%; width: calc(4 * var(--u)); border-radius: 4px; background: var(--lime); box-shadow: 0 0 10px -1px var(--lime-fill); }
+.pf-tab { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: calc(12 * var(--u));
+  min-height: max(44px, calc(54 * var(--u))); padding: 0 calc(14 * var(--u)) 0 calc(20 * var(--u)); border: 0; border-radius: 11px; background: none;
+  text-align: left; font-size: calc(21 * var(--u)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; color: var(--dim); transition: color 0.2s; }
+.pf-tab:hover { color: var(--muted); }   /* --dim sobre o hover ficaria abaixo de 4,5:1 */
+.pf-tab.on { color: var(--text); }
+.pf-tab:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+.pf-tab-l { min-width: 0; }
+.pf-short { display: none; }
+.pf-tab.alert .pf-tab-l::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: var(--amber); vertical-align: 0.2em; }
+.pf-prog { flex: none; width: calc(20 * var(--u)); height: calc(20 * var(--u)); min-width: 16px; min-height: 16px; display: grid; place-items: center; color: var(--sc, var(--text)); }
+.pf-prog > svg { width: 100%; height: 100%; rotate: -90deg; }   /* só o anel: o check (dentro de .pf-check) fica em pé */
+.pf-prog .trk { fill: none; stroke: var(--pf-trk); stroke-width: 2.4; }
+.pf-prog .arc { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.pf-check { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; background: var(--pf-check-bg); color: var(--pf-check-on); }
+.pf-check svg { width: 62%; height: 62%; }
+
+/* salvar + "Como calculamos?" */
+.pf-actions { display: grid; gap: calc(10 * var(--u)); }
+.tbtn.pf-save { background: var(--pf-save); min-height: max(46px, calc(52 * var(--u))); }
+.tbtn.pf-save:hover { filter: none; background: var(--pf-save-hover); }   /* cor própria: o brightness do .tbtn reprovava no claro */
+.pf-how-link { justify-self: start; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 4px 2px; font-size: calc(13 * var(--u)); color: var(--muted); transition: color 0.2s; }
+.pf-how-q { width: calc(18 * var(--u)); height: calc(18 * var(--u)); min-width: 16px; min-height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; display: grid; place-items: center; font-size: calc(11 * var(--u)); font-weight: 800; }
+.pf-how-link:hover { color: var(--text); }
+.pf-how-link:hover .pf-how-t { text-decoration: underline; text-underline-offset: 3px; }
+.pf-how-link:focus-visible, .pf-next button:focus-visible, .pf-foot :is(button, label):focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 6px; }
+
+/* formulário */
+.pf-form.h-card { padding: calc(28 * var(--u)) calc(32 * var(--u)) calc(22 * var(--u)); min-width: 0; overflow: hidden; }
+.pf-form-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 16px; flex-wrap: wrap; margin-bottom: calc(24 * var(--u)); }
+.pf-form-head h2 { font-family: var(--body); font-size: calc(26 * var(--u)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--text); }
+.pf-form-head p { margin: calc(5 * var(--u)) 0 0; font-size: calc(14 * var(--u)); color: var(--muted); }
+.pf-autosave { display: inline-flex; align-items: center; gap: 8px; padding: calc(6 * var(--u)) calc(12 * var(--u)); border-radius: 99px; background: var(--chip-bg);
+  font-size: calc(12 * var(--u)); font-weight: 700; color: var(--text2); white-space: nowrap; }
+.pf-autosave i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.pf-autosave.busy i { background: var(--amber); animation: pf-pulse 0.9s ease-in-out infinite alternate; }
+.pf-autosave.warn i { background: var(--amber); }
+@keyframes pf-pulse { from { opacity: 1; } to { opacity: 0.25; } }
+
+.pf-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(20 * var(--u)) calc(18 * var(--u)); }
+.pf-fields.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pf-span { grid-column: 1 / -1; }
+.pf-field { display: grid; gap: calc(7 * var(--u)); align-content: start; min-width: 0; }
+.pf-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: calc(13 * var(--u)); font-weight: 700; color: var(--label); }
+.pf-req-tag { font-style: normal; font-size: calc(10 * var(--u)); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+.pf-input { position: relative; }
+.pf-input input, .pf-input select { min-height: max(44px, calc(50 * var(--u))); padding: 0 calc(14 * var(--u)); background-color: var(--pf-input); border-color: var(--pf-field-line);
+  font-size: calc(17 * var(--u)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-input select { font-size: calc(15 * var(--u)); padding-right: 40px; }
+.pf-input select option { background: var(--panel); color: var(--text); }
+.pf-input.has-unit input { padding-right: calc(66 * var(--u)); }
+.pf-input input::placeholder { color: var(--dim); font-weight: 600; }
+.pf-input input:focus, .pf-input select:focus { border-color: var(--lime); box-shadow: 0 0 0 3px var(--pf-ring); }
+.pf-input input:-webkit-autofill { -webkit-text-fill-color: var(--text); caret-color: var(--text); box-shadow: inset 0 0 0 1000px var(--pf-input); transition: background-color 9999s; }
+.pf-input input:-webkit-autofill:focus { box-shadow: inset 0 0 0 1000px var(--pf-input), 0 0 0 3px var(--pf-ring); }
+.pf-unit { position: absolute; right: calc(14 * var(--u)); top: 50%; translate: 0 -50%; font-size: calc(12 * var(--u)); font-weight: 700; color: var(--muted); pointer-events: none; }
+.pf-hint { font-size: calc(12 * var(--u)); line-height: 1.4; color: var(--muted); }
+.pf-field.is-invalid input, .pf-field.is-invalid input:focus { border-color: var(--red); }
+.pf-field.is-invalid input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 30%, transparent); }
+.pf-hint.pf-err { color: var(--pf-err); font-weight: 700; }
+
+/* segmentado com pílula que desliza (GSAP move o .pf-seg-thumb) */
+.pf-seg { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 4px; border-radius: 12px; background: var(--pf-input); box-shadow: inset 0 0 0 1px var(--pf-field-line); }
+.pf-seg-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 9px; background: var(--text); }
+.pf-seg button { position: relative; z-index: 1; min-height: max(44px, calc(44 * var(--u))); border: 0; border-radius: 9px; background: none; font-size: calc(15 * var(--u)); font-weight: 700; color: var(--muted); transition: color 0.25s; }
+.pf-seg button.on { color: var(--bg); }
+.pf-seg button:focus-visible, .pf-choice:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.pf-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(8 * var(--u)); }
+.pf-choice { min-height: max(44px, calc(48 * var(--u))); padding: calc(10 * var(--u)) calc(14 * var(--u)); border: 0; border-radius: 12px; background: var(--pf-input);
+  box-shadow: inset 0 0 0 1px var(--pf-field-line); font-size: calc(14 * var(--u)); font-weight: 700; color: var(--text2); text-align: left; transition: background 0.2s, box-shadow 0.2s, color 0.2s; }
+.pf-choice:hover { background: var(--card-hover); }
+.pf-choice.on { color: var(--text); background: color-mix(in srgb, var(--lime-fill) 12%, var(--pf-input)); box-shadow: inset 0 0 0 2px var(--lime); }
+
+.pf-next { margin-top: calc(26 * var(--u)); padding-top: calc(14 * var(--u)); border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
+.pf-next button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; background: none; padding: 0 2px; font-size: calc(14 * var(--u)); color: var(--muted); transition: color 0.2s; }
+.pf-next button b { color: var(--text); font-weight: 800; }
+.pf-next button:hover { color: var(--text); }
+.pf-next-end { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: calc(13 * var(--u)); color: var(--muted); }
+.pf-next-end svg { color: var(--ok); }
+
+/* zonas cardíacas e números */
+.pf-bottom { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(64px, 10vh, calc(110 * var(--u))); }
+.pf-bottom .h-sec { margin-bottom: clamp(56px, 8vh, calc(80 * var(--u))); min-width: 0; }
+.pf-sec-sub { margin: calc(-8 * var(--u)) 0 calc(20 * var(--u)); font-size: calc(15 * var(--u)); color: var(--muted); }
+.pf-sec-sub b { color: var(--text); font-weight: 800; }
+.pf-zcard.h-card { padding: calc(22 * var(--u)) calc(22 * var(--u)) calc(10 * var(--u)); }
+.pf-zband { display: flex; gap: calc(3 * var(--u)); height: calc(14 * var(--u)); min-height: 10px; }
+.pf-zseg { flex-basis: 0; border-radius: 6px; background: var(--z); transition: flex-grow 0.5s ease; }   /* o GSAP só anima o scale */
+.pf-zticks { display: flex; gap: calc(3 * var(--u)); margin-top: calc(8 * var(--u)); font-size: calc(11 * var(--u)); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
+.pf-zticks span { flex-basis: 0; min-width: 0; }
+.pf-zticks em { font-style: normal; }
+.pf-zlist { list-style: none; margin: calc(16 * var(--u)) 0 0; padding: 0; display: grid; }
+.pf-zlist li { display: grid; grid-template-columns: calc(52 * var(--u)) minmax(0, 1fr) auto; align-items: center; gap: calc(12 * var(--u)); min-height: 44px;
+  padding: calc(8 * var(--u)) 0; border-top: 1px solid var(--line); font-size: calc(14 * var(--u)); }
+.pf-zlist b { display: flex; align-items: center; gap: 8px; font-size: calc(15 * var(--u)); font-weight: 800; color: var(--z); }
+.pf-zlist b::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--zf); flex: none; }
+.pf-zlist span { color: var(--text2); overflow-wrap: anywhere; }
+.pf-zlist em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.pf-zlist small { font-size: 0.8em; font-weight: 700; color: var(--muted); }
+.pf-stats { gap: calc(16 * var(--u)); }
+.pf-stats .kpi-value { font-size: clamp(22px, 2vw, calc(28 * var(--u))); font-variant-numeric: tabular-nums; }
+.pf-weight { grid-column: 1 / -1; }
+.weight-line { width: 100%; height: auto; margin-top: 6px; }
+.weight-line polyline { fill: none; stroke: var(--lime); stroke-width: 2; stroke-linejoin: round; }
+.weight-line circle { fill: var(--card-soft); stroke: var(--lime); stroke-width: 2; }
+.weight-line text { fill: var(--muted); font-family: var(--body); font-weight: 700; font-size: 10px; }
+
+/* rodapé: backup */
+.pf-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.pf-foot > span { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.pf-foot button, .pf-foot label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; background: none; padding: 0; font: inherit; color: var(--muted); cursor: pointer; transition: color 0.2s; }
+.pf-foot button:hover, .pf-foot label:hover { color: var(--text); }
+
+/* modal "Como calculamos" */
+.pf-how-lead { margin: 0; line-height: 1.5; color: var(--text2); }
+.pf-sources { list-style: none; margin: 12px 0 4px; padding: 0; }
+.pf-sources a { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 14px; overflow-wrap: anywhere; }
+.pf-sources a i { font-style: normal; color: var(--muted); }
+.pf-sources a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.pf-how-note { margin: 12px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; }
+.pf-how-note a { color: var(--text2); }
+
+/* ---- Primeiro passo (.pf-onb): o mesmo Perfil + checklist dos obrigatórios, selo de opcional e prévia ao vivo ---- */
+.pf-onb .pf-sub { max-width: calc(680 * var(--u)); }
+.pf-onb .pf-sub b { color: var(--text); font-weight: 800; }
+/* separador "Opcionais" no menu de seções (fica fora do .pf-ind: só ocupa espaço entre Básico e Coração) */
+.pf-nav-sep { display: flex; align-items: center; gap: 10px; padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(4 * var(--u)) calc(20 * var(--u));
+  font-size: calc(10.5 * var(--u)); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.pf-nav-sep::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+/* checklist "Para entrar": 2×2 entre o menu e o botão (no celular some; a contagem vai no botão) */
+.pf-ready { display: grid; gap: calc(10 * var(--u)); padding: calc(2 * var(--u)) calc(4 * var(--u)); }
+.pf-ready-t { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: calc(13 * var(--u)); }
+.pf-ready-t b { font-weight: 800; color: var(--text); }
+.pf-ready-t span { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
+.pf-ready.ok .pf-ready-t b { color: var(--ok); }
+.pf-ready ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(8 * var(--u)) calc(10 * var(--u)); }
+.pf-ready li { display: flex; align-items: center; gap: calc(8 * var(--u)); min-width: 0; font-size: calc(13.5 * var(--u)); font-weight: 700; color: var(--muted); transition: color 0.25s; }
+.pf-ready li i { flex: none; width: calc(17 * var(--u)); height: calc(17 * var(--u)); min-width: 15px; min-height: 15px; border-radius: 50%; display: grid; place-items: center;
+  box-shadow: inset 0 0 0 1.5px var(--pf-field-line); transition: background 0.25s, box-shadow 0.25s; }
+.pf-ready li.has { color: var(--text); }
+.pf-ready li.has i { background: var(--ok); box-shadow: none; color: var(--pf-ok-on); }
+.pf-ready li.bad { color: var(--pf-err); }
+.pf-ready li.bad i { box-shadow: inset 0 0 0 1.5px var(--pf-err); }
+/* botão: "falta algo" é neutro (continua clicável e valida); "pronto" acende no verde com brilho */
+.pf-onb .tbtn.pf-save { gap: calc(10 * var(--u)); }
+.pf-onb .tbtn.pf-save.wait { background: var(--pf-wait-bg); color: var(--pf-wait-text); box-shadow: inset 0 0 0 1px var(--line2); }
+.pf-onb .tbtn.pf-save.wait:hover { background: var(--pf-wait-hover); }
+.pf-onb .tbtn.pf-save.ready { box-shadow: 0 calc(10 * var(--u)) calc(30 * var(--u)) calc(-10 * var(--u)) var(--pf-ready-glow); }
+.pf-save-n { padding: 2px 8px; border-radius: 99px; background: var(--pf-input); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+/* selo "opcional" no título da seção + atalho "pular e entrar" */
+.pf-opt { display: inline-block; margin-left: calc(10 * var(--u)); padding: 3px 9px; border-radius: 99px; background: var(--chip-bg); vertical-align: 0.3em;
+  font-size: calc(10.5 * var(--u)); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2); }
+.pf-next.has-skip { justify-content: space-between; flex-wrap: wrap; gap: 0 16px; }
+.pf-next .pf-skip b { color: var(--lime); }
+/* selo "Prévia ao vivo" de Zonas e Números (o ponto pulsa só por opacidade) */
+.pf-live { display: inline-flex; align-items: center; gap: 7px; margin-right: 10px; padding: 3px 10px; border-radius: 99px; background: var(--chip-bg); vertical-align: 0.08em;
+  font-size: calc(11 * var(--u)); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text2); }
+.pf-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); animation: pf-pulse 1.1s ease-in-out infinite alternate; }
+
+@media (min-width: 861px) {
+  .pf-save-n { display: none; }   /* no desktop o checklist ao lado já mostra a contagem */
+  .pf-head { padding-right: 200px; }   /* o menu do topo fica aberto à direita */
+  /* teto por altura: em 1920×1080 o título de 146px empurrava o "Como calculamos?" para fora da primeira tela */
+  .pf-title.h-title.xl { font-size: min(clamp(60px, 7.6vw, calc(116 * var(--u))), 12vh); }
+  .pf-top { grid-template-columns: clamp(230px, calc(280 * var(--u)), 376px) minmax(0, 1fr); gap: calc(18 * var(--u)); align-items: start; }
+  .pf-aside { position: sticky; top: 92px; }
+  .pf-form.h-card { min-height: calc(410 * var(--u)); }
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  .pf-top { grid-template-columns: 236px minmax(0, 1fr); gap: 14px; }
+  /* "Rotina e Objetivo" quebrava em duas linhas em 18px */
+  .pf-tab { font-size: 17px; padding: 0 12px 0 16px; white-space: nowrap; }
+  .pf-fields.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-form.h-card { padding: 24px 22px 18px; }
+}
+@media (min-width: 1101px) {
+  .pf-bottom { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: calc(48 * var(--u)); align-items: start; }
+}
+/* notebook baixo (1366×768): cabeçalho e cartão cabem na primeira tela */
+@media (min-width: 861px) and (max-height: 820px) {
+  .page.pf { padding-top: 80px; }
+  .pf-title.h-title.xl { font-size: clamp(56px, 5.6vw, calc(84 * var(--u))); }
+  .pf-head { margin-bottom: 20px; }
+  /* aside mais baixo: no Primeiro passo (menu + checklist + botão) o "Como calculamos?" ficava na dobra */
+  .pf-aside { top: 80px; gap: 12px; }
+  .pf-tab { min-height: 44px; }
+  .pf-nav-sep { padding-top: 6px; padding-bottom: 2px; }
+  .pf-ready { gap: 8px; }
+  .pf-ready ul { gap: 6px 10px; }
+}
+@media (min-width: 1101px) and (max-height: 820px) { .pf-tab { font-size: 19px; } }
+@media (min-width: 861px) and (max-height: 640px) { .pf-aside { position: static; } }
+/* tela de toque (tablet deitado): links do aside com alvo de 44px */
+@media (pointer: coarse) { .pf-how-link { min-height: 44px; } }
+
+@media (max-width: 860px) {
+  .page.pf { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  .pf-head { margin-bottom: 20px; }
+  .pf-title.h-title.xl { font-size: clamp(40px, 12.5vw, 64px); }
+  .pf-sub { font-size: 15px; }
+  /* aside some: abas, formulário e barra de ação viram itens do grid */
+  .pf-aside { display: contents; }
+  .pf-nav.h-card { position: sticky; top: 56px; z-index: 30; display: flex; gap: 2px; padding: 5px; overflow-x: auto; scroll-snap-type: x proximity;
+    scrollbar-width: none; background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .pf-nav::-webkit-scrollbar { display: none; }
+  .pf-tab { flex: none; scroll-snap-align: start; min-height: 44px; padding: 0 12px 0 14px; gap: 8px; font-size: 15px; white-space: nowrap; }
+  .pf-ind::before { left: 22%; right: 22%; top: auto; bottom: 4px; width: auto; height: 3px; }
+  .pf-form { order: 1; }
+  .pf-form.h-card { padding: 20px 16px 14px; scroll-margin-top: 112px; }
+  .pf-form-head h2 { font-size: 22px; }
+  .pf-form-head p, .pf-hint, .pf-label { font-size: 13px; }
+  .pf-req-tag { font-size: 10px; }
+  .pf-fields, .pf-fields.three { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .pf-input input, .pf-input select { font-size: 16px; min-height: 48px; }   /* < 16px: o iOS dá zoom no foco */
+  .pf-seg button, .pf-choice { font-size: 15px; }
+  /* barra de ação fixa no rodapé */
+  .pf-actions { order: 2; position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
+  .tbtn.pf-save { flex: 0 1 420px; min-height: 48px; font-size: 15px; }
+  .pf-how-link { min-width: 44px; min-height: 44px; justify-content: center; }
+  .pf-how-q { width: 30px; height: 30px; font-size: 14px; }
+  .pf-how-t { display: none; }
+  /* teclado aberto: a barra sairia por cima do campo */
+  .pf:has(.pf-form :is(input, select):focus) .pf-actions { visibility: hidden; }
+  .pf-sec-sub { font-size: 14px; }
+  .pf-zlist li, .pf-zlist b { font-size: 14px; }
+  .pf-zticks { font-size: 11px; }
+  .pf-stats { gap: 12px; }
+  .pf-stats .kpi-label, .pf-stats .kpi-hint { font-size: 12.5px; }
+  /* Primeiro passo: checklist vira a contagem "n/4" dentro do botão; o separador vira um traço na faixa de abas */
+  .pf-ready { display: none; }
+  .pf-nav-sep { flex: none; align-self: center; padding: 0 4px; font-size: 0; }
+  .pf-nav-sep span { display: none; }
+  .pf-nav-sep::after { flex: none; width: 1px; height: 22px; background: var(--line2); }
+  .pf-opt { font-size: 10px; }
+  .pf-live { font-size: 10.5px; }
+  .pf-onb .tbtn.pf-save.ready { box-shadow: none; }
+}
+@media (max-width: 599px) {
+  .pf-fields, .pf-fields.three { grid-template-columns: minmax(0, 1fr); }
+  .pf-form-head { flex-direction: column; }
+}
+@media (max-width: 360px) {
+  .pf-long { display: none; }
+  .pf-short { display: inline; }
+  .pf-choices { grid-template-columns: minmax(0, 1fr); }
+  .pf-stats .kpi-value { font-size: 20px; }
+}
+/* celular deitado / zoom alto: nada fixo ocupando a pouca altura */
+@media (max-width: 860px) and (max-height: 500px) {
+  .pf-nav.h-card { position: relative; top: 0; }
+  .pf-actions { position: static; padding: 4px 0 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .page.pf { padding-bottom: 60px; }
+}
+/* celular estreito: a marca do menu ficaria por cima do crumb ("Primeiro passo") */
+@media (max-width: 380px) { .tn-brand, .tn-line { display: none; } }
+/* "Como calculamos" no celular: painel que sobe do rodapé */
+@media (max-width: 600px) {
+  .modal-bg:has(.pf-how) { place-items: end stretch; padding: 0; }
+  .modal:has(.pf-how) { width: 100%; border-radius: 22px 22px 0 0; max-height: 88dvh; }
+  .modal:has(.pf-how) .modal-body { overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-autosave.busy i, .pf-live i { animation: none; }
+  .pf-zseg { transition: none; }
+}
 
 /* ---------- tema claro: brilhos neon viram sombras discretas ---------- */
 :root[data-theme="light"] .week-badge b,
@@ -838,13 +1153,19 @@ main { min-width: 0; }
 /* ---------- responsivo ---------- */
 @media (max-width: 1100px) {
   /* minmax(0, …): sem isso a coluna cresce até o conteúdo mínimo (calendário) e a página rola para o lado */
-  .profile-grid, .diet-summary { grid-template-columns: minmax(0, 1fr); }
+  .diet-summary { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
   .topnav { padding: 12px 14px 0; }
   .tn-left .sync { display: none; }
   .topnav .tn-burger { display: inline-grid; }
   .tn-line { width: 16px; }
+  .topnav > .tn-band { display: block; }
+  /* alvos de toque: botões maiores e área de clique estendida a ~44px; o crumb centraliza com eles */
+  .tn-bar { gap: 6px; }
+  .topnav .tn-btn { position: relative; width: 34px; height: 30px; border-radius: 8px; }
+  .topnav .tn-btn::after { content: ''; position: absolute; inset: -7px -3px; }
+  .tn-left { height: 42px; }
   .page { padding-top: 72px; }
   /* Home no celular: corpo em cima, conteúdo embaixo rolando normalmente */
   .home2 { grid-template-columns: minmax(0, 1fr); }

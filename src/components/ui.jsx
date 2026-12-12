@@ -93,9 +93,10 @@ export function Counter({ value, decimals = 0, suffix = '' }) {
     const o = { v: prev.current }
     const target = isFinite(value) && value != null ? value : 0
     const tw = gsap.to(o, {
-      v: target, duration: 1.2, ease: 'power3.out',
+      v: target, duration: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 1.2, ease: 'power3.out',
       onUpdate: () => {
-        if (ref.current) ref.current.textContent = (value == null || !isFinite(value) ? '—' : o.v.toLocaleString('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })) + suffix
+        // sem valor: só o traço (sem "—%" / "— kcal")
+        if (ref.current) ref.current.textContent = value == null || !isFinite(value) ? '—' : o.v.toLocaleString('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix
       },
     })
     prev.current = target
@@ -116,6 +117,22 @@ export function useReveal(deps = []) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
   return ref
+}
+
+/** Título de seção com o texto dentro de uma máscara (sobe de baixo ao entrar na tela). Usado na Início e no Perfil. */
+export function Title({ as: Tag = 'h2', className = '', children }) {
+  return <Tag className={'h-title ' + className}><span className="h-mask"><span className="h-rise">{children}</span></span></Tag>
+}
+
+/** Cartão de número da Início/Perfil: rótulo, valor animado (Counter) na cor `color` e dica. */
+export function Kpi({ label, value, decimals = 0, suffix = '', hint, color, className = 'h-anim' }) {
+  return (
+    <div className={'kpi ' + className} style={{ '--k': color }}>
+      <span className="kpi-label">{label}</span>
+      <b className="kpi-value"><Counter value={value} decimals={decimals} suffix={suffix} /></b>
+      <span className="kpi-hint">{hint}</span>
+    </div>
+  )
 }
 
 export function Stat({ label, value, decimals = 0, suffix = '', hint, accent }) {

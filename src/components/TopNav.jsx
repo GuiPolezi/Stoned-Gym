@@ -58,8 +58,10 @@ export default function TopNav({ nav, page, onGo, locked, user, onLogout,/* stat
         gsap.to(row, { height: shown ? size * ROW : 0, opacity: shown ? (hover === null || i === hover ? 1 : 0.45) : 0, duration, ease: 'power3.out', overwrite: 'auto' })
         gsap.to(row.firstChild, { fontSize: size, duration, ease: 'power3.out', overwrite: 'auto' })
       })
-      // vidro atrás da página atual (esquerda) quando o conteúdo rola por baixo dela
-      gsap.to('.tn-left-glass', { opacity: scrolled ? 1 : 0, duration: duration && 0.3, overwrite: 'auto' })
+      // vidro atrás da página atual (esquerda) quando o conteúdo rola por baixo dela;
+      // no celular o crumb e a marca ficam perto demais: uma faixa de vidro de ponta a ponta cobre os dois
+      gsap.to('.tn-left-glass', { opacity: scrolled && !mobile ? 1 : 0, duration: duration && 0.3, overwrite: 'auto' })
+      gsap.to('.tn-band', { opacity: scrolled && mobile ? 1 : 0, duration: duration && 0.3, overwrite: 'auto' })
       gsap.to('.tn-right > .tn-glass', { opacity: compact || (mobile && open) || (scrolled && page !== 'home' && hover !== null) ? 1 : 0, duration: duration && 0.3, overwrite: 'auto' })
     }, root)
     return () => ctx.kill() // kill, não revert: a próxima rodada parte do estado atual
@@ -71,6 +73,7 @@ export default function TopNav({ nav, page, onGo, locked, user, onLogout,/* stat
 
   return (
     <header className="topnav" ref={root}>
+      <span className="tn-band" aria-hidden="true" />
       <div className="tn-left">
         <span className="tn-glass tn-left-glass" aria-hidden="true" />
         <span className="tn-crumb">{locked ? 'Primeiro passo' : nav[active][1]}</span>
