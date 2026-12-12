@@ -144,7 +144,8 @@ export default function Diet() {
           onRemove={mealForm === 'new' ? null : async () => { if (await removeMeal(mealForm)) setMealForm(null) }} />
       )}
       {foodForm && (
-        <FoodForm key={foodForm.n} initial={foodForm.food} mealName={foodForm.meal.name} onSave={saveFood} onClose={() => setFoodForm(null)} />
+        <FoodForm key={foodForm.n} initial={foodForm.food} mealName={foodForm.meal.name} onSave={saveFood} onClose={() => setFoodForm(null)}
+          onRemove={foodForm.food ? () => { upMeal(foodForm.meal.id, (m) => { m.foods = m.foods.filter((x) => x.id !== foodForm.food.id) }); setFoodForm(null) } : null} />
       )}
 
       <Modal open={how} onClose={() => setHow(false)} title="Como calculamos">
@@ -446,7 +447,7 @@ function Dec({ id, value, onChange, placeholder, unit, label, hint, autoFocus })
   )
 }
 
-function FoodForm({ initial, mealName, onSave, onClose }) {
+function FoodForm({ initial, mealName, onSave, onClose, onRemove }) {
   const [f, setF] = useState(() => ({ name: '', qty: '', kcal: '', protein: '', carbs: '', fat: '', ...initial }))
   const [err, setErr] = useState(false)
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }))
@@ -493,8 +494,9 @@ function FoodForm({ initial, mealName, onSave, onClose }) {
           </span>
         </div>
         <div className="dt-form-actions">
+          {onRemove && <button type="button" className="dt-link danger" onClick={onRemove}><Icon name="trash" size={14} /> Excluir alimento</button>}
           <button type="button" className="dt-link dt-cancel" onClick={onClose}>Cancelar</button>
-          {!initial && <button type="button" className="dt-link" onClick={() => submit(true)}>Salvar e adicionar outro</button>}
+          {!initial &&<button type="button" className="dt-link" onClick={() => submit(true)}>Salvar e adicionar outro</button>}
           <button type="submit" className="tbtn dt-save"><Icon name="check" size={16} /> Salvar</button>
         </div>
       </form>
