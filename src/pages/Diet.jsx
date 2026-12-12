@@ -325,9 +325,26 @@ function MealSlot({ meal, onEdit, onAddFood, onEditFood, onMoveFood, onRemoveFoo
     known.current = new Set(ids)
   }, [meal.foods])
 
+  // toque (≤860px ou sem hover): as ações de cada linha ficam atrás de um "⋯" e abrem numa barra abaixo da linha
+  const [open, setOpen] = useState(null) // id do alimento com as ações abertas
+  useEffect(() => {
+    if (!open) return
+    const close = (e) => { if (!e.target.closest?.(`[data-id="${CSS.escape(open)}"]`)) setOpen(null) }
+    const esc = (e) => { if (e.key === 'Escape') setOpen(null) }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc) }
+  }, [open])
+  useLayoutEffect(() => {
+    if (!open || reduced() || !list.current) return
+    const act = list.current.querySelector(`[data-id="${CSS.escape(open)}"] .dt-food-act`)
+    if (act && getComputedStyle(act).flexBasis === '100%') gsap.from(act, { height: 0, opacity: 0, duration: 0.3, ease: 'power3.out', clearProps: 'height,opacity' })
+  }, [open])
+
   // remover: a linha recolhe antes de sair dos dados
   const remove = (i, e) => {
     const li = e.currentTarget.closest('li')
+    setOpen(null)
     if (!li || reduced()) return onRemoveFood(i)
     gsap.to(li, { height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, duration: 0.28, ease: 'power2.in', onComplete: () => onRemoveFood(i) })
   }
@@ -342,8 +359,8 @@ function MealSlot({ meal, onEdit, onAddFood, onEditFood, onMoveFood, onRemoveFoo
             <span className="dt-meal-time">{meal.time || 'Sem horário'}</span>
             <h3>{meal.name || 'Sem nome'}</h3>
             <p className="dt-meal-meta">
-              {plural(meal.foods.length, 'alimento', 'alimentos')}
-              {meal.foods.length > 0 && <><i /> <b>{fmt(t.kcal)} kcal</b> <i /> {fmt(t.protein)} g prot.</>}
+              <span>{plural(meal.foods.length, 'alimento', 'alimentos')}</span>
+              {meal.foods.length > 0 && <> <span className="dot"><b>{fmt(t.kcal)} kcal</b></span> <span className="dot">{fmt(t.protein)} g prot.</span></>}
             </p>
           </div>
           <div className="dt-meal-act">
@@ -360,7 +377,7 @@ function MealSlot({ meal, onEdit, onAddFood, onEditFood, onMoveFood, onRemoveFoo
             {meal.foods.map((f, j) => {
               const est = f.kcal == null || f.kcal === ''
               return (
-                <li key={f.id} data-id={f.id} className="dt-food">
+                <li key={f.id} data-id={f.id} className={'dt-food' + (open === f.id ? ' open' : '')}>
                   <button type="button" className="dt-food-main" onClick={() => onEditFood(f)} title={'Editar ' + f.name}>
                     <span className="dt-food-name">{f.name}</span>
                     <span className="dt-food-meta">
@@ -369,10 +386,14 @@ function MealSlot({ meal, onEdit, onAddFood, onEditFood, onMoveFood, onRemoveFoo
                     </span>
                     <span className="dt-food-kcal">{est && <em title="Calculado pelos macros">≈</em>}{fmt(foodKcal(f))}<small> kcal</small></span>
                   </button>
-                  <span className="dt-food-act">
-                    <button type="button" onClick={() => onMoveFood(j, -1)} disabled={j === 0} aria-label={'Subir ' + f.name} title="Subir"><Icon name="chev" size={14} style={{ rotate: '-90deg' }} /></button>
-                    <button type="button" onClick={() => onMoveFood(j, 1)} disabled={j === meal.foods.length - 1} aria-label={'Descer ' + f.name} title="Descer"><Icon name="chev" size={14} style={{ rotate: '90deg' }} /></button>
-                    <button type="button" className="del" onClick={(e) => remove(j, e)} aria-label={'Remover ' + f.name} title="Remover"><Icon name="trash" size={14} /></button>
+                  <button type="button" className="dt-food-more" onClick={() => setOpen(open === f.id ? null : f.id)}
+                    aria-expanded={open === f.id} aria-controls={'dt-act-' + f.id} aria-label={'Ações de ' + f.name}>
+                    <Icon name={open === f.id ? 'x' : 'more'} size={open === f.id ? 16 : 20} stroke={open === f.id ? 1.8 : 2.6} />
+                  </button>
+                  <span className="dt-food-act" id={'dt-act-' + f.id}>
+                    <button type="button" onClick={() => onMoveFood(j, -1)} disabled={j === 0} aria-label={'Subir ' + f.name} title="Subir"><Icon name="chev" size={14} style={{ rotate: '-90deg' }} /><span>Subir</span></button>
+                    <button type="button" onClick={() => onMoveFood(j, 1)} disabled={j === meal.foods.length - 1} aria-label={'Descer ' + f.name} title="Descer"><Icon name="chev" size={14} style={{ rotate: '90deg' }} /><span>Descer</span></button>
+                    <button type="button" className="del" onClick={(e) => remove(j, e)} aria-label={'Remover ' + f.name} title="Remover"><Icon name="trash" size={14} /><span>Remover</span></button>
                   </span>
                 </li>
               )
@@ -472,7 +493,7 @@ function FoodForm({ initial, mealName, onSave, onClose }) {
           </span>
         </div>
         <div className="dt-form-actions">
-          <button type="button" className="dt-link" onClick={onClose}>Cancelar</button>
+          <button type="button" className="dt-link dt-cancel" onClick={onClose}>Cancelar</button>
           {!initial && <button type="button" className="dt-link" onClick={() => submit(true)}>Salvar e adicionar outro</button>}
           <button type="submit" className="tbtn dt-save"><Icon name="check" size={16} /> Salvar</button>
         </div>
@@ -502,7 +523,7 @@ function MealForm({ initial, onSave, onClose, onRemove }) {
         </div>
         <div className="dt-form-actions">
           {onRemove && <button type="button" className="dt-link danger" onClick={onRemove}><Icon name="trash" size={14} /> Excluir refeição</button>}
-          <button type="button" className="dt-link" onClick={onClose}>Cancelar</button>
+          <button type="button" className="dt-link dt-cancel" onClick={onClose}>Cancelar</button>
           <button type="submit" className="tbtn dt-save"><Icon name="check" size={16} /> Salvar</button>
         </div>
       </form>

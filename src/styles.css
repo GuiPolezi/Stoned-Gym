@@ -1261,7 +1261,8 @@ main { min-width: 0; }
 .dt-meal-time { display: none; }
 .dt-meal-head h3 { margin: 0; font-size: calc(21 * var(--u)); font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; overflow-wrap: anywhere; }
 .dt-meal-meta { margin: calc(5 * var(--u)) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: calc(13.5 * var(--u)); color: var(--muted); }
-.dt-meal-meta i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.dt-meal-meta > span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }   /* o ponto quebra junto com o item, nunca sobra no fim da linha */
+.dt-meal-meta .dot::before { content: ""; flex: none; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
 .dt-meal-meta b { font-weight: 800; color: var(--text); }
 .dt-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px; background: var(--chip-bg); color: var(--muted); transition: color 0.2s, background 0.2s; }
 .dt-ic:hover { color: var(--text); background: var(--card-hover); }
@@ -1286,6 +1287,7 @@ main { min-width: 0; }
 .dt-food-act button:hover:not(:disabled) { color: var(--text); background: var(--card-hover); }
 .dt-food-act button.del:hover { color: var(--danger); }
 .dt-food-act button:disabled { opacity: 0.3; }
+.dt-food-act span, .dt-food-more { display: none; }   /* rótulos e "⋯" só no toque (abaixo) */
 .dt-meal-empty { margin: calc(12 * var(--u)) 0 0; font-size: calc(14 * var(--u)); color: var(--muted); }
 .dt-add { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: calc(2 * var(--u)); padding: 0 2px; border: 0; background: none; font-size: calc(14 * var(--u)); font-weight: 700; color: var(--muted); transition: color 0.2s; }
 .dt-add:hover { color: var(--amber); }
@@ -1293,8 +1295,8 @@ main { min-width: 0; }
   background: transparent; font-size: calc(15 * var(--u)); font-weight: 700; color: var(--muted); transition: color 0.2s, border-color 0.2s, background 0.2s; }
 .dt-new:hover { color: var(--amber); border-color: var(--amber); background: color-mix(in srgb, var(--amber) 6%, transparent); }
 .dt-slot.add .dt-dot { margin-top: calc(22 * var(--u)); }
-.dt-ic:focus-visible, .dt-food-main:focus-visible, .dt-food-act button:focus-visible, .dt-add:focus-visible, .dt-new:focus-visible, .dt-link:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
-.dt-food-main:focus-visible, .dt-food-act button:focus-visible { outline-offset: -2px; }   /* .dt-food corta o que sai (overflow: hidden) */
+.dt-ic:focus-visible, .dt-food-main:focus-visible, .dt-food-act button:focus-visible, .dt-food-more:focus-visible, .dt-add:focus-visible, .dt-new:focus-visible, .dt-link:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.dt-food-main:focus-visible, .dt-food-act button:focus-visible, .dt-food-more:focus-visible { outline-offset: -2px; }   /* .dt-food corta o que sai (overflow: hidden) */
 
 /* observações */
 .dt-notes-card.h-card { padding: calc(22 * var(--u)); }
@@ -1334,6 +1336,7 @@ main { min-width: 0; }
   .dt-title.h-title.xl { font-size: min(clamp(60px, 7.6vw, calc(116 * var(--u))), 12vh); }
 }
 @media (min-width: 861px) and (max-width: 1100px) {
+  .dt-aside { order: -1; margin-bottom: 48px; }   /* resumo horizontal antes das refeições */
   .dt-sum.h-card { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 28px; }
   .dt-sum-ring { width: 180px; }
 }
@@ -1347,6 +1350,7 @@ main { min-width: 0; }
   .dt-head { margin-bottom: 22px; }
   .dt-aside { top: 80px; }
   .dt-sum-ring { width: 150px; }
+  .dt-ring-c b { font-size: 34px; }   /* o de 40u encostava no anel de 150px */
   .dt-sum.h-card, .dt-sum-body { gap: 16px; }
 }
 @media (min-width: 1101px) and (max-height: 640px) { .dt-aside { position: static; } }
@@ -1371,14 +1375,10 @@ main { min-width: 0; }
   .dt-meal.h-card { padding: 16px 14px 8px; }
   .dt-meal-head h3 { font-size: 19px; }
   .dt-meal-meta, .dt-meal-empty, .dt-add { font-size: 13.5px; }
-  .dt-ic { width: 44px; height: 44px; }
   .dt-foods { margin-inline: -6px; }
   .dt-food-main { padding: 10px 6px; }
   .dt-food-name, .dt-food-kcal { font-size: 15px; }
   .dt-food-meta { font-size: 12.5px; }
-  .dt-food-act { opacity: 1; flex-direction: column; gap: 0; padding: 0; }
-  .dt-food-act button { width: 40px; height: 30px; }
-  .dt-food-act button.del { height: 34px; }
   .dt-new { font-size: 15px; }
   .dt-notes-card textarea { font-size: 16px; }
   .dt-notes-card.h-card { padding: 16px; }
@@ -1390,6 +1390,36 @@ main { min-width: 0; }
   .dt-strip b em { font-style: normal; font-weight: 700; color: var(--muted); }
   .dt-strip-m { margin-left: auto; display: flex; gap: 10px; }
   .dt-strip-m i { font-style: normal; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--tx); white-space: nowrap; }
+}
+/* toque (celular, ou tablet sem hover): ↑ ↓ remover ficam atrás de um "⋯" de 44×44 e abrem numa barra sob a linha tocada */
+@media (max-width: 860px), (hover: none) {
+  .dt-ic { width: 44px; height: 44px; }
+  .dt-food { flex-wrap: wrap; }
+  .dt-food-more { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: var(--muted); transition: color 0.2s, background 0.2s; }
+  .dt-food.open .dt-food-more { background: var(--chip-bg); color: var(--text); }
+  .dt-food-act { display: none; flex-basis: 100%; gap: 6px; padding: 0 0 10px; opacity: 1; overflow: hidden; }
+  .dt-food.open .dt-food-act { display: flex; justify-content: flex-end; }
+  .dt-food-act button { flex: 1 1 0; min-width: 0; max-width: 168px; width: auto; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px;
+    border-radius: 12px; background: var(--chip-bg); font-size: 13.5px; font-weight: 700; color: var(--text2); }
+  .dt-food-act button.del { color: var(--danger); }
+  .dt-food-act span { display: inline; white-space: nowrap; }
+  .dt-food-act svg { flex: none; }
+  .modal:has(.dt-form, .pf-how) .modal-head .icon-btn { flex: none; width: 44px; height: 44px; }
+}
+/* painel inferior / tela baixa: Salvar e Cancelar grudam no pé do modal (o formulário rola por baixo, inclusive com o teclado aberto) */
+@media (max-width: 600px), (max-height: 560px) {
+  .dt-form-actions { position: sticky; bottom: 0; z-index: 2; margin: 0 -20px calc(-20px - env(safe-area-inset-bottom));
+    padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); }
+}
+@media (max-width: 420px) {
+  .dt-form-actions { flex-wrap: nowrap; gap: 12px; }
+  .dt-form-actions .dt-cancel { display: none; }   /* o X do cabeçalho fecha: a barra fixa fica numa linha só */
+  .dt-form-actions .dt-link { line-height: 1.2; text-align: left; }
+  .dt-form-actions .tbtn.dt-save { flex: none; margin-left: auto; padding: 0 18px; }
+}
+@media (max-height: 560px) {
+  .modal:has(.dt-form) .modal-head { padding-block: 10px; }
+  .dt-form { gap: 14px; }
 }
 @media (max-width: 600px) {
   .modal-bg:has(.dt-form) { place-items: end stretch; padding: 0; }
@@ -1404,10 +1434,11 @@ main { min-width: 0; }
   .dt-sum-ring { width: 150px; }
 }
 @media (max-width: 360px) {
+  .dt-food-act svg { display: none; }   /* 3 botões com rótulo em ~250px */
   .dt-macros3 { grid-template-columns: minmax(0, 1fr); }
-  .dt-strip-m { display: none; }
   .dt-food-meta { gap: 2px 8px; }
 }
+@media (max-width: 340px) { .dt-strip-m { display: none; } }   /* em 360px P/C/G ainda cabem ao lado do total */
 @media (max-width: 860px) and (max-height: 500px) { .dt-strip { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .dt-bar-fill, .dt-seg { transition: none; }
