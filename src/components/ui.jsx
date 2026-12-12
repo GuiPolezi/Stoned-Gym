@@ -212,7 +212,7 @@ export function ask(message, { ok = 'Confirmar', cancel = 'Cancelar', title = 'C
     const done = (v) => { root.unmount(); host.remove(); res(v) }
     root.render(
       <Modal open onClose={() => done(false)} title={title}>
-        <p style={{ margin: 0, lineHeight: 1.5 }}>{message}</p>
+        <p className="ask-msg" style={{ margin: 0, lineHeight: 1.5 }}>{message}</p>
         <div className="form-actions" style={{ marginTop: 18 }}>
           {cancel && <button className="btn ghost" onClick={() => done(false)}>{cancel}</button>}
           <button className={danger ? 'btn danger-fill' : 'btn primary'} onClick={() => done(true)}>{ok}</button>

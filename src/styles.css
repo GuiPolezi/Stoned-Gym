@@ -1310,7 +1310,10 @@ main { min-width: 0; }
 
 /* modais (alimento / refeição): receita de campo do Perfil (.pf-field/.pf-input); o modal fica fora de .dt, então --u = 1px */
 .dt-form { --u: 1px; display: grid; gap: 18px; }
-.modal:has(.dt-form, .pf-how) .modal-head h3 { font-family: var(--body); font-weight: 800; font-size: 20px; letter-spacing: -0.01em; }
+/* título dos modais no padrão novo (Manrope): Dieta, "Como calculamos" e as confirmações ask()/notify() */
+.modal:has(.dt-form, .pf-how, .ask-msg) .modal-head h3 { font-family: var(--body); font-weight: 800; font-size: 20px; letter-spacing: -0.01em; }
+.modal:has(.dt-form, .pf-how, .ask-msg) .modal-head { gap: 12px; }
+.modal:has(.dt-form, .pf-how, .ask-msg) .modal-head h3 { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }   /* título longo quebra em vez de passar sob o X */
 .dt-macros3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .dt-preview { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--chip-bg); font-size: 13px; color: var(--text2); }
 .dt-preview b { color: var(--text); font-weight: 800; }
