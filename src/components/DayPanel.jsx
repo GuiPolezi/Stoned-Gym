@@ -1,38 +1,12 @@
 import { useState } from 'react'
 import { useStore } from '../store'
 import { DAYS, fmtDate, dow, ymd, today } from '../lib/dates'
-import { gymLogFrom, hasGym, hasRun, planFor, runLogFrom, suggestedMinutes } from '../lib/model'
-import { RUN_TYPES, durStr, fmt, paceStr, parseDuration } from '../lib/calc'
+import { gymLogFrom, hasGym, hasRun, planFor, runLogFrom } from '../lib/model'
+import { durStr, fmt, paceStr } from '../lib/calc'
 import { ExerciseThumb, VideoModal } from './Exercise'
-import { Field, Icon, Modal } from './ui'
+import { Icon, Modal } from './ui'
 import { burst } from '../lib/burst'
 import { RunLogForm } from './run/RunForms'
-
-export function RunDoneForm({ date, plan, existing, onSave, onClose }) {
-  const [f, setF] = useState(() => ({
-    type: existing?.type || plan?.type || 'Base / Leve',
-    distance: existing?.distance ?? plan?.distance ?? 5,
-    time: existing ? durStr(existing.minutes) : String(suggestedMinutes(plan) || 30),
-    avgHR: existing?.avgHR || '',
-  }))
-  const minutes = parseDuration(f.time)
-  const pace = minutes && f.distance ? minutes / f.distance : null
-  return (
-    <Modal open onClose={onClose} title={`Corrida · ${fmtDate(date)}`}>
-      <form className="form-grid" onSubmit={(e) => { e.preventDefault(); if (minutes && f.distance > 0) onSave({ ...f, minutes }) }}>
-        <Field label="Tipo"><select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>{RUN_TYPES.map((t) => <option key={t}>{t}</option>)}</select></Field>
-        <Field label="Distância (km)"><input type="number" step="0.01" min="0.1" value={f.distance} onChange={(e) => setF({ ...f, distance: +e.target.value })} /></Field>
-        <Field label="Tempo" hint="minutos ou h:mm:ss / mm:ss"><input value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></Field>
-        <Field label="FC média (opcional)"><input type="number" value={f.avgHR} onChange={(e) => setF({ ...f, avgHR: e.target.value })} placeholder="bpm" /></Field>
-        <div className="calc-line" style={{ gridColumn: 'span 2' }}>Pace médio: <b>{paceStr(pace)} /km</b></div>
-        <div className="form-actions" style={{ gridColumn: 'span 2' }}>
-          <button type="button" className="btn ghost" onClick={onClose}>Cancelar</button>
-          <button className="btn cyan">Salvar corrida</button>
-        </div>
-      </form>
-    </Modal>
-  )
-}
 
 /** Cartões "treino do dia" + "corrida do dia" com ação de concluir. */
 /** only: 'gym' | 'run' mostra só um dos cartões (ex.: "Ver Detalhes" da Início); sem only, os dois. */

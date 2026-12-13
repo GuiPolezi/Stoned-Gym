@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { MUSCLES, MUSCLE_KEYS, detectMuscles } from '../lib/muscles'
-import { getMedia, putMedia, uid } from '../lib/storage'
-import { resizeImage, safeUrl } from '../lib/media'
-import { Field, Icon, Modal, inArtifact, notify } from './ui'
+import { MUSCLES } from '../lib/muscles'
+import { getMedia } from '../lib/storage'
+import { safeUrl } from '../lib/media'
+import { Icon, Modal, inArtifact } from './ui'
 
 /* ------- mini silhueta com músculos destacados (imagem automática) ------- */
 const FRONT = {
@@ -103,90 +103,6 @@ export function VideoModal({ ex, onClose }) {
         {v?.kind === 'url' && safeUrl(v.url) && <a className="pill link" href={v.url} target="_blank" rel="noreferrer">Abrir original ↗</a>}
       </div>
       {ex.notes && <p className="muted" style={{ marginTop: 12 }}>{ex.notes}</p>}
-    </Modal>
-  )
-}
-
-export function ExerciseForm({ initial, onSave, onClose }) {
-  const [f, setF] = useState(() => initial || { id: uid(), name: '', sets: 3, reps: '10-12', machine: '', muscles: [], image: '', video: null, notes: '' })
-  const [auto, setAuto] = useState(!initial)
-  const [videoMode, setVideoMode] = useState(initial?.video?.kind || 'url')
-  const [busy, setBusy] = useState(false)
-  const set = (k, v) => setF((p) => ({ ...p, [k]: v }))
-
-  const onName = (name) => {
-    setF((p) => ({ ...p, name, muscles: auto ? detectMuscles(name) : p.muscles }))
-  }
-  const toggleMuscle = (m) => {
-    setAuto(false)
-    setF((p) => ({ ...p, muscles: p.muscles.includes(m) ? p.muscles.filter((x) => x !== m) : [...p.muscles, m] }))
-  }
-  const onImage = async (e) => {
-    const file = e.target.files?.[0]
-    if (file) set('image', await resizeImage(file))
-  }
-  const onVideoFile = async (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setBusy(true)
-    const id = 'v_' + uid()
-    try {
-      await putMedia(id, file)
-      set('video', { kind: 'file', fileId: id, name: file.name })
-    } catch {
-      notify('Não foi possível salvar o vídeo neste navegador.')
-    }
-    setBusy(false)
-  }
-
-  return (
-    <Modal open onClose={onClose} title={initial ? 'Editar exercício' : 'Novo exercício'}>
-      <form className="form-grid" onSubmit={(e) => { e.preventDefault(); if (f.name.trim()) onSave({ ...f, name: f.name.trim() }) }}>
-        <Field label="Nome do exercício" span={2}>
-          <input autoFocus value={f.name} onChange={(e) => onName(e.target.value)} placeholder="Ex.: Agachamento livre" required />
-        </Field>
-        <Field label="Séries"><input type="number" min="1" max="20" value={f.sets} onChange={(e) => set('sets', e.target.value)} /></Field>
-        <Field label="Repetições" hint="Ex.: 10-12, 6-8, 45s"><input value={f.reps} onChange={(e) => set('reps', e.target.value)} /></Field>
-        <Field label="Máquina / equipamento (opcional)" span={2}><input value={f.machine} onChange={(e) => set('machine', e.target.value)} placeholder="Ex.: Leg press 45°, polia alta…" /></Field>
-        <Field label={`Músculos trabalhados ${auto ? '· detectados automaticamente' : ''}`} span={2}>
-          <div className="chips">
-            {MUSCLE_KEYS.map((m) => (
-              <button type="button" key={m} className={'chip' + (f.muscles.includes(m) ? ' on' : '')} onClick={() => toggleMuscle(m)}>{MUSCLES[m].label}</button>
-            ))}
-          </div>
-        </Field>
-        <Field label="Imagem (opcional)" span={2} hint="Sem imagem, mostramos a thumb do YouTube ou um mapa dos músculos.">
-          <div className="media-row">
-            <div className="media-prev">{f.image ? <img src={f.image} alt="" /> : <MuscleThumb muscles={f.muscles} />}</div>
-            <div className="media-actions">
-              <input placeholder="Colar URL https://…" value={f.image.startsWith('data:') ? '' : f.image} onChange={(e) => set('image', e.target.value)} />
-              <div className="row gap">
-                <label className="btn ghost sm"><Icon name="upload" size={14} /> Enviar imagem<input type="file" accept="image/*" hidden onChange={onImage} /></label>
-                {f.image && <button type="button" className="btn ghost sm" onClick={() => set('image', '')}>Remover</button>}
-              </div>
-            </div>
-          </div>
-        </Field>
-        <Field label="Vídeo tutorial (opcional)" span={2}>
-          <div className="seg small">
-            <button type="button" className={videoMode === 'url' ? 'on' : ''} onClick={() => setVideoMode('url')}>Link</button>
-            <button type="button" className={videoMode === 'file' ? 'on' : ''} onClick={() => setVideoMode('file')}>Arquivo baixado</button>
-          </div>
-          {videoMode === 'url' ? (
-            <input style={{ marginTop: 8 }} placeholder="https://youtube.com/… · vimeo · .mp4" value={f.video?.kind === 'url' ? f.video.url : ''} onChange={(e) => set('video', e.target.value ? { kind: 'url', url: e.target.value.trim() } : null)} />
-          ) : (
-            <div className="row gap" style={{ marginTop: 8 }}>
-              <label className="btn ghost sm"><Icon name="upload" size={14} /> {busy ? 'Salvando…' : 'Escolher vídeo'}<input type="file" accept="video/*" hidden onChange={onVideoFile} /></label>
-              {f.video?.kind === 'file' && <span className="muted small">{f.video.name} ✓ (salvo neste dispositivo)</span>}
-            </div>
-          )}
-        </Field>
-        <Field label="Observações" span={2}><textarea rows="2" value={f.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Cadência, descanso, dicas…" /></Field>
-        <div className="form-actions" style={{ gridColumn: 'span 2' }}>
-          <button type="button" className="btn ghost" onClick={onClose}>Cancelar</button>
-          <button className="btn primary" disabled={busy}>Salvar exercício</button>
-        </div>
-      </form>
     </Modal>
   )
 }

@@ -106,20 +106,6 @@ export function Counter({ value, decimals = 0, suffix = '' }) {
   return <span ref={ref}>0</span>
 }
 
-/** Anima a entrada dos elementos .reveal dentro do container. */
-export function useReveal(deps = []) {
-  const ref = useRef(null)
-  useLayoutEffect(() => {
-    if (!ref.current) return
-    const ctx = gsap.context(() => {
-      gsap.from('.reveal', { y: 28, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.06, clearProps: 'all' })
-    }, ref)
-    return () => ctx.revert()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
-  return ref
-}
-
 /** Título de seção com o texto dentro de uma máscara (sobe de baixo ao entrar na tela). Usado na Início e no Perfil. */
 export function Title({ as: Tag = 'h2', className = '', children }) {
   return <Tag className={'h-title ' + className}><span className="h-mask"><span className="h-rise">{children}</span></span></Tag>
@@ -133,64 +119,6 @@ export function Kpi({ label, value, decimals = 0, suffix = '', hint, color, clas
       <b className="kpi-value"><Counter value={value} decimals={decimals} suffix={suffix} /></b>
       <span className="kpi-hint">{hint}</span>
     </div>
-  )
-}
-
-export function Stat({ label, value, decimals = 0, suffix = '', hint, accent }) {
-  return (
-    <div className="stat" style={accent ? { '--acc': accent } : undefined}>
-      <span className="stat-label">{label}</span>
-      <span className="stat-value"><Counter value={value} decimals={decimals} suffix={suffix} /></span>
-      {hint && <span className="stat-hint">{hint}</span>}
-    </div>
-  )
-}
-
-export function Bars({ items, max, unit = '', color = 'var(--lime)', horizontal = true }) {
-  const ref = useRef(null)
-  const m = max || Math.max(1, ...items.map((i) => i.value))
-  useLayoutEffect(() => {
-    if (!ref.current) return
-    const ctx = gsap.context(() => {
-      gsap.from('.bar-fill', { scaleX: horizontal ? 0 : 1, scaleY: horizontal ? 1 : 0, duration: 1, ease: 'expo.out', stagger: 0.04 })
-    }, ref)
-    return () => ctx.revert()
-  }, [items, horizontal])
-  if (horizontal)
-    return (
-      <div className="hbars" ref={ref}>
-        {items.map((it) => (
-          <div className="hbar" key={it.label}>
-            <span className="hbar-label">{it.label}</span>
-            <div className="hbar-track">
-              {it.ref && <i className="hbar-ref" style={{ left: `${Math.min(100, (it.ref[0] / m) * 100)}%`, width: `${Math.min(100, ((it.ref[1] - it.ref[0]) / m) * 100)}%` }} />}
-              <div className="bar-fill" style={{ width: `${(it.value / m) * 100}%`, background: it.color || color }} />
-            </div>
-            <span className="hbar-val">{it.value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}{unit}</span>
-          </div>
-        ))}
-      </div>
-    )
-  return (
-    <div className="vbars" ref={ref}>
-      {items.map((it) => (
-        <div className="vbar" key={it.label}>
-          <span className="vbar-val">{it.value ? it.value.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + unit : ''}</span>
-          <div className="vbar-track"><div className="bar-fill" style={{ height: `${(it.value / m) * 100}%`, background: it.color || color }} /></div>
-          <span className="vbar-label">{it.label}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-export function Field({ label, hint, children, span }) {
-  return (
-    <label className="field" style={span ? { gridColumn: `span ${span}` } : undefined}>
-      <span className="field-label">{label}</span>
-      {children}
-      {hint && <span className="field-hint">{hint}</span>}
-    </label>
   )
 }
 
