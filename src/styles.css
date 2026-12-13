@@ -1412,7 +1412,7 @@ main { min-width: 0; }
 }
 /* painel inferior / tela baixa: Salvar e Cancelar grudam no pé do modal (o formulário rola por baixo, inclusive com o teclado aberto) */
 @media (max-width: 600px), (max-height: 560px) {
-  .dt-form-actions { position: sticky; bottom: 0; z-index: 2; margin: 0 -20px calc(-20px - env(safe-area-inset-bottom));
+  .dt-form-actions { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); z-index: 2;   /* encosta no pé do painel (o .modal-body tem 20px de padding) */ margin: 0 -20px calc(-20px - env(safe-area-inset-bottom));
     padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); }
 }
 @media (max-width: 420px) {
@@ -2169,7 +2169,6 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
 /* barra de ações grudada: o sticky para no padding de baixo do .modal-body (20px + safe-area) e o formulário aparecia
    rolando por baixo dela; bottom negativo do mesmo tamanho encosta a barra no pé do modal (só nos modais da Corrida) */
 @media (max-width: 600px), (max-height: 560px) {
-  :is(.rn-form, .rn-bform) .dt-form-actions { bottom: calc(-20px - env(safe-area-inset-bottom)); }
 }
 /* ≤380: "5/6 feitas" + km não cabem ao lado de "30 nov – 6 dez" — a contagem empilha à direita */
 @media (max-width: 380px) {
