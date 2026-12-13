@@ -1993,23 +1993,22 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
 .rn-start circle { fill: var(--card-soft); stroke: var(--muted); stroke-width: 2; }
 .rn-flag circle { fill: var(--card-soft); stroke: var(--text); stroke-width: 2.5; }
 .rn-flag { color: var(--text); }
-.rn-route-svg text { font-family: var(--body); font-size: 12px; font-weight: 800; fill: var(--muted); paint-order: stroke; stroke: var(--card-soft); stroke-width: 4px; stroke-linejoin: round; }
-.rn-flag text { fill: var(--text); font-size: 13px; }
-.rn-mk { cursor: default; outline: none; }
+.rn-route-svg text { font-family: var(--body); font-size: calc(12px * var(--k, 1)); font-weight: 800; fill: var(--muted); paint-order: stroke; stroke: var(--card-soft); stroke-width: 4px; stroke-linejoin: round; }
+.rn-flag text { fill: var(--text); font-size: calc(13px * var(--k, 1)); }
+.rn-mk { outline: none; pointer-events: none; }   /* ponteiro resolvido na caixa: marcador mais perto (18px no mouse, 26px no toque) */
 .rn-mk-hit { fill: transparent; }
 .rn-mk-dot { fill: var(--card-soft); stroke: var(--z); stroke-width: 3; }
 .rn-mk.done .rn-mk-dot { filter: var(--rn-sep); }
 .rn-mk.plan .rn-mk-dot { stroke: var(--muted); stroke-width: 1.75; stroke-dasharray: 3 2.4; }
 .rn-mk.done text { fill: var(--text2); }
 .rn-mk:focus-visible .rn-mk-hit { fill: none; stroke: var(--cyan); stroke-width: 2; }
-.rn-mk:hover .rn-mk-dot, .rn-mk:focus-visible .rn-mk-dot { stroke-width: 4; }
+.rn-mk.is-on .rn-mk-dot, .rn-mk:focus-visible .rn-mk-dot { stroke-width: 4; }
 .rn-runner { pointer-events: none; }
 .rn-runner-halo { fill: var(--rn-halo); }
 .rn-runner-dot { fill: var(--cyan); stroke: var(--card-soft); stroke-width: 3; }
-.rn-tip { position: absolute; z-index: 3; display: grid; gap: 2px; width: max-content; max-width: min(260px, 80%); padding: 8px 12px; border-radius: 10px; pointer-events: none;
+.rn-tip { position: absolute; z-index: 3; display: grid; gap: 2px; width: max-content; max-width: min(260px, calc(100vw - 16px)); padding: 8px 12px; border-radius: 10px; pointer-events: none;
   background: var(--panel); box-shadow: 0 0 0 1px var(--line2), 0 16px 30px -14px var(--shadow); font-size: 13px; color: var(--text2);
-  transform: translate(-50%, calc(-100% - 18px)); }
-.rn-tip.flip { transform: translate(-50%, 18px); }
+  left: 0; top: 0; }   /* posição medida no JSX: presa às bordas da janela; abaixo do marcador se não couber acima */
 .rn-tip b { font-weight: 800; color: var(--text); }
 .rn-route-empty { position: absolute; left: 0; right: 0; bottom: 4px; margin: 0; text-align: center; font-size: calc(14 * var(--u)); color: var(--muted); }
 .rn-route-leg { list-style: none; margin: calc(8 * var(--u)) 0 0; padding: calc(12 * var(--u)) 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: calc(12.5 * var(--u)); color: var(--muted); }
@@ -2059,9 +2058,11 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
 /* ganhos */
 .rn-kpis.h-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .rn-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(16 * var(--u)); margin-bottom: calc(16 * var(--u)); }
-.rn-wbars .tr-wbar-t { position: relative; }
+/* linha de meta: a trilha não corta (overflow visível; a coluna tem raio próprio) e a linha centra no valor (-1px) —
+   antes, com a meta = maior valor, ela ficava em bottom: 100% e sumia no overflow: hidden do .tr-wbar-t */
+.rn-wbars .tr-wbar-t { position: relative; overflow: visible; }
 .rn-wbars .tr-wbar-fill { background: var(--cyan); }
-.rn-wgoal { position: absolute; left: -3px; right: -3px; z-index: 1; height: 0; border-top: 2px solid transparent;
+.rn-wgoal { position: absolute; left: -3px; right: -3px; z-index: 1; height: 0; margin-bottom: -1px; border-top: 2px solid transparent;
   background: repeating-linear-gradient(90deg, var(--rn-goal) 0 6px, var(--rn-goal-gap) 6px 10px) border-box; }
 .rn-tbars { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(12 * var(--u)); }
 .rn-tbars li { display: grid; grid-template-columns: minmax(120px, calc(210 * var(--u))) minmax(0, 1fr) calc(48 * var(--u)); align-items: center; gap: calc(12 * var(--u)); font-size: calc(13.5 * var(--u)); }
@@ -2142,11 +2143,10 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
   .rn-wk-km { margin-left: 6px; padding-left: 6px; }
 }
 @media (max-width: 599px) {
-  .rn-route-box { height: clamp(220px, 64vw, 280px); }
+  .rn-route-box { height: clamp(230px, 70vw, 290px); }
   .rn-trail, .rn-prog { stroke-width: 8; }
   .rn-mk-dot { r: 5px; }
   .rn-mk.plan .rn-mk-dot { r: 4px; }
-  .rn-start text { display: none; }
   .rn-runner-halo { r: 12px; }
   .rn-runner-dot { r: 6.5px; }
   .rn-day { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "top tog" "main main"; padding: 8px 8px 10px 12px; }
@@ -2157,7 +2157,7 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
   .rn-tpick-h { flex-wrap: wrap; gap: 4px 6px; }
   .rn-tpick-h > span { font-size: 13.5px; }
   .rn-tpick-i { font-size: 11.5px; }
-  .rn-day-top { grid-area: top; padding-top: 0; }
+  .rn-day-top { grid-area: top; padding-top: 0; align-self: center; }   /* alinhado ao Descanso (44px) da mesma linha */
   .rn-day-tog { grid-area: tog; }
   .rn-day-main { grid-area: main; }
   .rn-rest-line { grid-area: rest; align-self: center; padding: 0; font-size: 13px; }
@@ -2165,6 +2165,16 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
   .rn-calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .rn-calc > div:last-child { grid-column: 1 / -1; }
   .rn-pred-list b { font-size: 22px; }
+}
+/* barra de ações grudada: o sticky para no padding de baixo do .modal-body (20px + safe-area) e o formulário aparecia
+   rolando por baixo dela; bottom negativo do mesmo tamanho encosta a barra no pé do modal (só nos modais da Corrida) */
+@media (max-width: 600px), (max-height: 560px) {
+  :is(.rn-form, .rn-bform) .dt-form-actions { bottom: calc(-20px - env(safe-area-inset-bottom)); }
+}
+/* ≤380: "5/6 feitas" + km não cabem ao lado de "30 nov – 6 dez" — a contagem empilha à direita */
+@media (max-width: 380px) {
+  .rn-month .tr-wk-c { line-height: 1.3; }
+  .rn-month .rn-wk-km { display: block; margin-left: 0; padding-left: 0; border-left: 0; }
 }
 @media (max-height: 500px) {
   .rn-route-box { height: min(200px, 52vh); }

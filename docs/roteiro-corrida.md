@@ -52,7 +52,7 @@ Marcadores: `--card-soft` com traço na cor do tipo; datas com `paint-order: str
 | ≥1101 | `clamp(240px, 36vh, 330u)` | 7 colunas | KPIs 3 col.; gráficos 2 col.; previsões 4 |
 | 861–1100 | `clamp(220px, 30vh, 300px)` | lista | gráficos 2 col. |
 | 600–860 | `clamp(220px, 40vw, 280px)` | lista | empilhado; previsões 2 |
-| ≤599 | `clamp(220px, 64vw, 280px)`; nós do caminho ∝ largura | lista (estrutura na 2ª linha) | KPIs 2 col. |
+| ≤599 | `clamp(230px, 70vw, 290px)`; nós do caminho ∝ largura | lista (estrutura na 2ª linha) | KPIs 2 col. |
 | altura ≤500 | `min(200px, 52vh)` | — | — |
 
 Altura ≤820 no desktop: título menor, padding-top 80px. Formulários `.rn-form` na receita `.tr-form` (painel inferior ≤600, ações grudadas).
