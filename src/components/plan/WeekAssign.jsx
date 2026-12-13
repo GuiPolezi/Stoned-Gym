@@ -48,8 +48,8 @@ export default function WeekAssign({ area, month, setMonth, className = '', extr
           const plans = w.map((d) => planFor(data, d)[area])
           let planned = 0, done = 0
           w.forEach((d, j) => {
-            if (cfg.has(plans[j])) planned++
-            if (data.logs[ymd(d)]?.[area]) done++
+            // só conta como feito o que estava planejado (sessão extra num dia de descanso não vira "5/4")
+            if (cfg.has(plans[j])) { planned++; if (data.logs[ymd(d)]?.[area]) done++ }
           })
           const isNow = k === curWk
           return (

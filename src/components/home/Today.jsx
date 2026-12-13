@@ -3,7 +3,7 @@ import { useStore } from '../../store'
 import { today, ymd } from '../../lib/dates'
 import { gymLogFrom, hasGym, hasRun, planFor, runLogFrom } from '../../lib/model'
 import { durStr, fmt, paceStr } from '../../lib/calc'
-import { RunDoneForm } from '../DayPanel'
+import { RunLogForm } from '../run/RunForms'
 import { burst } from '../../lib/burst'
 import { Icon } from '../ui'
 
@@ -94,7 +94,7 @@ export default function Today({ onDetails }) {
       </article>
       <p className="tcard-link h-anim"><span>Corrida</span><button type="button" onClick={() => onDetails('run')}>Ver Detalhes</button></p>
 
-      {runForm && <RunDoneForm date={date} plan={p.run} existing={log.run} onSave={saveRun} onClose={() => setRunForm(false)} />}
+      {runForm && <RunLogForm date={date} plan={p.run} existing={log.run} onSave={saveRun} onClose={() => setRunForm(false)} onRemove={() => { undoRun(); setRunForm(false) }} />}
     </div>
   )
 }

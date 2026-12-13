@@ -6,6 +6,7 @@ import { RUN_TYPES, durStr, fmt, paceStr, parseDuration } from '../lib/calc'
 import { ExerciseThumb, VideoModal } from './Exercise'
 import { Field, Icon, Modal } from './ui'
 import { burst } from '../lib/burst'
+import { RunLogForm } from './run/RunForms'
 
 export function RunDoneForm({ date, plan, existing, onSave, onClose }) {
   const [f, setF] = useState(() => ({
@@ -130,7 +131,7 @@ export function DayActions({ date, compact, only }) {
         )}
       </div>
       )}
-      {runForm && <RunDoneForm date={date} plan={p.run} existing={log.run} onSave={saveRun} onClose={() => setRunForm(false)} />}
+      {runForm && <RunLogForm date={date} plan={p.run} existing={log.run} onSave={saveRun} onClose={() => setRunForm(false)} onRemove={() => { undoRun(); setRunForm(false) }} />}
       {video && <VideoModal ex={video} onClose={() => setVideo(null)} />}
     </div>
   )
