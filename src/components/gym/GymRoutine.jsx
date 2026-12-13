@@ -5,15 +5,18 @@ import { DAYS, DAYS_SHORT, addDays, dow, mondayOf, today, ymd } from '../../lib/
 import { blockFor } from '../../lib/model'
 import { GYM_MET, fmt } from '../../lib/calc'
 import { MUSCLES, RECOVERY_H } from '../../lib/muscles'
-import { uid } from '../../lib/storage'
 import { ExerciseThumb, VideoModal } from '../Exercise'
-import { Icon, Title, Toggle, ask, notify } from '../ui'
-import { BlockForm, GymExerciseForm } from './GymForms'
-import { blockSummary, dayMuscles, daySets, plural, reduced, useDismiss, useIndicator } from './shared'
+import { Icon, Title, Toggle, ask } from '../ui'
+import { GymExerciseForm } from './GymForms'
+import { blockSummary, dayMuscles, daySets } from './shared'
+import { plural, reduced, useBlockOps, useDismiss, useIndicator } from '../plan/shared'
+import BlockTabs, { BlockPanel } from '../plan/BlockTabs'
+import BlockBar from '../plan/BlockBar'
+import BlockForm from '../plan/BlockForm'
 
 /** Rotina: abas de blocos, barra do bloco e a semana em agenda (≤860px: um dia por vez com chips). */
 export default function GymRoutine() {
-  const { data, update } = useStore()
+  const { data } = useStore()
   const G = data.gym
   const t = today()
   const curId = blockFor(G, t)?.id
@@ -23,57 +26,21 @@ export default function GymRoutine() {
   const [blockForm, setBlockForm] = useState(null) // 'new' | bloco
   const [exForm, setExForm] = useState(null) // { dayIdx, ex?, n }
   const [video, setVideo] = useState(null)
-  const [menu, setMenu] = useState(false)
-  const closeMenu = useCallback(() => setMenu(false), [])
-  useDismiss(menu, '.tr-bmenu', closeMenu)
 
-  const tabs = useRef(null)
-  const tabInd = useRef(null)
   const chips = useRef(null)
   const chipInd = useRef(null)
   const week = useRef(null)
-  useIndicator(tabs, tabInd, block.id)
   useIndicator(chips, chipInd, active)
 
   const monday = mondayOf(t)
   const isCur = block.id === curId // a semana atual usa este bloco: dá para mostrar o que já foi feito
   const sum = blockSummary(block)
 
-  const upBlock = (fn) => update((d) => { const b = d.gym.blocks.find((x) => x.id === block.id); if (b) fn(b, d) })
-  const upDay = (i, fn) => upBlock((b) => fn(b.days[i]))
+  const ops = useBlockOps('gym', block, setSel)
+  const upDay = (i, fn) => ops.upBlock((b) => fn(b.days[i]))
 
   /* ---------- blocos ---------- */
-  const saveBlock = (f) => {
-    if (blockForm === 'new') {
-      const nb = { id: uid(), ...f, days: Array.from({ length: 7 }, () => ({ rest: true, title: 'Descanso', exercises: [] })) }
-      update((d) => { d.gym.blocks.push(nb) })
-      setSel(nb.id)
-    } else upBlock((b) => Object.assign(b, f))
-    setBlockForm(null)
-  }
-  const dupBlock = () => {
-    setMenu(false)
-    const nb = { ...structuredClone(block), id: uid(), name: block.name + ' (cópia)' }
-    nb.days.forEach((d) => d.exercises?.forEach((e) => (e.id = uid())))
-    update((d) => { d.gym.blocks.push(nb) })
-    setSel(nb.id)
-  }
-  const delBlock = async () => {
-    setMenu(false)
-    if (G.blocks.length < 2) { notify('Você precisa ter pelo menos um bloco.'); return false }
-    if (!(await ask(`Excluir o bloco "${block.name}"? Os treinos já marcados como feitos continuam no histórico.`, { ok: 'Excluir', title: 'Excluir bloco', danger: true }))) return false
-    const next = G.blocks.find((b) => b.id !== block.id).id
-    update((d) => {
-      const a = d.gym
-      a.blocks = a.blocks.filter((b) => b.id !== block.id)
-      if (a.defaultBlock === block.id) a.defaultBlock = a.blocks[0].id
-      for (const k of Object.keys(a.weekAssign)) if (a.weekAssign[k] === block.id) delete a.weekAssign[k]
-    })
-    setSel(next)
-    return true
-  }
-  const makeDefault = () => { setMenu(false); update((d) => { d.gym.defaultBlock = block.id }) }
-  const editBlock = () => { setMenu(false); setBlockForm(block) }
+  const saveBlock = (f) => { ops.save(f, blockForm === 'new'); setBlockForm(null) }
 
   /* ---------- exercícios ---------- */
   const saveEx = (ex, again) => {
@@ -132,69 +99,28 @@ export default function GymRoutine() {
     const top = week.current?.getBoundingClientRect().top
     if (bar && top != null && top < bar.bottom) window.scrollBy({ top: top - bar.bottom - 12, behavior: reduced() ? 'auto' : 'smooth' })
   }
-  const tabKey = (e) => {
-    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
-    if (!d) return
-    e.preventDefault()
-    const i = G.blocks.findIndex((b) => b.id === block.id)
-    const n = G.blocks[(i + d + G.blocks.length) % G.blocks.length]
-    setSel(n.id)
-    tabs.current.querySelector(`[data-key="${CSS.escape(n.id)}"]`)?.focus()
-  }
-
   const isDefault = G.defaultBlock === block.id
-  const acts = (
-    <>
-      {!isDefault && <button type="button" role="menuitem" onClick={makeDefault}><Icon name="target" size={15} /><span>Tornar padrão</span></button>}
-      <button type="button" role="menuitem" onClick={editBlock}><Icon name="edit" size={15} /><span>Editar</span></button>
-      <button type="button" role="menuitem" onClick={dupBlock}><Icon name="copy" size={15} /><span>Duplicar</span></button>
-      <button type="button" role="menuitem" className="del" onClick={delBlock}><Icon name="trash" size={15} /><span>Excluir</span></button>
-    </>
-  )
 
   return (
     <section className="h-sec tr-routine">
       <Title>Rotina</Title>
       <p className="pf-sec-sub h-sub">Cada bloco é uma semana-modelo. Em <b>Semanas do mês</b> você escolhe qual vale em cada semana.</p>
 
-      <div className="tr-tabbar h-anim">
-        <div className="tr-tabs" ref={tabs} role="tablist" aria-label="Blocos de treino" onKeyDown={tabKey}>
-          <span className="tr-ind tr-c" ref={tabInd} style={{ '--c': block.color }} aria-hidden="true" />
-          {G.blocks.map((b) => (
-            <button key={b.id} data-key={b.id} id={'tr-tab-' + b.id} type="button" role="tab" aria-selected={b.id === block.id} aria-controls="tr-panel" tabIndex={b.id === block.id ? 0 : -1}
-              className={'tr-tab tr-c' + (b.id === block.id ? ' on' : '')} style={{ '--c': b.color }} title={b.name} onClick={() => setSel(b.id)}>
-              <i aria-hidden="true" /><span className="tr-tab-n">{b.name}</span>
-              {G.defaultBlock === b.id && <em>padrão</em>}
-              {b.id === curId && <span className="tr-tab-now" title="Bloco desta semana"><span className="tr-vh">(bloco desta semana)</span></span>}
-            </button>
-          ))}
-        </div>
-        <button type="button" className="tr-newblock" onClick={() => setBlockForm('new')}><Icon name="plus" size={16} /> <span className="tr-nb-t">Novo bloco</span></button>
-      </div>
+      <BlockTabs area="gym" blocks={G.blocks} sel={block.id} curId={curId} defaultId={G.defaultBlock} onSelect={setSel} onNew={() => setBlockForm('new')} />
 
-      <div id="tr-panel" role="tabpanel" aria-labelledby={'tr-tab-' + block.id}>
-        <div className="tr-blockbar tr-c h-anim" style={{ '--c': block.color }}>
-          <div className="tr-bb-info">
-            <h3>{block.name}{isDefault && <span className="tr-bb-def">padrão</span>}</h3>
-            <p className="tr-meta">
-              <span><b>{block.type}</b></span>
-              <span className="dot">MET {fmt(GYM_MET[block.type] ?? 5, 1)}</span>
-              <span className="dot">recuperação ~{RECOVERY_H[block.type] || 48} h</span>
-            </p>
-            <p className="tr-meta">
-              <span>{plural(sum.days, 'dia', 'dias')}</span>
-              <span className="dot">{plural(sum.exercises, 'exercício', 'exercícios')}</span>
-              <span className="dot">{fmt(sum.sets)} séries/sem.</span>
-            </p>
-          </div>
-          <div className="tr-bmenu">
-            <div className="tr-bb-acts" role="group" aria-label="Ações do bloco">{acts}</div>
-            <button type="button" className="tr-bb-more" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-haspopup="menu" aria-label={'Ações do bloco ' + block.name}>
-              <Icon name={menu ? 'x' : 'more'} size={menu ? 16 : 20} stroke={menu ? 1.8 : 2.6} />
-            </button>
-            {menu && <div className="tr-menu" role="menu" aria-label={'Ações do bloco ' + block.name}>{acts}</div>}
-          </div>
-        </div>
+      <BlockPanel area="gym" blockId={block.id}>
+        <BlockBar block={block} isDefault={isDefault} onDefault={ops.makeDefault} onEdit={() => setBlockForm(block)} onDup={ops.dup} onDelete={ops.remove}>
+          <p className="tr-meta">
+            <span><b>{block.type}</b></span>
+            <span className="dot">MET {fmt(GYM_MET[block.type] ?? 5, 1)}</span>
+            <span className="dot">recuperação ~{RECOVERY_H[block.type] || 48} h</span>
+          </p>
+          <p className="tr-meta">
+            <span>{plural(sum.days, 'dia', 'dias')}</span>
+            <span className="dot">{plural(sum.exercises, 'exercício', 'exercícios')}</span>
+            <span className="dot">{fmt(sum.sets)} séries/sem.</span>
+          </p>
+        </BlockBar>
 
         <div className="tr-days" ref={chips} aria-label="Dia da semana">
           <span className="tr-dind" ref={chipInd} aria-hidden="true" />
@@ -225,10 +151,10 @@ export default function GymRoutine() {
               onVideo={setVideo} />
           ))}
         </ol>
-      </div>
+      </BlockPanel>
 
-      {blockForm && <BlockForm initial={blockForm === 'new' ? null : blockForm} onSave={saveBlock} onClose={() => setBlockForm(null)}
-        onRemove={blockForm === 'new' ? null : async () => { if (await delBlock()) setBlockForm(null) }} />}
+      {blockForm && <BlockForm area="gym" initial={blockForm === 'new' ? null : blockForm} onSave={saveBlock} onClose={() => setBlockForm(null)}
+        onRemove={blockForm === 'new' ? null : async () => { if (await ops.remove()) setBlockForm(null) }} />}
       {exForm && (
         <GymExerciseForm key={exForm.n} initial={exForm.ex} dayLabel={DAYS[exForm.dayIdx]} onSave={saveEx} onClose={() => setExForm(null)}
           onRemove={exForm.ex ? async () => { if (await confirmRemove(exForm.dayIdx, exForm.ex)) { removeEx(exForm.dayIdx, exForm.ex.id); setExForm(null) } } : null} />

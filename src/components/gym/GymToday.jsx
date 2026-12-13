@@ -7,7 +7,8 @@ import { MUSCLES } from '../../lib/muscles'
 import { burst } from '../../lib/burst'
 import { ExerciseThumb, VideoModal } from '../Exercise'
 import { Icon, Title } from '../ui'
-import { dayMinutes, dayMuscles, daySets, isTraining, plural } from './shared'
+import { dayMinutes, dayMuscles, daySets, isTraining } from './shared'
+import { plural } from '../plan/shared'
 
 /** "Hoje" da Treinos: só musculação (receita do .tcard da Início), com os exercícios e o vídeo de cada um. */
 export default function GymToday() {

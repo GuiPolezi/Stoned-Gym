@@ -1,95 +1,20 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import gsap from 'gsap'
 import { useStore } from '../../store'
-import { MONTHS, monthWeeks, today, weekKey, ymd } from '../../lib/dates'
-import { hasGym, planFor } from '../../lib/model'
+import { MONTHS } from '../../lib/dates'
 import { fmt } from '../../lib/calc'
 import { MUSCLES } from '../../lib/muscles'
 import { gymMonth } from '../Stats'
-import { Icon, Kpi, Title } from '../ui'
-import { reduced } from './shared'
-
-const MON = MONTHS.map((m) => m.slice(0, 3).toLowerCase())
-const range = (a, b) => (a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MON[b.getMonth()]}` : `${a.getDate()} ${MON[a.getMonth()]} – ${b.getDate()} ${MON[b.getMonth()]}`)
-
-/** Seletor único ‹ Mês › (vale para Semanas e Ganhos). */
-function MonthNav({ month, setMonth }) {
-  const shift = (n) => { const d = new Date(month.y, month.m + n, 1); setMonth({ y: d.getFullYear(), m: d.getMonth() }) }
-  const t = today()
-  const isNow = month.y === t.getFullYear() && month.m === t.getMonth()
-  return (
-    <div className="tr-monthnav h-anim">
-      <button type="button" onClick={() => shift(-1)} aria-label="Mês anterior"><Icon name="chevL" size={18} /></button>
-      <span aria-live="polite"><b>{MONTHS[month.m]}</b> {month.y}</span>
-      <button type="button" onClick={() => shift(1)} aria-label="Próximo mês"><Icon name="chev" size={18} /></button>
-      {!isNow && <button type="button" className="tr-mn-today" onClick={() => setMonth({ y: t.getFullYear(), m: t.getMonth() })}>Hoje</button>}
-    </div>
-  )
-}
+import { Kpi, Title } from '../ui'
+import { reduced } from '../plan/shared'
+import WeekAssign from '../plan/WeekAssign'
 
 /** Semanas do mês (bloco de cada semana) + Ganhos do mês, com o mesmo mês. */
 export default function GymMonth({ month, setMonth }) {
-  const { data, update } = useStore()
-  const G = data.gym
-  const t = today()
-  const curWk = weekKey(t)
-  const def = G.blocks.find((b) => b.id === G.defaultBlock) || G.blocks[0]
-  const weeks = monthWeeks(month.y, month.m)
-  const list = useRef(null)
-
-  // trocar de mês: as linhas entram de novo
-  const first = useRef(true)
-  useLayoutEffect(() => {
-    if (first.current) { first.current = false; return }
-    if (reduced() || !list.current) return
-    const ctx = gsap.context(() => gsap.from('.tr-wk', { y: 12, opacity: 0, duration: 0.45, ease: 'expo.out', stagger: 0.04, clearProps: 'opacity,transform' }), list)
-    return () => ctx.revert()
-  }, [month.y, month.m])
-
-  const setWeek = (k, v) => update((d) => { if (v) d.gym.weekAssign[k] = v; else delete d.gym.weekAssign[k] })
-
+  const { data } = useStore()
   return (
     <>
-      <section className="h-sec tr-month">
-        <div className="tr-sec-head">
-          <Title>Semanas de {MONTHS[month.m].toLowerCase()}</Title>
-          <MonthNav month={month} setMonth={setMonth} />
-        </div>
-        <p className="pf-sec-sub h-sub">Sem escolha, a semana segue o bloco padrão (<b>{def?.name}</b>).</p>
-        <ol className="tr-wks" ref={list}>
-          {weeks.map((w, i) => {
-            const k = ymd(w[0])
-            const val = G.weekAssign[k] || ''
-            const eff = G.blocks.find((b) => b.id === (val || G.defaultBlock)) || def
-            const past = w[0] <= t
-            let planned = 0, done = 0
-            for (const d of w) {
-              if (hasGym(planFor(data, d).gym)) planned++
-              if (data.logs[ymd(d)]?.gym) done++
-            }
-            const isNow = k === curWk
-            return (
-              <li key={k} className={'tr-wk tr-c h-anim' + (isNow ? ' is-now' : '') + (w[6] < t ? ' is-past' : '')} style={{ '--c': eff?.color }}>
-                <span className="tr-wk-n">S{i + 1}</span>
-                <span className="tr-wk-d">
-                  <b>{range(w[0], w[6])}</b>
-                  {isNow && <em>agora</em>}
-                </span>
-                <span className="tr-wk-sel pf-input">
-                  <i className="tr-wk-dot" aria-hidden="true" />
-                  <select value={val} onChange={(e) => setWeek(k, e.target.value)} aria-label={`Bloco da semana ${i + 1} (${range(w[0], w[6])})`}>
-                    <option value="">Padrão · {def?.name}</option>
-                    {G.blocks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                  </select>
-                </span>
-                <span className={'tr-wk-c' + (past && planned && done >= planned ? ' full' : '')}>
-                  {past ? <><b>{done}/{planned}</b> feitos</> : <><b>{planned}</b> {planned === 1 ? 'treino' : 'treinos'}</>}
-                </span>
-              </li>
-            )
-          })}
-        </ol>
-      </section>
+      <WeekAssign area="gym" month={month} setMonth={setMonth} />
       <Gains data={data} y={month.y} m={month.m} />
     </>
   )

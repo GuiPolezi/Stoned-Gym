@@ -1,13 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { MUSCLES, MUSCLE_KEYS, detectMuscles } from '../../lib/muscles'
-import { GYM_MET, GYM_TYPES, fmt } from '../../lib/calc'
-import { RECOVERY_H } from '../../lib/muscles'
 import { putMedia, uid } from '../../lib/storage'
 import { resizeImage, safeUrl } from '../../lib/media'
 import { MuscleThumb, youtubeId } from '../Exercise'
 import { Icon, Modal, notify } from '../ui'
-import { PALETTE, reduced } from './shared'
+import { reduced } from '../plan/shared'
 
 /** Segmentado com pílula que desliza (receita do Perfil). */
 function Seg({ value, onChange, options, label }) {
@@ -184,56 +182,6 @@ export function GymExerciseForm({ initial, dayLabel, onSave, onClose, onRemove }
           <button type="button" className="dt-link dt-cancel" onClick={onClose}>Cancelar</button>
           {!initial && <button type="button" className="dt-link" onClick={() => submit(true)}>Salvar e adicionar outro</button>}
           <button type="submit" className="tbtn tr-save" disabled={busy}><Icon name="check" size={16} /> Salvar</button>
-        </div>
-      </form>
-    </Modal>
-  )
-}
-
-/** Bloco: nome, tipo (GYM_TYPES, com MET e recuperação) e cor da paleta. */
-export function BlockForm({ initial, onSave, onClose, onRemove }) {
-  const [f, setF] = useState(() => ({ name: initial?.name || '', type: initial?.type || 'Hipertrofia', color: initial?.color || PALETTE[0] }))
-  const [err, setErr] = useState(false)
-  const bad = err && !f.name.trim()
-  return (
-    <Modal open onClose={onClose} title={initial ? 'Editar bloco' : 'Novo bloco'}>
-      <form className="tr-bform" noValidate onSubmit={(e) => { e.preventDefault(); if (!f.name.trim()) { setErr(true); document.getElementById('tr-b-name')?.focus(); return } onSave({ ...f, name: f.name.trim() }) }}>
-        <div className="pf-fields">
-          <div className={'pf-field pf-span' + (bad ? ' is-invalid' : '')}>
-            <label className="pf-label" htmlFor="tr-b-name">Nome <i className="pf-req-tag">obrigatório</i></label>
-            <div className="pf-input"><input id="tr-b-name" autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Ex.: Força — fase 2" autoComplete="off" aria-invalid={bad} /></div>
-            {bad && <span className="pf-hint pf-err">Informe o nome do bloco</span>}
-          </div>
-          <div className="pf-field pf-span">
-            <span className="pf-label" id="tr-b-type">Tipo de treino</span>
-            <div className="tr-types" role="radiogroup" aria-labelledby="tr-b-type">
-              {GYM_TYPES.map((t) => (
-                <button key={t} type="button" role="radio" aria-checked={f.type === t} className={'pf-choice tr-type' + (f.type === t ? ' on' : '')} onClick={() => setF({ ...f, type: t })}>
-                  <b>{t}</b><span>MET {fmt(GYM_MET[t], 1)} · recup. ~{RECOVERY_H[t]} h</span>
-                </button>
-              ))}
-            </div>
-            <span className="pf-hint">O tipo define as calorias estimadas e o tempo de recuperação no corpo 3D.</span>
-          </div>
-          <div className="pf-field pf-span">
-            <span className="pf-label" id="tr-b-color">Cor</span>
-            <div className="tr-swatches" role="radiogroup" aria-labelledby="tr-b-color">
-              {PALETTE.map((c, i) => (
-                <button type="button" key={c} role="radio" aria-checked={f.color === c} aria-label={'Cor ' + (i + 1)} className={'tr-sw' + (f.color === c ? ' on' : '')} style={{ '--sw': c }} onClick={() => setF({ ...f, color: c })}>
-                  {f.color === c && <Icon name="check" size={16} stroke={2.8} />}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="tr-bprev" aria-hidden="true">
-          <span className="tr-pill tr-c" style={{ '--c': f.color }}>{f.name.trim() || 'Nome do bloco'}</span>
-          <span>{f.type} · MET {fmt(GYM_MET[f.type], 1)}</span>
-        </div>
-        <div className="dt-form-actions">
-          {onRemove && <button type="button" className="dt-link danger" onClick={onRemove}><Icon name="trash" size={14} /> Excluir bloco</button>}
-          <button type="button" className="dt-link dt-cancel" onClick={onClose}>Cancelar</button>
-          <button type="submit" className="tbtn tr-save"><Icon name="check" size={16} /> Salvar</button>
         </div>
       </form>
     </Modal>

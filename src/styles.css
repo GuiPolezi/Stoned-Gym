@@ -1461,7 +1461,9 @@ main { min-width: 0; }
    ≥ 3:1 contra o fundo da miniatura (escuro 4,0:1 · claro 3,2:1; antes 2,99 / 2,39), músculo aceso ≥ 3:1 contra o apagado e a
    silhueta, músculo apagado ~1,6:1 contra a silhueta (só detalhe). Excluir (--tr-del) sobre --chip-bg/hover: o --danger claro
    dava 4,50:1 → --danger-hover 5,8:1. Ações do exercício no toque sobre --tr-act-bg (o --chip-bg sumia no cartão aberto).
-   Título editável do dia: traço tracejado --pf-field-line (≥ 3,5:1; o --line2 dava 1,5:1 e o campo não se mostrava editável). */
+   Título editável do dia: traço tracejado --pf-field-line (≥ 3,5:1; o --line2 dava 1,5:1 e o campo não se mostrava editável).
+   Componentes genéricos de plano (src/components/plan/: abas, barra do bloco, semanas do mês, ‹ Mês ›, modal de bloco) usam estas
+   classes tr-* nas duas áreas; a cor de destaque deles é --tr-acc (sem declarar = lime; a Corrida declara cyan). */
 :root {
   --tr-go: var(--pf-save); --tr-go-hover: var(--pf-save-hover); --tr-go-on: #fff;
   --tr-tx-to: #fff; --tr-tx-amt: 12%; --tr-edge-amt: 0%;
@@ -1554,11 +1556,11 @@ main { min-width: 0; }
 .tr-tab-n { min-width: 0; max-width: calc(300 * var(--u)); overflow: hidden; text-overflow: ellipsis; }   /* nome de 60 caracteres não vira uma aba da largura da tela (o nome inteiro fica na barra do bloco) */
 .tr-tab i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1.5px var(--c-edge); }
 .tr-tab em { font-style: normal; font-size: calc(10.5 * var(--u)); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }   /* --dim sobre o indicador (--chip-bg) dava 4,16:1 no escuro */
-.tr-tab-now { position: absolute; top: 7px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
-.tr-tab:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+.tr-tab-now { position: absolute; top: 7px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--tr-acc, var(--lime)); }
+.tr-tab:focus-visible { outline: 2px solid var(--tr-acc, var(--lime)); outline-offset: -2px; }
 .tr-newblock { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: max(44px, calc(50 * var(--u))); padding: 0 calc(16 * var(--u)); border: 1.5px dashed var(--muted); border-radius: 12px;
   background: transparent; font-size: calc(14 * var(--u)); font-weight: 700; color: var(--muted); white-space: nowrap; transition: color 0.2s, border-color 0.2s, background 0.2s; }
-.tr-newblock:hover { color: var(--lime); border-color: var(--lime); background: color-mix(in srgb, var(--lime) 6%, transparent); }
+.tr-newblock:hover { color: var(--tr-acc, var(--lime)); border-color: var(--tr-acc, var(--lime)); background: color-mix(in srgb, var(--tr-acc, var(--lime)) 6%, transparent); }
 
 /* barra do bloco */
 .tr-blockbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 20px; margin-bottom: calc(18 * var(--u)); padding: calc(18 * var(--u)) calc(20 * var(--u)) calc(18 * var(--u)) calc(22 * var(--u));
@@ -1577,7 +1579,7 @@ main { min-width: 0; }
 .tr-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 25; min-width: 210px; display: grid; gap: 2px; padding: 6px; border-radius: 14px; background: var(--panel);
   box-shadow: 0 0 0 1px var(--line2), 0 24px 48px -18px var(--shadow); }
 .tr-menu button { min-height: 44px; font-size: 14px; padding: 0 12px; }
-.tr-bb-acts button:focus-visible, .tr-menu button:focus-visible, .tr-bb-more:focus-visible, .tr-newblock:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.tr-bb-acts button:focus-visible, .tr-menu button:focus-visible, .tr-bb-more:focus-visible, .tr-newblock:focus-visible { outline: 2px solid var(--tr-acc, var(--lime)); outline-offset: 2px; }
 
 /* semana em agenda: trilho do dia | exercícios */
 .tr-days { display: none; }
@@ -1646,15 +1648,15 @@ main { min-width: 0; }
 .tr-monthnav { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 14px; background: var(--card-soft); box-shadow: inset 0 0 0 1px var(--card-line), 0 8px 18px -10px var(--card-shadow); }
 .tr-monthnav button { min-width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--text2); transition: background 0.2s, color 0.2s; }
 .tr-monthnav button:hover { background: var(--chip-bg); color: var(--text); }
-.tr-monthnav button:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+.tr-monthnav button:focus-visible { outline: 2px solid var(--tr-acc, var(--lime)); outline-offset: -2px; }
 .tr-monthnav > span { min-width: calc(150 * var(--u)); text-align: center; font-size: calc(15 * var(--u)); color: var(--muted); font-variant-numeric: tabular-nums; }
 .tr-monthnav > span b { color: var(--text); font-weight: 800; }
-.tr-monthnav .tr-mn-today { padding: 0 12px; font-size: 13px; font-weight: 800; color: var(--lime); }
+.tr-monthnav .tr-mn-today { padding: 0 12px; font-size: 13px; font-weight: 800; color: var(--tr-acc, var(--lime)); }
 .tr-wks { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(8 * var(--u)); }
 .tr-wk { display: grid; grid-template-columns: calc(48 * var(--u)) minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(calc(110 * var(--u)), auto); align-items: center; gap: calc(16 * var(--u));
   min-width: 0; padding: calc(10 * var(--u)) calc(18 * var(--u)) calc(10 * var(--u)) calc(20 * var(--u)); border-radius: 14px; border-left: max(4px, calc(5 * var(--u))) solid var(--c-edge);
   background: var(--card-soft); box-shadow: inset 0 0 0 1px var(--card-line), 0 8px 18px -10px var(--card-shadow); }
-.tr-wk.is-now { box-shadow: inset 0 0 0 1.5px var(--lime), 0 8px 18px -10px var(--card-shadow); }
+.tr-wk.is-now { box-shadow: inset 0 0 0 1.5px var(--tr-acc, var(--lime)), 0 8px 18px -10px var(--card-shadow); }
 .tr-wk-n { font-size: calc(15 * var(--u)); font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tr-wk.is-now .tr-wk-n { color: var(--text); }
 .tr-wk-d { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
@@ -1665,7 +1667,7 @@ main { min-width: 0; }
 .tr-wk-dot { position: absolute; left: calc(14 * var(--u)); top: 50%; z-index: 1; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1.5px var(--c-edge); pointer-events: none; }
 .tr-wk-c { text-align: right; font-size: calc(14 * var(--u)); color: var(--muted); white-space: nowrap; }
 .tr-wk-c b { font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-.tr-wk-c.full b { color: var(--lime); }
+.tr-wk-c.full b { color: var(--tr-acc, var(--lime)); }
 
 /* ganhos do mês */
 .tr-kpis.h-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(16 * var(--u)); margin-bottom: calc(16 * var(--u)); }
@@ -1705,7 +1707,8 @@ main { min-width: 0; }
   font-size: 13px; font-weight: 700; color: var(--muted); transition: background 0.15s, color 0.15s, border-color 0.15s; }
 button.tr-mchip:hover { color: var(--text); }
 .tr-mchip.on { background: var(--tr-chip-on-bg); border-color: var(--tr-chip-on-bg); color: var(--tr-chip-on-tx); }
-button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible, .tr-sw:focus-visible, .tbtn.tr-save:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.tr-sw:focus-visible, .tbtn.tr-save:focus-visible, .tr-type:focus-visible { outline: 2px solid var(--tr-acc, var(--lime)); outline-offset: 2px; }
 .tr-mus-edit { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px; border: 0; background: none; font-size: 13.5px; font-weight: 700; color: var(--text2); }
 .tr-mus-edit:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .tr-mus-grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border-radius: 12px; background: var(--pf-input); box-shadow: inset 0 0 0 1px var(--pf-field-line); overflow: hidden; }
