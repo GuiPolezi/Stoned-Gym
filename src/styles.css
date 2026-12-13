@@ -1871,10 +1871,30 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
    -fill neon reprova contra o cartão) + sigla, para a cor não ser a única pista. Tokens só da página (nunca no bloco das ilhas).
    Botão: --rn-go branco ≥ 4,5:1 nos dois temas (hover com cor própria, sem brightness). Trilha do percurso --rn-route
    (o --route-base antigo dava 1,02:1 contra o cartão); progresso cyan sólido. Pílulas "agora"/"Hoje": --rn-chip-on-* (cyan
-   sobre --chip-bg no claro dava 4,49:1). */
+   sobre --chip-bg no claro dava 4,49:1).
+   Auditoria do tema escuro (razões WCAG; "card" = --card-soft):
+   · --rn-z5 (Z5 só na Corrida e nos seus modais): #ff5a6e → #ff6b7d — barra sobre --rn-trk 2,86 → 3,15:1, sigla/texto sobre
+     --chip-bg 4,57 → 5,04:1. No claro repete o --pf-z5.
+   · trilha --rn-route #313b4d → #3a4456 (1,45 → 1,67:1 contra o card; planejada tracejada --muted sobre ela 3,98:1, progresso
+     cyan 6,79:1) e tracejado central 0,42 → 0,55.
+   · --rn-sep: halo da cor do cartão em volta dos marcadores feitos e da linha de meta — o anel Z1 (cyan) sumia sobre o
+     progresso cyan (1:1; no claro idem com #046e92) e Z2/Z3 ~1,1:1.
+   · linha de meta das colunas: tracejado de duas cores (--rn-goal + --rn-goal-gap, a cor do cartão) — o tracejado claro sobre a
+     coluna cyan dava 1,23:1; agora o traço escuro dá 11:1 sobre o cyan e o claro 7,4:1 sobre o trilho.
+   · --rn-stack-gap: o vão entre segmentos da barra empilhada usa a cor do cartão (Z5 contra o trilho dava 2,86:1; contra o
+     cartão ≥ 5,9:1), para segmentos vizinhos (mesmo os da mesma zona, LEV/LON) se separarem.
+   · --rn-miss-op: ponto "não registrado" da faixa da semana 0,5 → 0,7 (Z5 2,25 → 3,16:1 sobre --chip-bg; claro 0,85 ≥ 3,06:1).
+   · --rn-hover (hover do dia na rotina): no claro #f0ede6 em vez do --chip-bg (siglas/tipos 4,15–4,5 → ≥ 4,55:1).
+   · --rn-pick-amt: fundo do tipo escolhido no formulário (claro 12% → 8%: sigla Z2 4,47 → 4,72:1). */
 :root {
   --rn-go: #0b7680; --rn-go-hover: #0c828d; --rn-go-on: #fff;
-  --rn-route: #313b4d; --rn-route-dash: rgba(154, 166, 184, 0.42);
+  --rn-route: #3a4456; --rn-route-dash: rgba(154, 166, 184, 0.55);
+  --rn-z5: #ff6b7d;
+  --rn-sep: drop-shadow(0 0 1px var(--card-soft)) drop-shadow(0 0 1px var(--card-soft)) drop-shadow(0 0 0.5px var(--card-soft));
+  --rn-stack-gap: var(--card-soft); --rn-goal-gap: var(--card-soft);
+  --rn-miss-op: 0.7;
+  --rn-hover: var(--chip-bg);
+  --rn-pick-amt: 12%;
   --rn-trk: var(--dt-trk);
   --rn-halo: rgba(110, 231, 255, 0.24);
   --rn-glow: drop-shadow(0 0 6px rgba(110, 231, 255, 0.45));
@@ -1885,13 +1905,17 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
 :root[data-theme="light"] {
   --rn-go: #0a6d77; --rn-go-hover: #085d66;
   --rn-route: #ddd8ce; --rn-route-dash: rgba(98, 94, 87, 0.4);
+  --rn-z5: var(--pf-z5);
+  --rn-miss-op: 0.85;
+  --rn-hover: #f0ede6;
+  --rn-pick-amt: 8%;
   --rn-halo: rgba(4, 110, 146, 0.16);
   --rn-glow: none;
   --rn-done-bg: color-mix(in srgb, #5fdcf7 14%, var(--card-soft));
   --rn-chip-on-bg: #046e92; --rn-chip-on-tx: #fff;
   --rn-goal: #1d232c;
 }
-.rn, .rn-bform, .rn-form { --tr-acc: var(--cyan); --pf-ring: color-mix(in srgb, var(--cyan) 30%, transparent); }
+.rn, .rn-bform, .rn-form { --tr-acc: var(--cyan); --pf-ring: color-mix(in srgb, var(--cyan) 30%, transparent); --pf-z5: var(--rn-z5); }
 :is(.rn, .rn-bform, .rn-form) :is(.pf-input input, .pf-input select, .tr-ta):focus { border-color: var(--cyan); }
 .rn { --u: clamp(1px, 100vw / 1440, 1.34px); --tr-chip-on-bg: var(--rn-chip-on-bg); --tr-chip-on-tx: var(--rn-chip-on-tx); overflow-x: clip; }
 .page.rn { max-width: calc(1500 * var(--u)); padding-bottom: 64px; }
@@ -1930,10 +1954,10 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
 .rn-ws i { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; }
 .rn-ws.done i { background: var(--z); color: var(--card-soft); }
 .rn-ws.plan i, .rn-ws.miss i { box-shadow: inset 0 0 0 2px var(--z); }
-.rn-ws.miss i { opacity: 0.5; }
+.rn-ws.miss i { opacity: var(--rn-miss-op); }
 .rn-ws.rest i { transform: scale(0.55); box-shadow: inset 0 0 0 2.5px var(--violet); }
 .rn-ws em { font-style: normal; font-weight: 800; color: var(--text2); font-variant-numeric: tabular-nums; }
-.rn-ws.rest em { color: var(--dim); }
+.rn-ws.rest em { color: var(--muted); }   /* --dim sobre --chip-bg dava 4,16:1 no escuro */
 .rn-hoje.is-done { background: var(--rn-done-bg); box-shadow: inset 0 0 0 1.5px var(--rn-done-edge), 0 8px 18px -10px var(--card-shadow); }
 .rn-hoje.is-rest { background: var(--tr-rest-bg); box-shadow: inset 0 0 0 1px var(--tr-rest-ring), 0 8px 18px -10px var(--card-shadow); }
 .rn-hoje-main { display: grid; gap: calc(8 * var(--u)); justify-items: start; max-width: calc(640 * var(--u)); }
@@ -1974,6 +1998,7 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
 .rn-mk { cursor: default; outline: none; }
 .rn-mk-hit { fill: transparent; }
 .rn-mk-dot { fill: var(--card-soft); stroke: var(--z); stroke-width: 3; }
+.rn-mk.done .rn-mk-dot { filter: var(--rn-sep); }
 .rn-mk.plan .rn-mk-dot { stroke: var(--muted); stroke-width: 1.75; stroke-dasharray: 3 2.4; }
 .rn-mk.done text { fill: var(--text2); }
 .rn-mk:focus-visible .rn-mk-hit { fill: none; stroke: var(--cyan); stroke-width: 2; }
@@ -1995,7 +2020,7 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
 
 /* rotina: barra do bloco com km por tipo */
 .rn-stackw { display: grid; gap: 8px; margin-top: calc(6 * var(--u)); max-width: calc(560 * var(--u)); }
-.rn-stack { display: flex; gap: 2px; height: 10px; border-radius: 6px; overflow: hidden; background: var(--rn-trk); }
+.rn-stack { display: flex; gap: 2px; height: 10px; border-radius: 6px; overflow: hidden; background: var(--rn-stack-gap); }
 .rn-stack i { display: block; height: 100%; background: var(--z); }
 .rn-stack-leg { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: calc(12.5 * var(--u)); color: var(--muted); }
 .rn-stack-leg li { display: inline-flex; align-items: center; gap: 6px; }
@@ -2013,7 +2038,7 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
 .rn-dow { font-size: calc(14 * var(--u)); font-weight: 800; color: var(--text); }
 .rn-donedot { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--rn-chip-on-bg); color: var(--rn-chip-on-tx); }
 .rn-day-main { flex: 1; display: grid; align-content: start; justify-items: start; gap: calc(6 * var(--u)); min-width: 0; margin: 0 -6px; padding: 6px; border: 0; border-radius: 10px; background: none; text-align: left; color: inherit; transition: background 0.2s; }
-.rn-day-main:hover { background: var(--chip-bg); }
+.rn-day-main:hover { background: var(--rn-hover); }
 .rn-day-main:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .rn-day-main .rn-type { font-size: calc(12.5 * var(--u)); align-items: flex-start; }
 .rn-km { font-size: calc(15 * var(--u)); font-weight: 700; color: var(--muted); }
@@ -2036,7 +2061,8 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
 .rn-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(16 * var(--u)); margin-bottom: calc(16 * var(--u)); }
 .rn-wbars .tr-wbar-t { position: relative; }
 .rn-wbars .tr-wbar-fill { background: var(--cyan); }
-.rn-wgoal { position: absolute; left: -3px; right: -3px; z-index: 1; height: 0; border-top: 2px dashed var(--rn-goal); }
+.rn-wgoal { position: absolute; left: -3px; right: -3px; z-index: 1; height: 0; border-top: 2px solid transparent;
+  background: repeating-linear-gradient(90deg, var(--rn-goal) 0 6px, var(--rn-goal-gap) 6px 10px) border-box; }
 .rn-tbars { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(12 * var(--u)); }
 .rn-tbars li { display: grid; grid-template-columns: minmax(120px, calc(210 * var(--u))) minmax(0, 1fr) calc(48 * var(--u)); align-items: center; gap: calc(12 * var(--u)); font-size: calc(13.5 * var(--u)); }
 .rn-tbar-l { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text2); hyphens: auto; overflow-wrap: anywhere; }
@@ -2057,7 +2083,7 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible { outline: 2px solid v
 .rn-tpick-h > span { font-size: 14.5px; font-weight: 800; color: var(--text); hyphens: auto; overflow-wrap: anywhere; }
 .rn-tpick-i { font-size: 12px; font-weight: 600; color: var(--muted); }
 .rn-form .pf-choice.on, .rn-bform .pf-choice.on { background: color-mix(in srgb, var(--cyan-fill) 12%, var(--pf-input)); box-shadow: inset 0 0 0 2px var(--cyan); }
-.rn-form .rn-tpick.on { background: color-mix(in srgb, var(--z) 12%, var(--pf-input)); box-shadow: inset 0 0 0 2px var(--z); }
+.rn-form .rn-tpick.on { background: color-mix(in srgb, var(--z) var(--rn-pick-amt), var(--pf-input)); box-shadow: inset 0 0 0 2px var(--z); }
 .rn-form .pf-choice:focus-visible, .rn-bform .pf-choice:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .rn-prev { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 12px 14px; border-radius: 12px; background: var(--chip-bg); font-size: 13.5px; color: var(--text2); }
 .rn-prev > span { display: inline-flex; align-items: center; gap: 8px; }
