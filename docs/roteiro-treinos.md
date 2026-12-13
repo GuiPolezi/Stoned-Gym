@@ -64,7 +64,7 @@ séries por músculo/semana com faixa 10–20, treinos por semana).
 | Faixa | Semana | Outros |
 |---|---|---|
 | ≥1101 | agenda: trilho `clamp(190px, 220u, 290px)` + exercícios `auto-fill minmax(min(300u,100%),1fr)` | KPIs 6/3 colunas; volume `1.7fr / 1fr` |
-| 861–1100 | agenda com trilho 170px, exercícios 2 colunas | ações por "⋯" |
+| 861–1100 | agenda com trilho 190px, exercícios 2 colunas | ações por "⋯" |
 | ≤860 | **chips seg–dom sticky** (`top: 56px`, 7 × ≥44px) + só o dia ativo | Hoje empilhado; semanas em lista; KPIs 2 col.; barras com rótulo em cima |
 | altura ≤820 (desktop) | — | título menor, padding-top 80px |
 | ≤860 e altura ≤500 | chips sem sticky | — |

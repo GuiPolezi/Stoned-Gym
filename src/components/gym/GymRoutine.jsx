@@ -162,8 +162,8 @@ export default function GymRoutine() {
           <span className="tr-ind tr-c" ref={tabInd} style={{ '--c': block.color }} aria-hidden="true" />
           {G.blocks.map((b) => (
             <button key={b.id} data-key={b.id} id={'tr-tab-' + b.id} type="button" role="tab" aria-selected={b.id === block.id} aria-controls="tr-panel" tabIndex={b.id === block.id ? 0 : -1}
-              className={'tr-tab tr-c' + (b.id === block.id ? ' on' : '')} style={{ '--c': b.color }} onClick={() => setSel(b.id)}>
-              <i aria-hidden="true" />{b.name}
+              className={'tr-tab tr-c' + (b.id === block.id ? ' on' : '')} style={{ '--c': b.color }} title={b.name} onClick={() => setSel(b.id)}>
+              <i aria-hidden="true" /><span className="tr-tab-n">{b.name}</span>
               {G.defaultBlock === b.id && <em>padrão</em>}
               {b.id === curId && <span className="tr-tab-now" title="Bloco desta semana"><span className="tr-vh">(bloco desta semana)</span></span>}
             </button>

@@ -1551,6 +1551,7 @@ main { min-width: 0; }
 .tr-tab { position: relative; z-index: 1; flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: calc(8 * var(--u)); min-height: max(44px, calc(50 * var(--u)));
   padding: 0 calc(16 * var(--u)); border: 0; border-radius: 10px; background: none; font-size: calc(15 * var(--u)); font-weight: 800; color: var(--muted); white-space: nowrap; transition: color 0.2s; }
 .tr-tab:hover, .tr-tab.on { color: var(--text); }
+.tr-tab-n { min-width: 0; max-width: calc(300 * var(--u)); overflow: hidden; text-overflow: ellipsis; }   /* nome de 60 caracteres não vira uma aba da largura da tela (o nome inteiro fica na barra do bloco) */
 .tr-tab i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1.5px var(--c-edge); }
 .tr-tab em { font-style: normal; font-size: calc(10.5 * var(--u)); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }   /* --dim sobre o indicador (--chip-bg) dava 4,16:1 no escuro */
 .tr-tab-now { position: absolute; top: 7px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
@@ -1581,9 +1582,12 @@ main { min-width: 0; }
 /* semana em agenda: trilho do dia | exercícios */
 .tr-days { display: none; }
 .tr-week { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(12 * var(--u)); }
-.tr-day { display: grid; grid-template-columns: clamp(190px, calc(220 * var(--u)), 290px) minmax(0, 1fr); min-width: 0; border-radius: 16px; background: var(--card-soft);
-  box-shadow: inset 0 0 0 1px var(--card-line), 0 8px 18px -10px var(--card-shadow); }
-.tr-day.is-today { box-shadow: inset 0 0 0 1.5px var(--lime), 0 8px 18px -10px var(--card-shadow); }
+/* o anel do cartão fica num ::after por cima dos filhos: como inset box-shadow do próprio .tr-day, o divisor do trilho
+   (border-right; ≤860 border-bottom) era pintado por cima e atravessava a borda lima de hoje */
+.tr-day { position: relative; display: grid; grid-template-columns: clamp(190px, calc(220 * var(--u)), 290px) minmax(0, 1fr); min-width: 0; border-radius: 16px; background: var(--card-soft);
+  box-shadow: 0 8px 18px -10px var(--card-shadow); }
+.tr-day::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--card-line); pointer-events: none; }
+.tr-day.is-today::after { box-shadow: inset 0 0 0 1.5px var(--lime); }
 .tr-rail { display: flex; flex-direction: column; gap: calc(8 * var(--u)); min-width: 0; padding: calc(16 * var(--u)) calc(18 * var(--u)) calc(10 * var(--u)) calc(20 * var(--u)); border-right: 1px solid var(--line); }
 .tr-rail-top { display: flex; align-items: center; gap: 8px; min-height: 22px; }
 .tr-dow { font-size: calc(12.5 * var(--u)); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
@@ -1603,8 +1607,9 @@ main { min-width: 0; }
 .tr .toggle:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 8px; }
 .tr-body { min-width: 0; padding: calc(12 * var(--u)); }
 /* descanso: linha fina */
-.tr-day.is-rest { background: var(--tr-rest-bg); box-shadow: inset 0 0 0 1px var(--tr-rest-ring), 0 8px 18px -12px var(--card-shadow); }
-.tr-day.is-rest.is-today { box-shadow: inset 0 0 0 1.5px var(--lime), 0 8px 18px -12px var(--card-shadow); }
+.tr-day.is-rest { background: var(--tr-rest-bg); box-shadow: 0 8px 18px -12px var(--card-shadow); }
+.tr-day.is-rest::after { box-shadow: inset 0 0 0 1px var(--tr-rest-ring); }
+.tr-day.is-rest.is-today::after { box-shadow: inset 0 0 0 1.5px var(--lime); }
 .tr-day.is-rest .tr-rail { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; padding-block: calc(4 * var(--u)); border-right-color: var(--tr-rest-ring); }
 .tr-day.is-rest .tr-resttog { margin-top: 0; }
 .tr-day.is-rest .tr-body { display: flex; align-items: center; padding-block: calc(4 * var(--u)); padding-left: calc(20 * var(--u)); }
@@ -1752,7 +1757,7 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible, .tr-sw:focus-visible,
 }
 /* tablet / notebook estreito: trilho menor, exercícios em 2 colunas */
 @media (min-width: 861px) and (max-width: 1100px) {
-  .tr-day { grid-template-columns: 170px minmax(0, 1fr); }
+  .tr-day { grid-template-columns: 190px minmax(0, 1fr); }
   .tr-exs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tr-hoje.h-card { grid-template-columns: minmax(0, 1fr); }
   .tr-wk { grid-template-columns: 40px minmax(0, 0.9fr) minmax(0, 1.2fr) auto; gap: 12px; }
@@ -1835,6 +1840,8 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible, .tr-sw:focus-visible,
   .tr-ex-act span { display: inline; white-space: nowrap; }
   .tr-ex-act svg { flex: none; }
   button.tr-mchip { min-height: 44px; }
+  .tr-title-in { padding: 10px 0 10px; margin-top: -8px; }   /* título editável do dia: alvo de toque ≥ 44px sem mudar o ritmo do trilho */
+  .modal:has(.video-wrap) .modal-head .icon-btn { flex: none; width: 44px; height: 44px; }   /* tablet sem mouse: fechar o vídeo com alvo de toque */
 }
 @media (max-width: 599px) {
   .tr-media { grid-template-columns: 88px minmax(0, 1fr); }
@@ -1846,5 +1853,9 @@ button.tr-mchip:focus-visible, .tr-mus-edit:focus-visible, .tr-sw:focus-visible,
 @media (max-width: 360px) {
   .tr-ex-act svg { display: none; }
   .tr-dchip { font-size: 12px; }
+  /* 320–360px: miniatura menor e menos respiro — o nome do exercício ganha ~16px entre a miniatura e o "⋯" */
+  .tr .tr-ex .ex-thumb { width: 48px; height: 42px; }
+  .tr-ex { gap: 10px; padding: 6px; }
+  .tr-body { padding: 8px; }
 }
 @media (max-width: 860px) and (max-height: 500px) { .tr-days { position: relative; top: 0; } }
